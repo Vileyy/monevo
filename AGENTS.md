@@ -64,7 +64,7 @@ The `.pem` sits next to the `Project/` folder. Do not commit it. Do not copy it 
 Expo  →  Axios EXPO_PUBLIC_API_URL (https://<API_DOMAIN>)
       →  Caddy :443 (Let's Encrypt, HTTP→HTTPS redirect)
       →  api:3000 (Nest, bound to 127.0.0.1 on the host)
-      →  JWT guard (public: /auth/register, /auth/login, /auth/clerk, /health, /currency/rates, /legal/*)
+      →  JWT guard (public: /auth/register, /auth/login, /auth/clerk, /auth/guest, /health, /currency/rates, /legal/*)
       →  Prisma  →  postgres container (Docker hostname: postgres)
 ```
 
@@ -73,17 +73,26 @@ The app signs in with Google through Clerk only. `/auth/register` and
 `PASSWORD_AUTH_ENABLED=true`, and they never attach an existing password
 account to a Clerk identity by email. Existing Clerk accounts do not need them.
 
+`POST /auth/guest` backs the "Continue as guest" button under Google on the
+login screen. Each call creates a throwaway user (`guest-<uuid>@guest.monevo.app`,
+starter wallet + categories) and returns the same `{ user, accessToken }` shape,
+so testers and Play reviewers enter without Google. Guests never share data.
+`GuestCleanupService` deletes guest accounts (and their cascaded rows) after
+`GUEST_RETENTION_DAYS` (default 14), checked ~30s after boot and every 6 hours.
+Set `GUEST_ACCESS_ENABLED=false` to make the endpoint 404. The button is
+hidden in the app when `EXPO_PUBLIC_GUEST_LOGIN_ENABLED=false`.
+
 Login returns `{ user, accessToken }`. The token is persisted in SecureStore
 (with biometric unlock); Zustand hydrates it on startup.
 
 ## 6. Env files
 
-| File            | Where | Role                                                                                                                              |
-| --------------- | ----- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `frontend/.env` | Mac   | `EXPO_PUBLIC_API_URL=https://<API_DOMAIN>` — restart Expo after edits                                                             |
-| `deploy/.env`   | EC2   | `POSTGRES_*`, `JWT_SECRET`, `API_DOMAIN`, `ACME_EMAIL`, `SWAGGER_ENABLED`, `PASSWORD_AUTH_ENABLED`, `DEMO_*` — Compose reads this |
-| Root `.env`     | Mac   | Local Prisma (`prisma+postgres://...`) — **not** for EC2                                                                          |
-| `backend/.env`  | Mac   | Local DB if used                                                                                                                  |
+| File            | Where | Role                                                                                                                                                      |
+| --------------- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `frontend/.env` | Mac   | `EXPO_PUBLIC_API_URL=https://<API_DOMAIN>` — restart Expo after edits                                                                                     |
+| `deploy/.env`   | EC2   | `POSTGRES_*`, `JWT_SECRET`, `API_DOMAIN`, `ACME_EMAIL`, `SWAGGER_ENABLED`, `PASSWORD_AUTH_ENABLED`, `GUEST_ACCESS_ENABLED`, `DEMO_*` — Compose reads this |
+| Root `.env`     | Mac   | Local Prisma (`prisma+postgres://...`) — **not** for EC2                                                                                                  |
+| `backend/.env`  | Mac   | Local DB if used                                                                                                                                          |
 
 Compose **builds** `DATABASE_URL`. Do not copy the root `.env` to the server.
 

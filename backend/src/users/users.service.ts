@@ -6,8 +6,26 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createClerkClient } from '@clerk/backend';
+import { randomUUID } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { guestRetentionCutoff } from './guest-retention';
+
+/** Guests are marked by their email domain, so no schema change is needed. */
+export const GUEST_EMAIL_DOMAIN = 'guest.monevo.app';
+
+/**
+ * Starter data for a guest so the app is usable on the very first screen:
+ * a wallet to record into and a handful of categories to pick from.
+ */
+const GUEST_STARTER_CATEGORIES = [
+  { name: 'Salary', type: 'INCOME' },
+  { name: 'Other income', type: 'INCOME' },
+  { name: 'Food & Dining', type: 'EXPENSE' },
+  { name: 'Transport', type: 'EXPENSE' },
+  { name: 'Shopping', type: 'EXPENSE' },
+  { name: 'Bills & Utilities', type: 'EXPENSE' },
+];
 
 function isClerkPlaceholderEmail(email: string | null | undefined): boolean {
   return Boolean(email?.endsWith('@clerk.user'));
@@ -59,6 +77,48 @@ export class UsersService {
     return this.prisma.user.findUnique({
       where: { clerkId },
     });
+  }
+
+  /**
+   * Removes guest accounts past their retention window. Finance rows go with
+   * them through the onDelete: Cascade relations.
+   */
+  async deleteExpiredGuests(
+    olderThanDays: number,
+    now: Date = new Date(),
+  ): Promise<number> {
+    const cutoff = guestRetentionCutoff(now, olderThanDays);
+
+    const { count } = await this.prisma.user.deleteMany({
+      where: {
+        email: { endsWith: `@${GUEST_EMAIL_DOMAIN}` },
+        createdAt: { lt: cutoff },
+      },
+    });
+
+    return count;
+  }
+
+  async createGuest() {
+    const user = await this.prisma.user.create({
+      data: {
+        email: `guest-${randomUUID()}@${GUEST_EMAIL_DOMAIN}`,
+        name: 'Guest',
+        wallets: {
+          create: [{ name: 'Cash', type: 'CASH', balance: '0.00' }],
+        },
+        categories: {
+          create: GUEST_STARTER_CATEGORIES.map((category) => ({
+            name: category.name,
+            type: category.type,
+          })),
+        },
+      },
+    });
+
+    const { password, ...result } = user;
+    void password;
+    return result;
   }
 
   async findOrCreateByClerk(clerkId: string, email?: string, name?: string) {
