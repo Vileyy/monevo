@@ -24,6 +24,7 @@ type CategoryState = {
   ) => Promise<Category>;
   updateCategory: (id: string, data: UpdateCategoryBody) => Promise<Category>;
   deleteCategory: (id: string) => Promise<void>;
+  reset: () => void;
 };
 
 export const useCategoryStore = create<CategoryState>((set, get) => ({
@@ -73,4 +74,6 @@ export const useCategoryStore = create<CategoryState>((set, get) => ({
       categories: get().categories.filter((c) => c.id !== id),
     });
   },
+
+  reset: () => set({ categories: [], isLoading: false, hasFetched: false }),
 }));

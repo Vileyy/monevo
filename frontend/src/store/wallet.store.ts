@@ -24,6 +24,7 @@ type WalletState = {
   ) => Promise<Wallet>;
   updateWallet: (id: string, data: UpdateWalletBody) => Promise<Wallet>;
   deleteWallet: (id: string) => Promise<void>;
+  reset: () => void;
 };
 
 // Screens share one store: when the startup prefetch and the Home screen ask
@@ -82,5 +83,11 @@ export const useWalletStore = create<WalletState>((set, get) => ({
     set({
       wallets: get().wallets.filter((w) => w.id !== id),
     });
+  },
+
+  // Signing out must not leave another account's balances on screen.
+  reset: () => {
+    walletsRequest = null;
+    set({ wallets: [], isLoading: false, hasFetched: false });
   },
 }));

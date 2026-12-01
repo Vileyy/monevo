@@ -47,6 +47,7 @@ interface BudgetState {
   deleteBudget: (id: string) => Promise<void>;
   setSelectedDate: (month: number, year: number) => void;
   getBudgetForCategory: (categoryId: string) => BudgetItem | undefined;
+  reset: () => void;
 }
 
 const now = new Date();
@@ -137,4 +138,17 @@ export const useBudgetStore = create<BudgetState>((set, get) => ({
   getBudgetForCategory: (categoryId: string) => {
     return get().budgets.find((b) => b.categoryId === categoryId);
   },
+
+  reset: () =>
+    set({
+      budgets: [],
+      summary: {
+        totalBudget: 0,
+        totalSpent: 0,
+        totalRemaining: 0,
+        overallPercentage: 0,
+      },
+      isLoading: false,
+      error: null,
+    }),
 }));

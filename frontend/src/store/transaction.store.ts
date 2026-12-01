@@ -44,6 +44,7 @@ type TransactionState = {
   summary: TransactionSummary | null;
   isLoadingMore: boolean;
   lastPageQuery: TransactionQueryParams | null;
+  reset: () => void;
   fetchTransactions: (query?: TransactionQueryParams) => Promise<void>;
   fetchTransactionsPage: (
     query?: TransactionQueryParams,
@@ -174,6 +175,20 @@ export const useTransactionStore = create<TransactionState>((set, get) => ({
     await apiClient.delete(`/transactions/${id}`);
     set({
       transactions: get().transactions.filter((t) => t.id !== id),
+    });
+  },
+
+  // Drop cached rows and paging state so the next sign-in starts clean.
+  reset: () => {
+    transactionsRequest = null;
+    set({
+      transactions: [],
+      isLoading: false,
+      hasFetched: false,
+      pageMeta: null,
+      summary: null,
+      isLoadingMore: false,
+      lastPageQuery: null,
     });
   },
 }));
