@@ -23,6 +23,7 @@ describe('AuthController', () => {
           useValue: {
             register: jest.fn().mockResolvedValue({ accessToken: 'token' }),
             login: jest.fn().mockResolvedValue({ accessToken: 'token' }),
+            guestLogin: jest.fn().mockResolvedValue({ accessToken: 'token' }),
           },
         },
       ],
@@ -54,6 +55,14 @@ describe('AuthController', () => {
       const loginDto = { email: 'test@example.com', password: 'password123' };
       const result = await controller.login(loginDto);
       expect(service.login).toHaveBeenCalledWith(loginDto);
+      expect(result).toEqual({ accessToken: 'token' });
+    });
+  });
+
+  describe('guestLogin', () => {
+    it('should call authService.guestLogin without any payload', async () => {
+      const result = await controller.guestLogin();
+      expect(service.guestLogin).toHaveBeenCalledWith();
       expect(result).toEqual({ accessToken: 'token' });
     });
   });

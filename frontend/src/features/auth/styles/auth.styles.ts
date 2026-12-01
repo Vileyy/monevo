@@ -87,6 +87,12 @@ export const authStyles = StyleSheet.create({
     textAlign: 'center',
     marginTop: spacing.base,
   },
+  guestHint: {
+    ...typography.caption,
+    color: colors.textMuted,
+    textAlign: 'center',
+    marginTop: spacing.sm,
+  },
   dividerRow: {
     flexDirection: 'row',
     alignItems: 'center',
