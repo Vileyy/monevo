@@ -81,7 +81,16 @@ fi
 if [ "${RUN_PREBUILD}" -eq 1 ]; then
   say 'Regenerating android/ from app config (applies plugin release signing)...'
   npx expo prebuild --platform android --no-install
+
+  # An interrupted prebuild can leave android/ half-written (no gradlew).
+  if [ ! -f android/gradlew ]; then
+    say 'android/ looks incomplete — regenerating from scratch...'
+    rm -rf android
+    npx expo prebuild --platform android --no-install
+  fi
 fi
+
+[ -f android/gradlew ] || fail "android/ was not generated — run: npx expo prebuild --platform android --no-install"
 
 grep -q "MONEVO_RELEASE_SIGNING" android/app/build.gradle \
   || fail "release signing was not injected into android/app/build.gradle — is \"./plugins/withReleaseSigning\" in app.json plugins?"
