@@ -894,6 +894,12 @@ export function renderPrivacyPolicy(options: LegalPageOptions): string {
             If you set a password, it is stored only as a salted hash. We never
             store your password in readable form.
           </li>
+          <li>
+            If you choose "Continue as guest", we create a temporary account
+            with a generated identifier instead of your email. It is separate
+            from every other guest account and is deleted automatically after
+            14 days.
+          </li>
         </ul>
 
         <h3>Financial records you enter</h3>
@@ -1064,6 +1070,10 @@ export function renderPrivacyPolicy(options: LegalPageOptions): string {
               <tr>
                 <td>Account and financial records</td>
                 <td>While your account exists. Deleted when you delete your account.</td>
+              </tr>
+              <tr>
+                <td>Guest (temporary) accounts</td>
+                <td>Deleted automatically 14 days after the account is created.</td>
               </tr>
               <tr>
                 <td>Encrypted database backups</td>

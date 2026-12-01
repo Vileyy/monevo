@@ -69,6 +69,8 @@
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
     "test": "jest",
+    "keystore:setup": "bash ./scripts/setup-upload-keystore.sh",
+    "android:aab": "bash ./scripts/build-release-aab.sh",
     "generate:api": "openapi-typescript http://localhost:3000/api-json -o src/types/api.d.ts"
   },
   "private": true

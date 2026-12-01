@@ -41,6 +41,13 @@ export class AuthController {
     return this.authService.clerkLogin(clerkLoginDto.clerkToken);
   }
 
+  @HttpCode(HttpStatus.OK)
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @Post('guest')
+  guestLogin() {
+    return this.authService.guestLogin();
+  }
+
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @Get('me')

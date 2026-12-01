@@ -46,3 +46,6 @@ example
 .env
 .env.local
 .env.*.local
+
+# Play upload keystore + passwords — never commit
+/credentials

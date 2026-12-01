@@ -13,6 +13,14 @@ describe('user-profile utilities', () => {
       expect(displayableEmail('google.user@clerk.dev')).toBeNull();
     });
 
+    it('should hide generated guest emails', () => {
+      expect(
+        displayableEmail(
+          'guest-2f1f0a3e-1111-4222-8333-444455556666@guest.monevo.app',
+        ),
+      ).toBeNull();
+    });
+
     it('should hide missing or malformed values', () => {
       expect(displayableEmail(null)).toBeNull();
       expect(displayableEmail(undefined)).toBeNull();

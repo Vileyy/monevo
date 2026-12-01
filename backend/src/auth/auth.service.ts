@@ -14,6 +14,7 @@ import { UsersService } from '../users/users.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { resolvePasswordAuthEnabled } from './password-auth';
+import { resolveGuestAccessEnabled } from './guest-access';
 
 @Injectable()
 export class AuthService {
@@ -78,6 +79,29 @@ export class AuthService {
         id: user.id,
         email: user.email,
         name: user.name,
+      },
+      accessToken: token,
+    };
+  }
+
+  /**
+   * Creates a throwaway account so testers can look around without Google.
+   * Each call is a separate user, so guests never see each other's data.
+   */
+  async guestLogin() {
+    if (!resolveGuestAccessEnabled(this.configService)) {
+      throw new NotFoundException('Guest access is disabled');
+    }
+
+    const user = await this.usersService.createGuest();
+    const token = await this.generateToken(user.id, user.email);
+
+    return {
+      user: {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        isGuest: true,
       },
       accessToken: token,
     };

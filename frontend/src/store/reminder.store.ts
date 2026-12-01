@@ -50,6 +50,7 @@ interface ReminderState {
   }) => Promise<void>;
   payReminder: (id: string, walletId?: string) => Promise<void>;
   deleteReminder: (id: string) => Promise<void>;
+  reset: () => void;
 }
 
 let remindersRequest: Promise<void> | null = null;
@@ -142,5 +143,10 @@ export const useReminderStore = create<ReminderState>((set, get) => ({
       set({ reminders: prevReminders, isLoading: false });
       throw err;
     }
+  },
+
+  reset: () => {
+    remindersRequest = null;
+    set({ reminders: [], isLoading: false, error: null });
   },
 }));

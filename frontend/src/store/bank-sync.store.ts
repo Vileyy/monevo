@@ -46,6 +46,7 @@ interface BankSyncState {
   ) => Promise<boolean>;
   dismissPendingTransaction: (id: string) => void;
   clearAllPending: () => void;
+  reset: () => void;
   simulateNotification: (
     sampleText: string,
     title?: string,
@@ -404,6 +405,12 @@ export const useBankSyncStore = create<BankSyncState>((set, get) => ({
   },
 
   clearAllPending: () => {
+    set({ pendingTransactions: [] });
+    void saveStorage(BANK_SYNC_PENDING_KEY, JSON.stringify([]));
+  },
+
+  // Bank-sync history belongs to the account that created it.
+  reset: () => {
     set({ pendingTransactions: [] });
     void saveStorage(BANK_SYNC_PENDING_KEY, JSON.stringify([]));
   },

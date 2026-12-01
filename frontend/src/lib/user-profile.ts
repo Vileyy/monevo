@@ -3,7 +3,10 @@ export function displayableEmail(email?: string | null): string | null {
     !email ||
     !email.includes('@') ||
     email.endsWith('@clerk.user') ||
-    email.endsWith('@clerk.dev')
+    email.endsWith('@clerk.dev') ||
+    // Guest accounts get a generated address; showing it in the profile would
+    // look like a broken sign-in to testers.
+    email.endsWith('@guest.monevo.app')
   ) {
     return null;
   }

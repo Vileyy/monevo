@@ -37,6 +37,7 @@ import {
 } from '@/lib/notifications';
 import { hapticFeedback } from '@/lib/haptics';
 import { deleteUserAccount } from '@/lib/account';
+import { resetSessionStores } from '@/lib/reset-session';
 import { apiErrorMessage } from '@/lib/api-error';
 import { useDisplayCurrency } from '@/hooks/use-display-currency';
 
@@ -123,6 +124,7 @@ export default function ProfileScreen() {
           } catch (e) {
             console.warn('Clerk signOut error:', e);
           }
+          resetSessionStores();
           logout();
           router.replace('/login');
         },
@@ -144,6 +146,7 @@ export default function ProfileScreen() {
       } catch (e) {
         console.warn('Clerk signOut error after account deletion:', e);
       }
+      resetSessionStores();
       logout();
       router.replace('/login');
     } catch (error) {
