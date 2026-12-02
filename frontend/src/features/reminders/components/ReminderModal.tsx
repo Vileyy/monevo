@@ -19,6 +19,8 @@ import {
 import { useReminderStore } from '@/store/reminder.store';
 import { REMINDER_PRESETS, ReminderCategoryMeta } from '@/lib/reminders';
 import { parseVndInput } from '@/lib/format';
+import { apiErrorMessage } from '@/lib/api-error';
+import { amountLimitMessage } from '@/lib/wallet-balance';
 import { captureEvent } from '@/lib/analytics';
 
 export interface ReminderModalProps {
@@ -55,6 +57,12 @@ export function ReminderModal({ visible, onClose }: ReminderModalProps) {
       return;
     }
 
+    const limitError = amountLimitMessage(numericAmount);
+    if (limitError) {
+      Alert.alert('Invalid Amount', limitError);
+      return;
+    }
+
     setIsSubmitting(true);
     try {
       await createReminder({
@@ -70,8 +78,11 @@ export function ReminderModal({ visible, onClose }: ReminderModalProps) {
       setAmount('');
       setDueDay(10);
       onClose();
-    } catch {
-      Alert.alert('Error', 'Could not create reminder. Please try again.');
+    } catch (error) {
+      Alert.alert(
+        'Error',
+        apiErrorMessage(error, 'Could not create reminder. Please try again.'),
+      );
     } finally {
       setIsSubmitting(false);
     }

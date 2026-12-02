@@ -1,5 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
+  IsBoolean,
   IsDateString,
   IsIn,
   IsNotEmpty,
@@ -7,13 +8,16 @@ import {
   IsOptional,
   IsString,
   IsUUID,
+  Max,
   Min,
 } from 'class-validator';
+import { MAX_MONEY_AMOUNT, MAX_MONEY_AMOUNT_MESSAGE } from '../../common/money';
 
 export class CreateTransactionDto {
   @ApiProperty({ example: 90000000, minimum: 0.01 })
   @IsNumber()
   @Min(0.01, { message: 'Amount must be greater than 0' })
+  @Max(MAX_MONEY_AMOUNT, { message: MAX_MONEY_AMOUNT_MESSAGE })
   amount: number;
 
   @ApiProperty({ example: 'INCOME', enum: ['INCOME', 'EXPENSE'] })
@@ -43,4 +47,13 @@ export class CreateTransactionDto {
   @IsUUID('4', { message: 'categoryId must be a valid UUID' })
   @IsNotEmpty({ message: 'categoryId is required' })
   categoryId: string;
+
+  @ApiPropertyOptional({
+    description:
+      'Bank statement imports only: the wallet balance already reflects the imported rows, so do not reject them for a negative balance.',
+    default: false,
+  })
+  @IsBoolean()
+  @IsOptional()
+  skipBalanceCheck?: boolean;
 }

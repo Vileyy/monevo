@@ -9,11 +9,13 @@ import {
   Max,
   Min,
 } from 'class-validator';
+import { MAX_MONEY_AMOUNT, MAX_MONEY_AMOUNT_MESSAGE } from '../../common/money';
 
 export class CreateBudgetDto {
   @ApiProperty({ example: 2000000, description: 'Budget limit amount' })
   @IsNumber()
   @IsPositive({ message: 'Budget amount must be greater than 0' })
+  @Max(MAX_MONEY_AMOUNT, { message: MAX_MONEY_AMOUNT_MESSAGE })
   @Type(() => Number)
   amount: number;
 

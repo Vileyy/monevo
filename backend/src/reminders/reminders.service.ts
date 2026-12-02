@@ -4,6 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { assertSufficientBalance, MoneyValue } from '../common/money';
 import { CreateReminderDto } from './dto/create-reminder.dto';
 import { UpdateReminderDto } from './dto/update-reminder.dto';
 import { PayReminderDto } from './dto/pay-reminder.dto';
@@ -104,9 +105,13 @@ export class RemindersService {
   async pay(userId: string, id: string, payDto: PayReminderDto) {
     const reminder = await this.findOne(userId, id);
 
-    let targetWalletId = payDto.walletId || reminder.walletId;
+    const requestedWalletId = payDto.walletId || reminder.walletId;
 
-    if (!targetWalletId) {
+    let targetWalletId: string;
+    let targetWalletBalance: MoneyValue;
+    let targetWalletType: string | null;
+
+    if (!requestedWalletId) {
       const firstWallet = await this.prisma.wallet.findFirst({
         where: { userId },
       });
@@ -116,14 +121,26 @@ export class RemindersService {
         );
       }
       targetWalletId = firstWallet.id;
+      targetWalletBalance = firstWallet.balance;
+      targetWalletType = firstWallet.type;
     } else {
       const wallet = await this.prisma.wallet.findUnique({
-        where: { id: targetWalletId },
+        where: { id: requestedWalletId },
       });
       if (!wallet || wallet.userId !== userId) {
         throw new NotFoundException('Wallet not found');
       }
+      targetWalletId = wallet.id;
+      targetWalletBalance = wallet.balance;
+      targetWalletType = wallet.type;
     }
+
+    // Paying a bill is an expense: it cannot push the wallet below zero.
+    assertSufficientBalance({
+      balance: targetWalletBalance,
+      walletType: targetWalletType,
+      amount: Number(reminder.amount),
+    });
 
     // Find or create default expense category for this reminder
     let category = await this.prisma.category.findFirst({

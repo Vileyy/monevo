@@ -1,0 +1,51 @@
+import { formatCurrency } from './format';
+
+/**
+ * Mirrors the API ceiling. Postgres stores money as `DECIMAL(18, 2)`, so larger
+ * values overflow and come back as a 500 instead of a validation message.
+ */
+export const MAX_MONEY_AMOUNT = 10_000_000_000_000;
+
+export const CREDIT_CARD_WALLET_TYPE = 'CREDIT_CARD';
+
+export interface WalletLike {
+  name?: string | null;
+  balance?: number | null;
+  type?: string | null;
+}
+
+export function isCreditWallet(type?: string | null): boolean {
+  return type === CREDIT_CARD_WALLET_TYPE;
+}
+
+/** Returns a message when the amount is above what the API accepts. */
+export function amountLimitMessage(amount: number): string | null {
+  if (!Number.isFinite(amount) || amount <= 0) return null;
+  if (amount > MAX_MONEY_AMOUNT) {
+    return `Amount is too large. The maximum is ${formatCurrency(MAX_MONEY_AMOUNT)}.`;
+  }
+  return null;
+}
+
+/**
+ * Returns a message when an expense would leave the wallet below zero.
+ * Credit cards are liabilities, so they may go negative; wallets that are
+ * already negative (older data) are left alone.
+ */
+export function insufficientFundsMessage(
+  wallet: WalletLike | null | undefined,
+  amount: number,
+  type: 'INCOME' | 'EXPENSE',
+): string | null {
+  if (type !== 'EXPENSE' || !wallet) return null;
+  if (isCreditWallet(wallet.type)) return null;
+  if (!Number.isFinite(amount) || amount <= 0) return null;
+
+  const balance = wallet.balance ?? 0;
+  // Already negative (older data): let the user keep recording.
+  if (balance < 0) return null;
+  if (amount <= balance) return null;
+
+  const name = wallet.name?.trim() || 'This wallet';
+  return `${name} only has ${formatCurrency(balance)}. Reduce the amount or pick another account.`;
+}

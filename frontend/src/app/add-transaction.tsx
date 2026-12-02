@@ -20,6 +20,10 @@ import { useBudgetStore } from '@/store/budget.store';
 import { colors, radius, shadows, spacing, typography } from '@/theme';
 import { formatCurrency, parseVndInput } from '@/lib/format';
 import { apiErrorMessage } from '@/lib/api-error';
+import {
+  amountLimitMessage,
+  insufficientFundsMessage,
+} from '@/lib/wallet-balance';
 import { captureEvent } from '@/lib/analytics';
 import { hapticFeedback } from '@/lib/haptics';
 import { calculateBudgetWarning } from '@/lib/budget-warning';
@@ -34,7 +38,10 @@ import {
 import { CategorySelectorModal } from '@/features/categories/components/CategorySelectorModal';
 import { WalletSelectorModal } from '@/features/wallets/components/WalletSelectorModal';
 import { BudgetWarningBanner } from '@/features/budgets/components/BudgetWarningBanner';
-import { selectCreatedCategory } from '@/features/transactions/utils/quick-transaction';
+import {
+  resolveCategoryId,
+  selectCreatedCategory,
+} from '@/features/transactions/utils/quick-transaction';
 
 export default function AddTransactionScreen() {
   const router = useRouter();
@@ -94,15 +101,7 @@ export default function AddTransactionScreen() {
     return wallets.find((w) => w.id === selectedWalletId) || wallets[0] || null;
   }, [wallets, selectedWalletId]);
 
-  const visibleCategories = useMemo(
-    () => categories.filter((c) => c.type === type),
-    [categories, type],
-  );
-
-  const selectedCategoryId =
-    categoryId && categories.some((c) => c.id === categoryId)
-      ? categoryId
-      : (visibleCategories[0]?.id ?? categories[0]?.id ?? null);
+  const selectedCategoryId = resolveCategoryId(categories, categoryId, type);
 
   const selectedCategory = useMemo(
     () => categories.find((c) => c.id === selectedCategoryId) || null,
@@ -175,6 +174,13 @@ export default function AddTransactionScreen() {
       return;
     }
 
+    const limitError = amountLimitMessage(validAmount);
+    if (limitError) {
+      hapticFeedback.warning();
+      Alert.alert('Invalid Amount', limitError);
+      return;
+    }
+
     if (!selectedWalletId) {
       hapticFeedback.warning();
       Alert.alert(
@@ -184,12 +190,23 @@ export default function AddTransactionScreen() {
       return;
     }
 
-    if (!selectedCategoryId) {
+    if (!selectedCategoryId || selectedCategory?.type !== type) {
       hapticFeedback.warning();
       Alert.alert(
         'No Category Selected',
         'Please select a category for this transaction.',
       );
+      return;
+    }
+
+    const fundsError = insufficientFundsMessage(
+      selectedWallet,
+      validAmount,
+      type,
+    );
+    if (fundsError) {
+      hapticFeedback.warning();
+      Alert.alert('Not Enough Balance', fundsError);
       return;
     }
 

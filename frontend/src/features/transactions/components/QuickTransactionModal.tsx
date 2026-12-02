@@ -23,6 +23,10 @@ import {
 } from '@/components/ui';
 import { parseVndInput } from '@/lib/format';
 import { apiErrorMessage } from '@/lib/api-error';
+import {
+  amountLimitMessage,
+  insufficientFundsMessage,
+} from '@/lib/wallet-balance';
 import { hapticFeedback } from '@/lib/haptics';
 import { calculateBudgetWarning } from '@/lib/budget-warning';
 import { useWalletStore } from '@/store/wallet.store';
@@ -96,6 +100,7 @@ export function QuickTransactionModal({
   );
 
   const selectedWalletId = resolveWalletId(wallets, walletId);
+  const selectedWallet = wallets.find((w) => w.id === selectedWalletId) ?? null;
   const selectedCategoryId = resolveCategoryId(categories, categoryId, type);
 
   const matchingBudget = useMemo(() => {
@@ -147,12 +152,30 @@ export function QuickTransactionModal({
       return;
     }
 
+    const limitError = amountLimitMessage(validAmount);
+    if (limitError) {
+      hapticFeedback.warning();
+      Alert.alert('Invalid Amount', limitError);
+      return;
+    }
+
     if (!isReady) {
       hapticFeedback.warning();
       Alert.alert(
         'Missing Details',
         'Select an account and category before saving.',
       );
+      return;
+    }
+
+    const fundsError = insufficientFundsMessage(
+      selectedWallet,
+      validAmount,
+      type,
+    );
+    if (fundsError) {
+      hapticFeedback.warning();
+      Alert.alert('Not Enough Balance', fundsError);
       return;
     }
 

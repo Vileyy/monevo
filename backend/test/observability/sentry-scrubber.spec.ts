@@ -22,7 +22,7 @@ function eventWithRequest(): ErrorEvent {
       username: 'user',
       ip_address: '203.0.113.10',
     },
-  } as ErrorEvent;
+  } as unknown as ErrorEvent;
 }
 
 describe('scrubSentryEvent', () => {
@@ -55,6 +55,8 @@ describe('scrubSentryEvent', () => {
   });
 
   it('handles events without request or user data', () => {
-    expect(() => scrubSentryEvent({ message: 'boom' })).not.toThrow();
+    expect(() =>
+      scrubSentryEvent({ message: 'boom' } as unknown as ErrorEvent),
+    ).not.toThrow();
   });
 });
