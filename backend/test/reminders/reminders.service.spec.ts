@@ -1,5 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { NotFoundException } from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 jest.mock(
   '../../generated/prisma/client',
   () => ({
@@ -175,7 +175,12 @@ describe('RemindersService', () => {
         walletId: 'w1',
       };
       prisma.reminder.findUnique.mockResolvedValue(mockReminder);
-      prisma.wallet.findUnique.mockResolvedValue({ id: 'w1', userId: 'u1' });
+      prisma.wallet.findUnique.mockResolvedValue({
+        id: 'w1',
+        userId: 'u1',
+        balance: '700000',
+        type: 'CASH',
+      });
       prisma.category.findFirst.mockResolvedValue({ id: 'c1', userId: 'u1' });
 
       const result = await service.pay('u1', 'r1', { walletId: 'w1' });
@@ -183,6 +188,48 @@ describe('RemindersService', () => {
       expect(result.reminder.id).toBe('r1');
       expect(result.transaction.amount).toBe(300000);
       expect(prisma.$transaction).toHaveBeenCalled();
+    });
+
+    it('should reject paying when the wallet balance is not enough', async () => {
+      prisma.reminder.findUnique.mockResolvedValue({
+        id: 'r1',
+        userId: 'u1',
+        title: 'Tiền điện',
+        amount: 20000000,
+        walletId: 'w1',
+      });
+      prisma.wallet.findUnique.mockResolvedValue({
+        id: 'w1',
+        userId: 'u1',
+        balance: '8000000',
+        type: 'CASH',
+      });
+
+      await expect(service.pay('u1', 'r1', { walletId: 'w1' })).rejects.toThrow(
+        BadRequestException,
+      );
+      expect(prisma.$transaction).not.toHaveBeenCalled();
+    });
+
+    it('should allow a credit card wallet to go negative', async () => {
+      prisma.reminder.findUnique.mockResolvedValue({
+        id: 'r1',
+        userId: 'u1',
+        title: 'Tiền điện',
+        amount: 20000000,
+        walletId: 'w1',
+      });
+      prisma.wallet.findUnique.mockResolvedValue({
+        id: 'w1',
+        userId: 'u1',
+        balance: '8000000',
+        type: 'CREDIT_CARD',
+      });
+      prisma.category.findFirst.mockResolvedValue({ id: 'c1', userId: 'u1' });
+
+      const result = await service.pay('u1', 'r1', { walletId: 'w1' });
+
+      expect(result.reminder.id).toBe('r1');
     });
   });
 

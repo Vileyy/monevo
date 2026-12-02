@@ -4,6 +4,10 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Prisma } from '../../generated/prisma/client';
+import {
+  assertBalanceAfterChange,
+  assertSufficientBalance,
+} from '../common/money';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateTransactionDto } from './dto/create-transaction.dto';
 import { UpdateTransactionDto } from './dto/update-transaction.dto';
@@ -37,6 +41,14 @@ export class TransactionsService {
       throw new BadRequestException(
         `Transaction type (${type}) does not match category type (${category.type})`,
       );
+    }
+
+    if (type === 'EXPENSE' && !createDto.skipBalanceCheck) {
+      assertSufficientBalance({
+        balance: wallet.balance,
+        walletType: wallet.type,
+        amount,
+      });
     }
 
     const transactionDate = date ? new Date(date) : new Date();
@@ -215,19 +227,27 @@ export class TransactionsService {
         );
       }
 
-      // 2. Revert current transaction's balance impact on the old wallet
+      // 1b. Never let an edit push a wallet below zero.
       const oldRevertChange =
         currentTx.type === 'INCOME'
           ? -Number(currentTx.amount)
           : Number(currentTx.amount);
+      const newApplyChange =
+        finalType === 'INCOME' ? finalAmount : -finalAmount;
+      const sameWallet = currentTx.walletId === finalWalletId;
+      assertBalanceAfterChange({
+        currentBalance: targetWallet.balance,
+        walletType: targetWallet.type,
+        change: sameWallet ? oldRevertChange + newApplyChange : newApplyChange,
+      });
+
+      // 2. Revert current transaction's balance impact on the old wallet
       await tx.wallet.update({
         where: { id: currentTx.walletId },
         data: { balance: { increment: oldRevertChange } },
       });
 
       // 3. Apply new transaction's balance impact on the target wallet
-      const newApplyChange =
-        finalType === 'INCOME' ? finalAmount : -finalAmount;
       await tx.wallet.update({
         where: { id: finalWalletId },
         data: { balance: { increment: newApplyChange } },

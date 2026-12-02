@@ -325,6 +325,8 @@ export const useBankSyncStore = create<BankSyncState>((set, get) => ({
           walletId: targetWalletId,
           categoryId: targetCategoryId,
           note: parsed.note,
+          // Bank rows already happened; never block the import on balance.
+          skipBalanceCheck: true,
         });
 
         // Automatically update wallet balance in store
@@ -384,6 +386,8 @@ export const useBankSyncStore = create<BankSyncState>((set, get) => ({
         walletId: targetWalletId,
         categoryId: targetCategoryId,
         note,
+        // Bank rows already happened; never block the import on balance.
+        skipBalanceCheck: true,
       });
 
       void useWalletStore.getState().fetchWallets();

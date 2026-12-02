@@ -227,6 +227,89 @@ describe('TransactionsService', () => {
         BadRequestException,
       );
     });
+
+    it('should reject an expense larger than the wallet balance', async () => {
+      const dto = {
+        amount: 20000000,
+        type: 'EXPENSE',
+        walletId: 'w1',
+        categoryId: 'c1',
+      };
+      jest.spyOn(prismaService.wallet, 'findUnique').mockResolvedValue({
+        id: 'w1',
+        userId: 'u1',
+        balance: '8000000',
+        type: 'CASH',
+      } as any);
+      jest
+        .spyOn(prismaService.category, 'findUnique')
+        .mockResolvedValue({ id: 'c1', type: 'EXPENSE', userId: 'u1' } as any);
+
+      await expect(service.create('u1', dto)).rejects.toThrow(
+        'Insufficient wallet balance',
+      );
+    });
+
+    it('should allow a credit card wallet to go negative', async () => {
+      const dto = {
+        amount: 20000000,
+        type: 'EXPENSE',
+        walletId: 'w1',
+        categoryId: 'c1',
+      };
+      jest.spyOn(prismaService.wallet, 'findUnique').mockResolvedValue({
+        id: 'w1',
+        userId: 'u1',
+        balance: '8000000',
+        type: 'CREDIT_CARD',
+      } as any);
+      jest
+        .spyOn(prismaService.category, 'findUnique')
+        .mockResolvedValue({ id: 'c1', type: 'EXPENSE', userId: 'u1' } as any);
+
+      await expect(service.create('u1', dto)).resolves.toBeDefined();
+    });
+
+    it('should allow an expense that spends the balance exactly', async () => {
+      const dto = {
+        amount: 8000000,
+        type: 'EXPENSE',
+        walletId: 'w1',
+        categoryId: 'c1',
+      };
+      jest.spyOn(prismaService.wallet, 'findUnique').mockResolvedValue({
+        id: 'w1',
+        userId: 'u1',
+        balance: '8000000',
+        type: 'CASH',
+      } as any);
+      jest
+        .spyOn(prismaService.category, 'findUnique')
+        .mockResolvedValue({ id: 'c1', type: 'EXPENSE', userId: 'u1' } as any);
+
+      await expect(service.create('u1', dto)).resolves.toBeDefined();
+    });
+
+    it('should skip the balance guard for bank imports', async () => {
+      const dto = {
+        amount: 20000000,
+        type: 'EXPENSE',
+        walletId: 'w1',
+        categoryId: 'c1',
+        skipBalanceCheck: true,
+      };
+      jest.spyOn(prismaService.wallet, 'findUnique').mockResolvedValue({
+        id: 'w1',
+        userId: 'u1',
+        balance: '8000000',
+        type: 'CASH',
+      } as any);
+      jest
+        .spyOn(prismaService.category, 'findUnique')
+        .mockResolvedValue({ id: 'c1', type: 'EXPENSE', userId: 'u1' } as any);
+
+      await expect(service.create('u1', dto)).resolves.toBeDefined();
+    });
   });
 
   describe('update', () => {
@@ -264,6 +347,87 @@ describe('TransactionsService', () => {
         service.update('u1', 't1', { type: 'EXPENSE' } as any),
       ).rejects.toThrow(BadRequestException);
       expect(tx.wallet.update).not.toHaveBeenCalled();
+    });
+
+    it('should reject an edit that would push the wallet below zero', async () => {
+      const tx = {
+        transaction: {
+          findUnique: jest.fn().mockResolvedValue({
+            id: 't1',
+            amount: '100',
+            type: 'EXPENSE',
+            walletId: 'w1',
+            categoryId: 'c1',
+            userId: 'u1',
+            note: null,
+            date: new Date(),
+          }),
+          update: jest.fn(),
+        },
+        wallet: {
+          findUnique: jest.fn().mockResolvedValue({
+            id: 'w1',
+            userId: 'u1',
+            balance: '500',
+            type: 'CASH',
+          }),
+          update: jest.fn(),
+        },
+        category: {
+          findUnique: jest
+            .fn()
+            .mockResolvedValue({ id: 'c1', userId: 'u1', type: 'EXPENSE' }),
+        },
+      };
+
+      jest
+        .spyOn(prismaService, '$transaction')
+        .mockImplementation((callback: any) => callback(tx));
+
+      await expect(
+        service.update('u1', 't1', { amount: 2000 } as any),
+      ).rejects.toThrow('Insufficient wallet balance');
+      expect(tx.wallet.update).not.toHaveBeenCalled();
+    });
+
+    it('should keep legacy negative wallets editable', async () => {
+      const tx = {
+        transaction: {
+          findUnique: jest.fn().mockResolvedValue({
+            id: 't1',
+            amount: '100',
+            type: 'EXPENSE',
+            walletId: 'w1',
+            categoryId: 'c1',
+            userId: 'u1',
+            note: null,
+            date: new Date(),
+          }),
+          update: jest.fn().mockResolvedValue({ id: 't1' }),
+        },
+        wallet: {
+          findUnique: jest.fn().mockResolvedValue({
+            id: 'w1',
+            userId: 'u1',
+            balance: '-500',
+            type: 'CASH',
+          }),
+          update: jest.fn(),
+        },
+        category: {
+          findUnique: jest
+            .fn()
+            .mockResolvedValue({ id: 'c1', userId: 'u1', type: 'EXPENSE' }),
+        },
+      };
+
+      jest
+        .spyOn(prismaService, '$transaction')
+        .mockImplementation((callback: any) => callback(tx));
+
+      await expect(
+        service.update('u1', 't1', { amount: 2000 } as any),
+      ).resolves.toEqual({ id: 't1' });
     });
   });
 });

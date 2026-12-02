@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, shadows, spacing, typography } from '@/theme';
 import { ReminderItem, useReminderStore } from '@/store/reminder.store';
 import { formatCurrency } from '@/lib/format';
+import { apiErrorMessage } from '@/lib/api-error';
 import { getReminderCategoryMeta } from '@/lib/reminders';
 import { Button, IconBadge } from '@/components/ui';
 import { hapticFeedback } from '@/lib/haptics';
@@ -36,11 +37,14 @@ export const ReminderCard = memo(function ReminderCard({
               hapticFeedback.success();
               await payReminder(reminder.id);
               if (onPaySuccess) onPaySuccess();
-            } catch {
+            } catch (error) {
               hapticFeedback.error();
               Alert.alert(
                 'Error',
-                'Could not record payment. Please try again.',
+                apiErrorMessage(
+                  error,
+                  'Could not record payment. Please try again.',
+                ),
               );
             }
           },

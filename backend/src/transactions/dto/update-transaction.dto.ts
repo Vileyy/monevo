@@ -6,14 +6,17 @@ import {
   IsOptional,
   IsString,
   IsUUID,
+  Max,
   Min,
 } from 'class-validator';
+import { MAX_MONEY_AMOUNT, MAX_MONEY_AMOUNT_MESSAGE } from '../../common/money';
 
 export class UpdateTransactionDto {
   @ApiPropertyOptional({ example: 90000000, minimum: 0.01 })
   @IsNumber()
   @IsOptional()
   @Min(0.01, { message: 'Amount must be greater than 0' })
+  @Max(MAX_MONEY_AMOUNT, { message: MAX_MONEY_AMOUNT_MESSAGE })
   amount?: number;
 
   @ApiPropertyOptional({ example: 'INCOME', enum: ['INCOME', 'EXPENSE'] })

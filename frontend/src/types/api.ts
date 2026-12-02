@@ -49,6 +49,11 @@ export type CreateTransactionBody = {
   categoryId: string;
   note?: string;
   date?: string;
+  /**
+   * Bank statement imports only: the wallet balance already reflects these
+   * rows, so the API must not reject them for making the balance negative.
+   */
+  skipBalanceCheck?: boolean;
 };
 
 export type UpdateTransactionBody = Partial<CreateTransactionBody>;

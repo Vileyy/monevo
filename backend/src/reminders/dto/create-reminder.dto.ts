@@ -11,6 +11,7 @@ import {
   Max,
   Min,
 } from 'class-validator';
+import { MAX_MONEY_AMOUNT, MAX_MONEY_AMOUNT_MESSAGE } from '../../common/money';
 
 export class CreateReminderDto {
   @ApiProperty({
@@ -24,6 +25,7 @@ export class CreateReminderDto {
   @ApiProperty({ example: 350000, description: 'Amount to pay' })
   @IsNumber()
   @IsPositive({ message: 'Amount must be greater than 0' })
+  @Max(MAX_MONEY_AMOUNT, { message: MAX_MONEY_AMOUNT_MESSAGE })
   @Type(() => Number)
   amount: number;
 
