@@ -26,6 +26,11 @@ overrides:
   node-forge: '>=1.4.1'
   # ReDoS in Schema.TemplateLiteral; @prisma/config pins the vulnerable 3.20.0.
   effect: '^3.22.1'
+  # Command injection on Windows when spawning batch files.
+  cross-spawn@7: '7.1.2'
+  # Memory exhaustion DoS via unbounded automatic pong responses.
+  ws@7: '7.5.14'
+  ws@8: '8.23.1'
 audit:
   ignore:
     # image-size@2.0.3 is not on npm yet; latest is 2.0.2 (dev-only via Metro)
