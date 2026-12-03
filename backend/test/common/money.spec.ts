@@ -1,5 +1,7 @@
 import { BadRequestException } from '@nestjs/common';
 import {
+  MAX_MONEY_AMOUNT,
+  MAX_MONEY_AMOUNT_MESSAGE,
   assertBalanceAfterChange,
   assertSufficientBalance,
   toMoneyNumber,
@@ -7,6 +9,14 @@ import {
 } from '../../src/common/money';
 
 describe('money helpers', () => {
+  describe('MAX_MONEY_AMOUNT_MESSAGE', () => {
+    it('keeps the ceiling but formats it instead of raw digits', () => {
+      expect(MAX_MONEY_AMOUNT_MESSAGE).toBe(
+        'Amount is too large. The maximum is 10,000,000,000,000.',
+      );
+      expect(MAX_MONEY_AMOUNT_MESSAGE).not.toContain(String(MAX_MONEY_AMOUNT));
+    });
+  });
   describe('toMoneyNumber', () => {
     it('reads Prisma Decimal, string and number values', () => {
       expect(toMoneyNumber({ toString: () => '1500.50' })).toBe(1500.5);

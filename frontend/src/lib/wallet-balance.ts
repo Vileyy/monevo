@@ -18,13 +18,23 @@ export function isCreditWallet(type?: string | null): boolean {
   return type === CREDIT_CARD_WALLET_TYPE;
 }
 
+/** True when the amount is above what the API accepts. */
+export function exceedsAmountLimit(amount: number): boolean {
+  return Number.isFinite(amount) && amount > MAX_MONEY_AMOUNT;
+}
+
+/**
+ * Message shown when an amount crosses the API ceiling. The limit is rendered
+ * with `formatCurrency`, so it follows the currency the user picked.
+ */
+export function maxAmountMessage(): string {
+  return `Amount is too large. The maximum is ${formatCurrency(MAX_MONEY_AMOUNT)}.`;
+}
+
 /** Returns a message when the amount is above what the API accepts. */
 export function amountLimitMessage(amount: number): string | null {
   if (!Number.isFinite(amount) || amount <= 0) return null;
-  if (amount > MAX_MONEY_AMOUNT) {
-    return `Amount is too large. The maximum is ${formatCurrency(MAX_MONEY_AMOUNT)}.`;
-  }
-  return null;
+  return exceedsAmountLimit(amount) ? maxAmountMessage() : null;
 }
 
 /**

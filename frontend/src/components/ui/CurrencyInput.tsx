@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Platform,
   Pressable,
@@ -10,7 +10,12 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, spacing, typography } from '@/theme';
-import { formatCurrencyInput, parseCurrencyInput } from '@/lib/format';
+import {
+  formatCurrencyInput,
+  parseCurrencyInput,
+  parseVndInput,
+} from '@/lib/format';
+import { maxAmountMessage, exceedsAmountLimit } from '@/lib/wallet-balance';
 import { getCurrencyConfig } from '@/lib/currencies';
 import { useSettingsStore } from '@/store/settings.store';
 
@@ -25,6 +30,9 @@ export interface CurrencyInputProps {
 
 const DEFAULT_VND_QUICK = [50000, 100000, 200000, 500000, 1000000, 2000000];
 const DEFAULT_DECIMAL_QUICK = [5, 10, 20, 50, 100, 200];
+
+/** Beyond this many characters the amount is rendered smaller so it fits. */
+const LONG_AMOUNT_CHARS = 13;
 
 export function CurrencyInput({
   value,
@@ -44,13 +52,44 @@ export function CurrencyInput({
   const isIncome = type === 'INCOME';
   const mainColor = isIncome ? colors.income : colors.expense;
   const currentNumericValue = parseCurrencyInput(value, currencyCode);
+  const [rejected, setRejected] = useState<{
+    value: string;
+    message: string;
+  } | null>(null);
+  // Bound to the amount it was raised for, so a parent reset hides it.
+  const limitHint =
+    rejected && rejected.value === value ? rejected.message : null;
+
+  /**
+   * Applies a typed/pasted value, refusing anything above the API ceiling.
+   * `parseVndInput` is the same conversion the save handlers use, so the input
+   * can never hold a value the backend would reject.
+   */
+  const commitAmount = (text: string) => {
+    const formatted = formatCurrencyInput(text, currencyCode);
+    if (!formatted) {
+      setRejected(null);
+      onChangeText('');
+      return;
+    }
+
+    const baseAmount = parseVndInput(formatted);
+    if (!Number.isFinite(baseAmount) || exceedsAmountLimit(baseAmount)) {
+      setRejected({ value, message: maxAmountMessage() });
+      return;
+    }
+
+    setRejected(null);
+    onChangeText(formatted);
+  };
 
   const handleQuickAdd = (amountToAdd: number) => {
     const nextVal = currentNumericValue + amountToAdd;
-    onChangeText(formatCurrencyInput(nextVal.toString(), currencyCode));
+    commitAmount(nextVal.toString());
   };
 
   const handleClear = () => {
+    setRejected(null);
     onChangeText('');
   };
 
@@ -78,14 +117,17 @@ export function CurrencyInput({
         <View style={styles.row}>
           <TextInput
             value={value}
-            onChangeText={(text) =>
-              onChangeText(formatCurrencyInput(text, currencyCode))
-            }
+            onChangeText={commitAmount}
             placeholder="0"
             placeholderTextColor={colors.textMuted}
             keyboardType="decimal-pad"
             autoFocus={autoFocus}
-            style={[styles.numericInput, { color: mainColor }]}
+            numberOfLines={1}
+            style={[
+              styles.numericInput,
+              { color: mainColor },
+              value.length > LONG_AMOUNT_CHARS && styles.numericInputLong,
+            ]}
           />
 
           <Text style={[styles.currencySuffix, { color: mainColor }]}>
@@ -110,7 +152,9 @@ export function CurrencyInput({
         </View>
       </View>
 
-      {error && <Text style={styles.errorText}>{error}</Text>}
+      {(error || limitHint) && (
+        <Text style={styles.errorText}>{error || limitHint}</Text>
+      )}
 
       {/* Quick Amount Chips */}
       <ScrollView
@@ -182,6 +226,10 @@ const styles = StyleSheet.create({
         marginTop: 2,
       },
     }),
+  },
+  numericInputLong: {
+    fontSize: 22,
+    lineHeight: 28,
   },
   currencySuffix: {
     fontSize: 26,

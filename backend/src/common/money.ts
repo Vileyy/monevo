@@ -7,7 +7,9 @@ import { BadRequestException } from '@nestjs/common';
  */
 export const MAX_MONEY_AMOUNT = 10_000_000_000_000;
 
-export const MAX_MONEY_AMOUNT_MESSAGE = `Amount must be at most ${MAX_MONEY_AMOUNT}`;
+export const MAX_MONEY_AMOUNT_MESSAGE = `Amount is too large. The maximum is ${MAX_MONEY_AMOUNT.toLocaleString(
+  'en-US',
+)}.`;
 
 export const CREDIT_CARD_WALLET_TYPE = 'CREDIT_CARD';
 
