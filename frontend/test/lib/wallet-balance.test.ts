@@ -1,12 +1,22 @@
 import {
   MAX_MONEY_AMOUNT,
   amountLimitMessage,
+  exceedsAmountLimit,
   insufficientFundsMessage,
   isCreditWallet,
+  maxAmountMessage,
 } from '@/lib/wallet-balance';
+import { useSettingsStore } from '@/store/settings.store';
+import { useCurrencyStore } from '@/store/currency.store';
+import { parseVndInput } from '@/lib/format';
 
 describe('wallet-balance lib', () => {
   const cashWallet = { name: 'Cash', balance: 8000000, type: 'CASH' };
+
+  beforeEach(() => {
+    useSettingsStore.setState({ currency: 'VND' });
+    useCurrencyStore.setState({ rates: {} });
+  });
 
   describe('isCreditWallet', () => {
     it('only treats credit cards as credit wallets', () => {
@@ -29,6 +39,38 @@ describe('wallet-balance lib', () => {
     it('ignores empty or invalid amounts', () => {
       expect(amountLimitMessage(0)).toBeNull();
       expect(amountLimitMessage(Number.NaN)).toBeNull();
+    });
+
+    it('shows the limit formatted in the display currency', () => {
+      expect(amountLimitMessage(MAX_MONEY_AMOUNT + 1)).toBe(
+        'Amount is too large. The maximum is 10.000.000.000.000 ₫.',
+      );
+    });
+
+    it('never leaks the raw unformatted ceiling', () => {
+      expect(maxAmountMessage()).not.toContain('10000000000000');
+    });
+
+    it('converts the limit into the selected currency', () => {
+      useSettingsStore.setState({ currency: 'USD' });
+      useCurrencyStore.setState({ rates: { USD: 0.00004 } });
+
+      expect(maxAmountMessage()).toContain('$400,000,000.00');
+    });
+  });
+
+  describe('exceedsAmountLimit', () => {
+    it('accepts the ceiling and rejects anything above it', () => {
+      expect(exceedsAmountLimit(MAX_MONEY_AMOUNT)).toBe(false);
+      expect(exceedsAmountLimit(MAX_MONEY_AMOUNT + 0.01)).toBe(true);
+      expect(exceedsAmountLimit(0)).toBe(false);
+      expect(exceedsAmountLimit(Number.NaN)).toBe(false);
+      expect(exceedsAmountLimit(Number.POSITIVE_INFINITY)).toBe(false);
+    });
+
+    it('blocks the oversized amount from the tester report', () => {
+      // Value typed in the Add Bill Reminder / Add expense sheets.
+      expect(exceedsAmountLimit(parseVndInput('195995955599549'))).toBe(true);
     });
   });
 
