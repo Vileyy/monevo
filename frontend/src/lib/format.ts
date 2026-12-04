@@ -1,3 +1,4 @@
+import { t } from '@/i18n/core';
 import currency from 'currency.js';
 import {
   CurrencyCode,
@@ -129,11 +130,11 @@ export const formatVndInput = formatCurrencyInput;
 export function walletTypeLabel(type: string) {
   switch (type) {
     case 'CASH':
-      return 'Cash';
+      return t('walletType.cash');
     case 'BANK':
-      return 'Bank';
+      return t('walletType.bank');
     case 'CREDIT_CARD':
-      return 'Card';
+      return t('walletType.card');
     default:
       return type;
   }

@@ -32,9 +32,11 @@ import {
   DateRangePickerModal,
 } from '@/features/insights/components/DateRangePickerModal';
 import { useDisplayCurrency } from '@/hooks/use-display-currency';
+import { useTranslation } from '@/i18n';
 
 export default function ExploreScreen() {
   const router = useRouter();
+  const { t, locale } = useTranslation();
   const tabBarSpace = useTabBarSpace();
   const hideBalance = useSettingsStore((state) => state.hideBalance);
   useDisplayCurrency();
@@ -136,7 +138,7 @@ export default function ExploreScreen() {
     > = {};
 
     for (const tx of filteredTransactions) {
-      const catName = tx.category?.name || 'Other';
+      const catName = tx.category?.name || t('insights.other');
       const catIcon = tx.category?.icon ?? null;
       if (tx.type === 'INCOME') {
         totalIncome += tx.amount;
@@ -184,18 +186,19 @@ export default function ExploreScreen() {
       incomeBreakdown,
       topExpense: expenseBreakdown[0] || null,
     };
-  }, [filteredTransactions]);
+  }, [filteredTransactions, t]);
 
   const formatDateShort = (d: Date) => {
-    return `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`;
+    return d.toLocaleDateString(locale, {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+    });
   };
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      <Header
-        title="Insights & Budgets"
-        subtitle="Cashflow analytics and spending limits"
-      />
+      <Header title={t('insights.title')} subtitle={t('insights.subtitle')} />
 
       <ScrollView
         contentContainerStyle={[
@@ -216,8 +219,8 @@ export default function ExploreScreen() {
         <View style={styles.segmentContainer}>
           <SegmentedControl
             options={[
-              { value: 'ANALYTICS', label: 'Analytics' },
-              { value: 'BUDGETS', label: 'Budgets' },
+              { value: 'ANALYTICS', label: t('insights.tabAnalytics') },
+              { value: 'BUDGETS', label: t('insights.tabBudgets') },
             ]}
             value={activeTab}
             onChange={setActiveTab}
@@ -240,14 +243,16 @@ export default function ExploreScreen() {
             />
 
             <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Category Budgets</Text>
+              <Text style={styles.sectionTitle}>
+                {t('insights.categoryBudgets')}
+              </Text>
 
               {budgets.length === 0 ? (
                 <EmptyState
                   icon="pie-chart-outline"
-                  title="No Budgets Set"
-                  description="Set monthly spending limits for your categories to keep your expenses on track."
-                  actionTitle="Set Category Budget"
+                  title={t('insights.noBudgetsTitle')}
+                  description={t('insights.noBudgetsDescription')}
+                  actionTitle={t('insights.setCategoryBudget')}
                   onAction={() => {
                     setBudgetToEdit(null);
                     setShowBudgetModal(true);
@@ -279,7 +284,7 @@ export default function ExploreScreen() {
                 pressed && styles.dateRangeBadgePressed,
               ]}
               accessibilityRole="button"
-              accessibilityLabel="Change date range"
+              accessibilityLabel={t('insights.changeDateRange')}
             >
               <Ionicons
                 name="calendar-outline"
@@ -302,12 +307,12 @@ export default function ExploreScreen() {
             {/* Income & Expense Stat Cards */}
             <View style={styles.statsRow}>
               <StatCard
-                label="Income"
+                label={t('insights.income')}
                 amount={analytics.totalIncome}
                 type="income"
               />
               <StatCard
-                label="Expenses"
+                label={t('insights.expenses')}
                 amount={analytics.totalExpense}
                 type="expense"
               />
@@ -323,9 +328,9 @@ export default function ExploreScreen() {
             ) : (
               <EmptyState
                 icon="pie-chart-outline"
-                title="No Expense Records"
-                description="Add your daily expenses to see a categorized breakdown of where your money goes."
-                actionTitle="Add Expense"
+                title={t('insights.noExpenseTitle')}
+                description={t('insights.noExpenseDescription')}
+                actionTitle={t('insights.addExpense')}
                 onAction={() => router.push('/add-transaction')}
               />
             )}
@@ -333,7 +338,9 @@ export default function ExploreScreen() {
             {/* Income Sources List */}
             {analytics.incomeBreakdown.length > 0 && (
               <View style={styles.section}>
-                <Text style={styles.sectionTitle}>Income Sources</Text>
+                <Text style={styles.sectionTitle}>
+                  {t('insights.incomeSources')}
+                </Text>
                 {analytics.incomeBreakdown.map((item) => {
                   const percent =
                     analytics.totalIncome > 0
@@ -352,8 +359,12 @@ export default function ExploreScreen() {
                           <View style={{ marginLeft: spacing.sm }}>
                             <Text style={styles.catName}>{item.name}</Text>
                             <Text style={styles.catTxCount}>
-                              {item.count}{' '}
-                              {item.count === 1 ? 'record' : 'records'}
+                              {t(
+                                item.count === 1
+                                  ? 'insights.recordCountOne'
+                                  : 'insights.recordCountMany',
+                                { count: item.count },
+                              )}
                             </Text>
                           </View>
                         </View>
@@ -365,7 +376,7 @@ export default function ExploreScreen() {
                             +{formatCurrency(item.amount)}
                           </Text>
                           <Text style={styles.catPercent}>
-                            {percent}% of income
+                            {t('insights.percentOfIncome', { percent })}
                           </Text>
                         </View>
                       </View>

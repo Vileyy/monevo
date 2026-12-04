@@ -4,6 +4,7 @@ import { PieChart } from 'react-native-gifted-charts';
 import { colors, radius, shadows, spacing, typography } from '@/theme';
 import { formatCurrency } from '@/lib/format';
 import { CategoryIcon } from '@/components/ui';
+import { useTranslation } from '@/i18n';
 
 export interface CategoryBreakdownItem {
   name: string;
@@ -40,6 +41,8 @@ export function CategoryPieChart({
   totalAmount,
   hideBalance = false,
 }: CategoryPieChartProps) {
+  const { t } = useTranslation();
+
   if (items.length === 0 || totalAmount <= 0) {
     return null;
   }
@@ -51,7 +54,7 @@ export function CategoryPieChart({
       ? [
           ...top,
           {
-            name: 'Other',
+            name: t('insights.other'),
             icon: null,
             amount: rest.reduce((sum, item) => sum + item.amount, 0),
             count: rest.reduce((sum, item) => sum + item.count, 0),
@@ -72,7 +75,7 @@ export function CategoryPieChart({
 
   return (
     <View style={styles.card}>
-      <Text style={styles.cardTitle}>Spending Distribution</Text>
+      <Text style={styles.cardTitle}>{t('insights.spendingDistribution')}</Text>
 
       {/* Donut Chart Container */}
       <View style={styles.chartWrapper}>
@@ -87,7 +90,7 @@ export function CategoryPieChart({
           centerLabelComponent={() => {
             return (
               <View style={styles.centerLabel}>
-                <Text style={styles.centerSub}>Total</Text>
+                <Text style={styles.centerSub}>{t('insights.total')}</Text>
                 <Text style={styles.centerAmount} numberOfLines={1}>
                   {hideBalance ? '••••' : formatCurrency(totalAmount)}
                 </Text>
@@ -115,7 +118,12 @@ export function CategoryPieChart({
                     {item.name}
                   </Text>
                   <Text style={styles.legendTxCount}>
-                    {item.count} {item.count === 1 ? 'tx' : 'txs'}
+                    {t(
+                      item.count === 1
+                        ? 'insights.txCountOne'
+                        : 'insights.txCountMany',
+                      { count: item.count },
+                    )}
                   </Text>
                 </View>
               </View>

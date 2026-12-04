@@ -1,4 +1,5 @@
 import { apiClient } from '@/services/api/client';
+import { t } from '@/i18n/core';
 import type { User } from '@/store/auth.store';
 
 /**
@@ -37,9 +38,6 @@ const PLACEHOLDER_NAMES = new Set([
   'Monevo Member',
 ]);
 
-const CONNECTION_ERROR =
-  'Could not reach Monevo. Check your connection and try again.';
-
 function statusOf(error: unknown): number | undefined {
   return (error as { response?: { status?: number } })?.response?.status;
 }
@@ -66,7 +64,7 @@ export async function exchangeClerkToken(
   name?: string,
 ): Promise<ApiSession> {
   if (!clerkToken) {
-    throw new Error('Missing Clerk session token.');
+    throw new Error(t('auth.errors.missingToken'));
   }
 
   // The callback route and the sign-in screen can both finish the same OAuth
@@ -105,7 +103,7 @@ async function performExchange(
         return data;
       }
 
-      lastError = new Error('The server did not return an access token.');
+      lastError = new Error(t('auth.errors.noAccessToken'));
     } catch (error) {
       lastError = error;
       if (!isRetryableExchangeError(error)) break;
@@ -120,7 +118,7 @@ async function performExchange(
   if (statusOf(lastError) === 401) {
     throw lastError;
   }
-  throw new Error(CONNECTION_ERROR);
+  throw new Error(t('auth.errors.connection'));
 }
 
 /** Merge the API user with the profile data Clerk already exposed. */

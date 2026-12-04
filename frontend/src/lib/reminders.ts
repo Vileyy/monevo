@@ -1,3 +1,4 @@
+import { t } from '@/i18n/core';
 import type { Ionicons } from '@expo/vector-icons';
 import { ReminderCategory } from '@/store/reminder.store';
 
@@ -13,56 +14,84 @@ export interface ReminderCategoryMeta {
 export const REMINDER_PRESETS: ReminderCategoryMeta[] = [
   {
     category: 'MEDICINE',
-    label: 'Medicine',
-    defaultTitle: 'Prescription Medicine',
+    get label() {
+      return t('reminders.preset.medicine.label');
+    },
+    get defaultTitle() {
+      return t('reminders.preset.medicine.title');
+    },
     icon: 'medkit',
     color: '#B91C1C',
     bgColor: '#FEF2F2',
   },
   {
     category: 'ELECTRICITY',
-    label: 'Electricity',
-    defaultTitle: 'Electricity Bill',
+    get label() {
+      return t('reminders.preset.electricity.label');
+    },
+    get defaultTitle() {
+      return t('reminders.preset.electricity.title');
+    },
     icon: 'flash',
     color: '#B45309',
     bgColor: '#FFFBEB',
   },
   {
     category: 'WATER',
-    label: 'Water',
-    defaultTitle: 'Water Utility',
+    get label() {
+      return t('reminders.preset.water.label');
+    },
+    get defaultTitle() {
+      return t('reminders.preset.water.title');
+    },
     icon: 'water',
     color: '#0369A1',
     bgColor: '#F0F9FF',
   },
   {
     category: 'RENT',
-    label: 'Rent',
-    defaultTitle: 'House / Apartment Rent',
+    get label() {
+      return t('reminders.preset.rent.label');
+    },
+    get defaultTitle() {
+      return t('reminders.preset.rent.title');
+    },
     icon: 'home',
     color: '#4338CA',
     bgColor: '#EEF2FF',
   },
   {
     category: 'INTERNET',
-    label: 'Internet',
-    defaultTitle: 'Internet Subscription',
+    get label() {
+      return t('reminders.preset.internet.label');
+    },
+    get defaultTitle() {
+      return t('reminders.preset.internet.title');
+    },
     icon: 'wifi',
     color: '#047857',
     bgColor: '#ECFDF5',
   },
   {
     category: 'PHONE',
-    label: 'Mobile Plan',
-    defaultTitle: 'Mobile Plan / Phone Bill',
+    get label() {
+      return t('reminders.preset.mobile.label');
+    },
+    get defaultTitle() {
+      return t('reminders.preset.mobile.title');
+    },
     icon: 'call',
     color: '#6D28D9',
     bgColor: '#F5F3FF',
   },
   {
     category: 'OTHER',
-    label: 'Other',
-    defaultTitle: 'Recurring Payment',
+    get label() {
+      return t('reminders.preset.other.label');
+    },
+    get defaultTitle() {
+      return t('reminders.preset.other.title');
+    },
     icon: 'receipt',
     color: '#0F766E',
     bgColor: '#F0FDFA',

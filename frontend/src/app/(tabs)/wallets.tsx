@@ -25,11 +25,13 @@ import {
 } from '@/components/ui';
 import { WalletModal } from '@/features/wallets/components/WalletModal';
 import { useDisplayCurrency } from '@/hooks/use-display-currency';
+import { useTranslation } from '@/i18n';
 
 export default function WalletsScreen() {
   const { wallets, isLoading, fetchWallets } = useWalletStore();
   const hideBalance = useSettingsStore((state) => state.hideBalance);
   const tabBarSpace = useTabBarSpace();
+  const { t } = useTranslation();
   useDisplayCurrency();
   const [refreshing, setRefreshing] = useState(false);
   const [typeFilter, setTypeFilter] = useState<
@@ -70,25 +72,39 @@ export default function WalletsScreen() {
   const { currentLabel, currentBalance } = useMemo(() => {
     switch (typeFilter) {
       case 'CASH':
-        return { currentLabel: 'Cash Balance', currentBalance: stats.cash };
+        return {
+          currentLabel: t('wallets.cashBalance'),
+          currentBalance: stats.cash,
+        };
       case 'BANK':
-        return { currentLabel: 'Bank Balance', currentBalance: stats.bank };
+        return {
+          currentLabel: t('wallets.bankBalance'),
+          currentBalance: stats.bank,
+        };
       case 'CREDIT_CARD':
-        return { currentLabel: 'Cards Balance', currentBalance: stats.card };
+        return {
+          currentLabel: t('wallets.cardsBalance'),
+          currentBalance: stats.card,
+        };
       case 'ALL':
       default:
         return {
-          currentLabel: 'Total Net Worth',
+          currentLabel: t('wallets.totalNetWorth'),
           currentBalance: totalNetWorth,
         };
     }
-  }, [typeFilter, stats, totalNetWorth]);
+  }, [typeFilter, stats, totalNetWorth, t]);
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <Header
-        title="Wallets"
-        subtitle={`${wallets.length} total ${wallets.length === 1 ? 'wallet' : 'wallets'} configured`}
+        title={t('wallets.title')}
+        subtitle={t(
+          wallets.length === 1
+            ? 'wallets.subtitleOne'
+            : 'wallets.subtitleOther',
+          { count: wallets.length },
+        )}
         rightAction={
           <Pressable
             onPress={() => {
@@ -98,7 +114,7 @@ export default function WalletsScreen() {
             style={styles.addBtn}
             hitSlop={8}
             accessibilityRole="button"
-            accessibilityLabel="Add wallet"
+            accessibilityLabel={t('wallets.addWallet')}
           >
             <Ionicons name="add" size={22} color={colors.primary} />
           </Pressable>
@@ -135,10 +151,12 @@ export default function WalletsScreen() {
               }
               hitSlop={6}
               accessibilityRole="button"
-              accessibilityLabel={`Filter by cash, balance ${formatCurrency(stats.cash)}`}
+              accessibilityLabel={t('wallets.filterCashA11y', {
+                amount: formatCurrency(stats.cash),
+              })}
             >
               <View style={[styles.assetDot, { backgroundColor: '#10B981' }]} />
-              <Text style={styles.assetType}>Cash</Text>
+              <Text style={styles.assetType}>{t('wallets.typeCash')}</Text>
               <Text style={styles.assetAmount}>
                 {hideBalance ? '••••' : formatCurrency(stats.cash)}
               </Text>
@@ -153,10 +171,12 @@ export default function WalletsScreen() {
               }
               hitSlop={6}
               accessibilityRole="button"
-              accessibilityLabel={`Filter by bank, balance ${formatCurrency(stats.bank)}`}
+              accessibilityLabel={t('wallets.filterBankA11y', {
+                amount: formatCurrency(stats.bank),
+              })}
             >
               <View style={[styles.assetDot, { backgroundColor: '#3B82F6' }]} />
-              <Text style={styles.assetType}>Bank</Text>
+              <Text style={styles.assetType}>{t('wallets.typeBank')}</Text>
               <Text style={styles.assetAmount}>
                 {hideBalance ? '••••' : formatCurrency(stats.bank)}
               </Text>
@@ -173,10 +193,12 @@ export default function WalletsScreen() {
               }
               hitSlop={6}
               accessibilityRole="button"
-              accessibilityLabel={`Filter by cards, balance ${formatCurrency(stats.card)}`}
+              accessibilityLabel={t('wallets.filterCardsA11y', {
+                amount: formatCurrency(stats.card),
+              })}
             >
               <View style={[styles.assetDot, { backgroundColor: '#8B5CF6' }]} />
-              <Text style={styles.assetType}>Cards</Text>
+              <Text style={styles.assetType}>{t('wallets.typeCards')}</Text>
               <Text style={styles.assetAmount}>
                 {hideBalance ? '••••' : formatCurrency(stats.card)}
               </Text>
@@ -188,10 +210,10 @@ export default function WalletsScreen() {
         <View style={styles.segmentContainer}>
           <SegmentedControl
             options={[
-              { value: 'ALL', label: 'All' },
-              { value: 'CASH', label: 'Cash' },
-              { value: 'BANK', label: 'Bank' },
-              { value: 'CREDIT_CARD', label: 'Cards' },
+              { value: 'ALL', label: t('wallets.filterAll') },
+              { value: 'CASH', label: t('wallets.typeCash') },
+              { value: 'BANK', label: t('wallets.typeBank') },
+              { value: 'CREDIT_CARD', label: t('wallets.typeCards') },
             ]}
             value={typeFilter}
             onChange={setTypeFilter}
@@ -208,13 +230,13 @@ export default function WalletsScreen() {
           ) : filteredWallets.length === 0 ? (
             <EmptyState
               icon="wallet-outline"
-              title="No Wallets Found"
+              title={t('wallets.emptyTitle')}
               description={
                 typeFilter === 'ALL'
-                  ? "You don't have any wallets configured yet. Tap below to create your first wallet."
-                  : 'No wallets found for this filter.'
+                  ? t('wallets.emptyDescription')
+                  : t('wallets.emptyFiltered')
               }
-              actionTitle="Create Wallet"
+              actionTitle={t('wallets.createWallet')}
               onAction={() => {
                 setSelectedWallet(null);
                 setShowModal(true);
@@ -236,7 +258,11 @@ export default function WalletsScreen() {
                     pressed && styles.walletRowCardPressed,
                   ]}
                   accessibilityRole="button"
-                  accessibilityLabel={`${wallet.name}, ${meta.label}, Balance ${formatCurrency(wallet.balance)}`}
+                  accessibilityLabel={t('wallets.walletRowA11y', {
+                    name: wallet.name,
+                    type: meta.label,
+                    amount: formatCurrency(wallet.balance),
+                  })}
                 >
                   <WalletIcon type={wallet.type} size="md" />
 
@@ -250,7 +276,9 @@ export default function WalletsScreen() {
                       {formatCurrency(wallet.balance)}
                     </Text>
                     <View style={styles.editActionRow}>
-                      <Text style={styles.editActionText}>Tap to edit</Text>
+                      <Text style={styles.editActionText}>
+                        {t('wallets.tapToEdit')}
+                      </Text>
                       <Ionicons
                         name="chevron-forward"
                         size={14}
@@ -267,7 +295,7 @@ export default function WalletsScreen() {
         {/* Add Wallet Button at Bottom */}
         <View style={styles.bottomAction}>
           <Button
-            title="+ Add New Wallet"
+            title={t('wallets.addNewWallet')}
             onPress={() => {
               setSelectedWallet(null);
               setShowModal(true);

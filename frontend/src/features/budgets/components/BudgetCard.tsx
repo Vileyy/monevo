@@ -8,6 +8,7 @@ import { CategoryIcon } from '@/components/ui';
 import { BudgetProgressBar } from './BudgetProgressBar';
 import { hapticFeedback } from '@/lib/haptics';
 import { useDisplayCurrency } from '@/hooks/use-display-currency';
+import { useTranslation } from '@/i18n';
 
 export interface BudgetCardProps {
   budget: BudgetItem;
@@ -20,6 +21,7 @@ export const BudgetCard = memo(function BudgetCard({
   onEdit,
   onDelete,
 }: BudgetCardProps) {
+  const { t } = useTranslation();
   useDisplayCurrency();
   const displayName = budget.category.name;
 
@@ -34,12 +36,12 @@ export const BudgetCard = memo(function BudgetCard({
   const handleDeletePress = () => {
     hapticFeedback.light();
     Alert.alert(
-      'Delete Budget',
-      `Are you sure you want to delete the ${displayName} budget?`,
+      t('budgets.deleteTitle'),
+      t('budgets.deleteMessage', { name: displayName }),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('common.cancel'), style: 'cancel' },
         {
-          text: 'Delete',
+          text: t('common.delete'),
           style: 'destructive',
           onPress: () => {
             hapticFeedback.warning();
@@ -61,7 +63,7 @@ export const BudgetCard = memo(function BudgetCard({
               {displayName}
             </Text>
             <Text style={styles.limitSubtitle}>
-              Limit: {formatCurrency(budget.amount)}
+              {t('budgets.limit')} {formatCurrency(budget.amount)}
             </Text>
           </View>
         </View>
@@ -72,7 +74,9 @@ export const BudgetCard = memo(function BudgetCard({
             style={styles.actionBtn}
             hitSlop={8}
             accessibilityRole="button"
-            accessibilityLabel={`Edit ${displayName} budget`}
+            accessibilityLabel={t('budgets.editBudgetA11y', {
+              name: displayName,
+            })}
           >
             <Ionicons name="pencil" size={15} color={colors.textSecondary} />
           </Pressable>
@@ -81,7 +85,9 @@ export const BudgetCard = memo(function BudgetCard({
             style={styles.actionBtn}
             hitSlop={8}
             accessibilityRole="button"
-            accessibilityLabel={`Delete ${displayName} budget`}
+            accessibilityLabel={t('budgets.deleteBudgetA11y', {
+              name: displayName,
+            })}
           >
             <Ionicons name="trash-outline" size={15} color={colors.danger} />
           </Pressable>
@@ -94,7 +100,7 @@ export const BudgetCard = memo(function BudgetCard({
 
         <View style={styles.progressMeta}>
           <Text style={styles.spentText}>
-            Spent:{' '}
+            {t('budgets.spentColon')}{' '}
             <Text style={styles.spentAmount}>
               {formatCurrency(budget.spent)}
             </Text>
@@ -107,8 +113,12 @@ export const BudgetCard = memo(function BudgetCard({
             ]}
           >
             {isOverBudget
-              ? `Over by ${formatCurrency(budget.spent - budget.amount)}`
-              : `${budget.percentage}% used`}
+              ? t('budgets.overBy', {
+                  amount: formatCurrency(budget.spent - budget.amount),
+                })
+              : t('budgets.percentageUsed', {
+                  percentage: budget.percentage,
+                })}
           </Text>
         </View>
       </View>

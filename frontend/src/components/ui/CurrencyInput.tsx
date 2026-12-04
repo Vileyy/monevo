@@ -18,6 +18,7 @@ import {
 import { maxAmountMessage, exceedsAmountLimit } from '@/lib/wallet-balance';
 import { getCurrencyConfig } from '@/lib/currencies';
 import { useSettingsStore } from '@/store/settings.store';
+import { useTranslation } from '@/i18n';
 
 export interface CurrencyInputProps {
   value: string;
@@ -42,6 +43,7 @@ export function CurrencyInput({
   error,
   autoFocus = false,
 }: CurrencyInputProps) {
+  const { t } = useTranslation();
   const currencyCode = useSettingsStore((state) => state.currency);
   const currencyConfig = getCurrencyConfig(currencyCode);
 
@@ -104,7 +106,7 @@ export function CurrencyInput({
 
   return (
     <View style={styles.container}>
-      <Text style={styles.label}>Amount</Text>
+      <Text style={styles.label}>{t('common.amount')}</Text>
 
       <View
         style={[
@@ -140,7 +142,7 @@ export function CurrencyInput({
               style={styles.clearBtn}
               hitSlop={8}
               accessibilityRole="button"
-              accessibilityLabel="Clear amount"
+              accessibilityLabel={t('a11y.clearAmount')}
             >
               <Ionicons
                 name="close-circle"

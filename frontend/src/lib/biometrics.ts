@@ -6,6 +6,7 @@ import {
   resolveBiometricIcon,
   resolveBiometricLabel,
 } from './biometric-label';
+import { t } from '@/i18n/core';
 
 const BIOMETRIC_ENABLED_KEY = 'monevo_biometric_enabled';
 
@@ -15,18 +16,20 @@ export interface BiometricCapability {
   icon: BiometricIconName;
 }
 
-const UNAVAILABLE: BiometricCapability = {
-  available: false,
-  label: 'Biometrics',
-  icon: 'lock-closed-outline',
-};
+function unavailable(): BiometricCapability {
+  return {
+    available: false,
+    label: t('biometrics.biometrics'),
+    icon: 'lock-closed-outline',
+  };
+}
 
 export async function getBiometricCapability(): Promise<BiometricCapability> {
-  if (Platform.OS === 'web') return UNAVAILABLE;
+  if (Platform.OS === 'web') return unavailable();
 
   try {
     const hasHardware = await LocalAuthentication.hasHardwareAsync();
-    if (!hasHardware) return UNAVAILABLE;
+    if (!hasHardware) return unavailable();
 
     const isEnrolled = await LocalAuthentication.isEnrolledAsync();
     const types = await LocalAuthentication.supportedAuthenticationTypesAsync();
@@ -37,8 +40,8 @@ export async function getBiometricCapability(): Promise<BiometricCapability> {
       label: isEnrolled
         ? resolveBiometricLabel(Platform.OS, numericTypes)
         : Platform.OS === 'ios'
-          ? 'Face ID'
-          : 'Biometrics',
+          ? t('biometrics.faceId')
+          : t('biometrics.biometrics'),
       icon: isEnrolled
         ? resolveBiometricIcon(Platform.OS, numericTypes)
         : Platform.OS === 'ios'
@@ -46,7 +49,7 @@ export async function getBiometricCapability(): Promise<BiometricCapability> {
           : 'finger-print-outline',
     };
   } catch {
-    return UNAVAILABLE;
+    return unavailable();
   }
 }
 
@@ -67,7 +70,7 @@ export async function authenticateWithBiometrics(
   try {
     const result = await LocalAuthentication.authenticateAsync({
       promptMessage,
-      cancelLabel: 'Cancel',
+      cancelLabel: t('common.cancel'),
       disableDeviceFallback: false,
     });
     return result.success;

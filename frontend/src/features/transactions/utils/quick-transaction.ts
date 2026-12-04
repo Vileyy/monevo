@@ -1,3 +1,5 @@
+import { t } from '@/i18n';
+
 export type QuickTransactionType = 'INCOME' | 'EXPENSE';
 
 export function resolveWalletId<T extends { id: string }>(
@@ -24,7 +26,7 @@ export function resolveCategoryId<T extends { id: string; type: string }>(
 
 export function validateQuickAmount(amount: number): string | null {
   if (!Number.isFinite(amount) || amount <= 0) {
-    return 'Please enter an amount greater than 0.';
+    return t('transactions.error.amountPositive');
   }
   return null;
 }

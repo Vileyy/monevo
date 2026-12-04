@@ -1,0 +1,16 @@
+export const categories: Record<string, string> = {
+  'categories.newTitle': 'New Category',
+  'categories.newSubtitle': 'Create a custom spending or income category',
+  'categories.selectTitle': 'Select Category',
+  'categories.expense': 'Expense',
+  'categories.income': 'Income',
+  'categories.nameLabel': 'Category Name',
+  'categories.namePlaceholder': 'e.g. Coffee, Gym, Rent',
+  'categories.selectIcon': 'Select Icon',
+  'categories.createButton': 'Create Category',
+  'categories.nameRequiredMessage': 'Please enter a category name.',
+  'categories.createError': 'Could not create category.',
+  'categories.errorTitle': 'Error',
+  'categories.addNew': 'Add New',
+  'categories.addNewA11y': 'Add New Category',
+};

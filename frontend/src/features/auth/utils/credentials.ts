@@ -1,4 +1,5 @@
 import { apiErrorMessage } from '@/lib/api-error';
+import { t } from '@/i18n/core';
 
 export type EmailAuthMode = 'signin' | 'signup';
 
@@ -28,11 +29,11 @@ export function normalizeEmail(email: string): string {
 export function validateEmailAuthInput(input: EmailAuthInput): string | null {
   const email = normalizeEmail(input.email);
 
-  if (!email) return 'Enter your email address.';
-  if (!EMAIL_PATTERN.test(email)) return 'Enter a valid email address.';
-  if (!input.password) return 'Enter your password.';
+  if (!email) return t('auth.errors.emailRequired');
+  if (!EMAIL_PATTERN.test(email)) return t('auth.errors.emailInvalid');
+  if (!input.password) return t('auth.errors.passwordRequired');
   if (input.password.length < 6) {
-    return 'Password must be at least 6 characters.';
+    return t('auth.errors.passwordTooShort');
   }
 
   return null;
@@ -61,17 +62,17 @@ export function emailAuthErrorMessage(
       ?.status;
 
     if (status === 401) {
-      return 'Email or password is incorrect.';
+      return t('auth.errors.invalidCredentials');
     }
     if (status === 409) {
-      return 'An account with this email already exists. Try signing in instead.';
+      return t('auth.errors.emailExists');
     }
   }
 
   return apiErrorMessage(
     error,
     mode === 'signup'
-      ? 'Could not create your account. Please try again.'
-      : 'Could not sign you in. Please try again.',
+      ? t('auth.errors.createAccount')
+      : t('auth.errors.signIn'),
   );
 }

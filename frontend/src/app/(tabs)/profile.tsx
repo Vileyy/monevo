@@ -40,10 +40,13 @@ import { deleteUserAccount } from '@/lib/account';
 import { resetSessionStores } from '@/lib/reset-session';
 import { apiErrorMessage } from '@/lib/api-error';
 import { useDisplayCurrency } from '@/hooks/use-display-currency';
+import { SUPPORTED_LANGUAGES, useTranslation } from '@/i18n';
+import { LanguagePickerModal } from '@/features/profile/components/LanguagePickerModal';
 
 export default function ProfileScreen() {
   const router = useRouter();
   const tabBarSpace = useTabBarSpace();
+  const { t, language } = useTranslation();
   const { signOut } = useClerk();
   useDisplayCurrency();
   const user = useAuthStore((state) => state.user);
@@ -62,6 +65,7 @@ export default function ProfileScreen() {
   } = useSettingsStore();
   const [refreshing, setRefreshing] = useState(false);
   const [showCurrencyModal, setShowCurrencyModal] = useState(false);
+  const [showLanguageModal, setShowLanguageModal] = useState(false);
   const [showEditProfileModal, setShowEditProfileModal] = useState(false);
   const [showCategoryModal, setShowCategoryModal] = useState(false);
   const [showLegalModal, setShowLegalModal] = useState(false);
@@ -69,6 +73,10 @@ export default function ProfileScreen() {
   const [isDeletingAccount, setIsDeletingAccount] = useState(false);
 
   const bankSyncEnabled = useBankSyncStore((state) => state.isEnabled);
+  const languageOption = useMemo(
+    () => SUPPORTED_LANGUAGES.find((option) => option.code === language),
+    [language],
+  );
 
   const handleToggleNotifications = async () => {
     hapticFeedback.selection();
@@ -78,13 +86,13 @@ export default function ProfileScreen() {
         setReminderNotifications(true);
         void syncReminderNotifications(reminders);
         Alert.alert(
-          'Notifications Enabled',
-          'You will receive bill reminder notifications at 9:00 AM before the due date.',
+          t('profile.notificationsEnabledTitle'),
+          t('profile.notificationsEnabledMessage'),
         );
       } else {
         Alert.alert(
-          'Permission Denied',
-          'Please enable notification permissions in your device settings to receive bill reminders.',
+          t('profile.notificationsDeniedTitle'),
+          t('profile.notificationsDeniedMessage'),
         );
       }
     } else {
@@ -113,10 +121,10 @@ export default function ProfileScreen() {
   }, [currency]);
 
   const handleLogout = () => {
-    Alert.alert('Sign Out', 'Are you sure you want to sign out of Monevo?', [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(t('profile.signOutTitle'), t('profile.signOutMessage'), [
+      { text: t('common.cancel'), style: 'cancel' },
       {
-        text: 'Sign Out',
+        text: t('profile.signOutConfirm'),
         style: 'destructive',
         onPress: async () => {
           try {
@@ -151,11 +159,8 @@ export default function ProfileScreen() {
       router.replace('/login');
     } catch (error) {
       Alert.alert(
-        'Deletion Failed',
-        apiErrorMessage(
-          error,
-          'Could not delete your account. Please try again or contact support.',
-        ),
+        t('profile.deleteFailedTitle'),
+        apiErrorMessage(error, t('profile.deleteFailedMessage')),
       );
     } finally {
       setIsDeletingAccount(false);
@@ -166,12 +171,12 @@ export default function ProfileScreen() {
     if (isDeletingAccount) return;
 
     Alert.alert(
-      'Delete Account?',
-      'This permanently deletes your account and all wallets, transactions, categories, budgets and reminders. This action cannot be undone.',
+      t('profile.deleteAccountTitle'),
+      t('profile.deleteAccountMessage'),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('common.cancel'), style: 'cancel' },
         {
-          text: 'Delete Account',
+          text: t('profile.deleteAccountConfirm'),
           style: 'destructive',
           onPress: () => void performAccountDeletion(),
         },
@@ -191,10 +196,7 @@ export default function ProfileScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
-      <Header
-        title="Profile & Settings"
-        subtitle="Manage your account and preferences"
-      />
+      <Header title={t('profile.title')} subtitle={t('profile.subtitle')} />
 
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -220,7 +222,7 @@ export default function ProfileScreen() {
                   source={{ uri: user.avatarUrl }}
                   style={styles.avatar}
                   contentFit="cover"
-                  accessibilityLabel="User avatar"
+                  accessibilityLabel={t('profile.avatarLabel')}
                 />
               ) : (
                 <View style={styles.avatar}>
@@ -231,14 +233,14 @@ export default function ProfileScreen() {
 
             <View style={styles.profileInfo}>
               <Text style={styles.userName} numberOfLines={1}>
-                {user?.name || 'Monevo User'}
+                {user?.name || t('profile.userFallback')}
               </Text>
               <Text
                 style={styles.userEmail}
                 numberOfLines={1}
                 ellipsizeMode="middle"
               >
-                {displayEmail ?? 'Personal account'}
+                {displayEmail ?? t('profile.personalAccount')}
               </Text>
             </View>
 
@@ -250,7 +252,7 @@ export default function ProfileScreen() {
                 pressed && styles.editButtonPressed,
               ]}
               accessibilityRole="button"
-              accessibilityLabel="Edit profile name"
+              accessibilityLabel={t('common.edit')}
             >
               <Ionicons name="pencil" size={15} color={colors.primary} />
             </Pressable>
@@ -260,7 +262,7 @@ export default function ProfileScreen() {
           <View style={styles.statsDivider} />
           <View style={styles.statsRow}>
             <View style={[styles.statCol, styles.statColWide]}>
-              <Text style={styles.statLabel}>Net Worth</Text>
+              <Text style={styles.statLabel}>{t('profile.netWorth')}</Text>
               <Text
                 style={styles.statValue}
                 numberOfLines={1}
@@ -272,34 +274,48 @@ export default function ProfileScreen() {
             </View>
             <View style={styles.statSeparator} />
             <View style={styles.statCol}>
-              <Text style={styles.statLabel}>Wallets</Text>
+              <Text style={styles.statLabel}>{t('profile.wallets')}</Text>
               <Text style={styles.statValue}>{wallets.length}</Text>
             </View>
             <View style={styles.statSeparator} />
             <View style={styles.statCol}>
-              <Text style={styles.statLabel}>Records</Text>
+              <Text style={styles.statLabel}>{t('profile.records')}</Text>
               <Text style={styles.statValue}>{transactions.length}</Text>
             </View>
           </View>
         </Card>
 
         {/* Preferences Section */}
-        <Text style={styles.sectionHeader}>Preferences</Text>
+        <Text style={styles.sectionHeader}>{t('profile.preferences')}</Text>
         <Card style={styles.sectionCard}>
           <SettingsRow
             icon="cash-outline"
-            title="Currency"
-            subtitle={currencyConfig.name}
+            title={t('profile.currency')}
+            subtitle={t('profile.currencySubtitle')}
             value={`${currencyConfig.flag} ${currencyConfig.code}`}
             onPress={() => setShowCurrencyModal(true)}
+          />
+          <View style={styles.rowDivider} />
+          <SettingsRow
+            icon="language-outline"
+            iconColor={colors.accent}
+            iconBgColor={colors.incomeBg}
+            title={t('profile.language')}
+            subtitle={t('profile.languageSubtitle')}
+            value={
+              languageOption
+                ? `${languageOption.flag} ${languageOption.label}`
+                : undefined
+            }
+            onPress={() => setShowLanguageModal(true)}
           />
           <View style={styles.rowDivider} />
           <SettingsRow
             icon={hideBalance ? 'eye-off-outline' : 'eye-outline'}
             iconColor={colors.info}
             iconBgColor={colors.infoBg}
-            title="Hide Balance"
-            subtitle="Mask financial balances by default"
+            title={t('profile.hideBalance')}
+            subtitle={t('profile.hideBalanceSubtitle')}
             isSwitch
             switchValue={hideBalance}
             onSwitchChange={toggleHideBalance}
@@ -309,8 +325,8 @@ export default function ProfileScreen() {
             icon="notifications-outline"
             iconColor={colors.warning}
             iconBgColor={colors.warningBg}
-            title="Bill Reminders"
-            subtitle="Local push notification at 9:00 AM"
+            title={t('profile.billReminders')}
+            subtitle={t('profile.billRemindersSubtitle')}
             isSwitch
             switchValue={reminderNotifications}
             onSwitchChange={handleToggleNotifications}
@@ -320,8 +336,8 @@ export default function ProfileScreen() {
             icon="grid-outline"
             iconColor={colors.accent}
             iconBgColor={colors.incomeBg}
-            title="Manage Categories"
-            subtitle="Add custom income and expense categories"
+            title={t('profile.manageCategories')}
+            subtitle={t('profile.manageCategoriesSubtitle')}
             onPress={() => setShowCategoryModal(true)}
           />
           <View style={styles.rowDivider} />
@@ -329,20 +345,24 @@ export default function ProfileScreen() {
             icon="notifications-circle-outline"
             iconColor={colors.primary}
             iconBgColor={colors.primaryMuted}
-            title="Bank Notification Sync"
-            subtitle="Auto-capture transfers & balance changes"
-            value={bankSyncEnabled ? 'Active' : 'Off'}
+            title={t('profile.bankSync')}
+            subtitle={t('profile.bankSyncSubtitle')}
+            value={
+              bankSyncEnabled
+                ? t('profile.bankSyncActive')
+                : t('profile.bankSyncOff')
+            }
             onPress={() => setShowBankSyncModal(true)}
           />
         </Card>
 
         {/* Session Section */}
-        <Text style={styles.sectionHeader}>Account</Text>
+        <Text style={styles.sectionHeader}>{t('profile.account')}</Text>
         <Card style={styles.sectionCard}>
           <SettingsRow
             icon="log-out-outline"
-            title="Sign Out"
-            subtitle="Sign out of your current session"
+            title={t('profile.signOutTitle')}
+            subtitle={t('profile.signOutSubtitle')}
             destructive
             showChevron={false}
             onPress={handleLogout}
@@ -350,8 +370,12 @@ export default function ProfileScreen() {
           <View style={styles.rowDivider} />
           <SettingsRow
             icon="trash-outline"
-            title={isDeletingAccount ? 'Deleting Account...' : 'Delete Account'}
-            subtitle="Permanently remove your account and all data"
+            title={
+              isDeletingAccount
+                ? t('profile.deleteAccountDeleting')
+                : t('profile.deleteAccount')
+            }
+            subtitle={t('profile.deleteAccountSubtitle')}
             destructive
             showChevron={false}
             disabled={isDeletingAccount}
@@ -360,14 +384,14 @@ export default function ProfileScreen() {
         </Card>
 
         {/* Legal Section */}
-        <Text style={styles.sectionHeader}>Privacy & Legal</Text>
+        <Text style={styles.sectionHeader}>{t('profile.privacyLegal')}</Text>
         <Card style={styles.sectionCard}>
           <SettingsRow
             icon="analytics-outline"
             iconColor={colors.accent}
             iconBgColor={colors.incomeBg}
-            title="Share Usage Analytics"
-            subtitle="Anonymous feature usage, never your finances"
+            title={t('profile.shareAnalytics')}
+            subtitle={t('profile.shareAnalyticsSubtitle')}
             isSwitch
             switchValue={shareAnalytics}
             onSwitchChange={handleToggleAnalytics}
@@ -377,8 +401,8 @@ export default function ProfileScreen() {
             icon="shield-checkmark-outline"
             iconColor={colors.info}
             iconBgColor={colors.infoBg}
-            title="Legal & Privacy"
-            subtitle="Privacy policy, terms and account deletion"
+            title={t('profile.legalPrivacy')}
+            subtitle={t('profile.legalPrivacySubtitle')}
             onPress={() => setShowLegalModal(true)}
           />
         </Card>
@@ -390,6 +414,11 @@ export default function ProfileScreen() {
       <CurrencyPickerModal
         visible={showCurrencyModal}
         onClose={() => setShowCurrencyModal(false)}
+      />
+
+      <LanguagePickerModal
+        visible={showLanguageModal}
+        onClose={() => setShowLanguageModal(false)}
       />
 
       <EditProfileModal

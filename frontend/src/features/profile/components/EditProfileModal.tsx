@@ -5,6 +5,7 @@ import { Button, Input, Modal } from '@/components/ui';
 import { useAuthStore } from '@/store/auth.store';
 import { displayableEmail } from '@/lib/user-profile';
 import { apiClient } from '@/services/api/client';
+import { useTranslation } from '@/i18n';
 
 export interface EditProfileModalProps {
   visible: boolean;
@@ -26,10 +27,11 @@ function EditProfileForm({
 }: EditProfileFormProps) {
   const [name, setName] = useState(initialName);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const { t } = useTranslation();
 
   const handleSave = async () => {
     if (!name.trim()) {
-      Alert.alert('Required', 'Please enter your name.');
+      Alert.alert(t('profile.enterNameTitle'), t('profile.enterNameMessage'));
       return;
     }
 
@@ -48,9 +50,11 @@ function EditProfileForm({
     } catch {
       // Fallback: If offline / network error, update store locally
       onSuccess(name.trim());
-      Alert.alert('Profile Updated', 'Your profile has been saved locally.', [
-        { text: 'OK', onPress: onClose },
-      ]);
+      Alert.alert(
+        t('profile.profileUpdatedTitle'),
+        t('profile.profileSavedLocally'),
+        [{ text: t('common.ok'), onPress: onClose }],
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -59,14 +63,14 @@ function EditProfileForm({
   return (
     <View style={styles.container}>
       <View style={styles.emailContainer}>
-        <Text style={styles.emailLabel}>Email Address</Text>
+        <Text style={styles.emailLabel}>{t('profile.emailAddress')}</Text>
         <Text style={styles.emailValue}>{email || '—'}</Text>
-        <Text style={styles.emailNote}>Email cannot be changed.</Text>
+        <Text style={styles.emailNote}>{t('profile.emailCannotChange')}</Text>
       </View>
 
       <Input
-        label="Full Name"
-        placeholder="e.g. Alex Morgan"
+        label={t('profile.fullName')}
+        placeholder={t('profile.fullNamePlaceholder')}
         value={name}
         onChangeText={setName}
         autoFocus
@@ -75,13 +79,13 @@ function EditProfileForm({
 
       <View style={styles.buttonRow}>
         <Button
-          title="Cancel"
+          title={t('common.cancel')}
           variant="secondary"
           onPress={onClose}
           style={styles.button}
         />
         <Button
-          title="Save Changes"
+          title={t('common.saveChanges')}
           onPress={handleSave}
           isLoading={isSubmitting}
           style={styles.button}
@@ -94,9 +98,10 @@ function EditProfileForm({
 export function EditProfileModal({ visible, onClose }: EditProfileModalProps) {
   const user = useAuthStore((state) => state.user);
   const updateUser = useAuthStore((state) => state.updateUser);
+  const { t } = useTranslation();
 
   return (
-    <Modal visible={visible} onClose={onClose} title="Edit Profile">
+    <Modal visible={visible} onClose={onClose} title={t('profile.editTitle')}>
       {visible ? (
         <EditProfileForm
           key={user?.name || 'unnamed'}

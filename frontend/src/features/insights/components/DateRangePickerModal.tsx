@@ -10,8 +10,9 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, spacing, typography } from '@/theme';
 import { Button, Modal } from '@/components/ui';
-import { buildCalendarWeeks, formatRangeLabel } from '@/lib/date-range';
+import { buildCalendarWeeks } from '@/lib/date-range';
 import type { CalendarCell } from '@/lib/date-range';
+import { useTranslation } from '@/i18n';
 
 export interface DateRange {
   startDate: Date;
@@ -25,22 +26,45 @@ export interface DateRangePickerModalProps {
   onApplyRange: (range: DateRange) => void;
 }
 
-const MONTH_NAMES = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
+const MONTH_KEYS = [
+  'insights.month.january',
+  'insights.month.february',
+  'insights.month.march',
+  'insights.month.april',
+  'insights.month.may',
+  'insights.month.june',
+  'insights.month.july',
+  'insights.month.august',
+  'insights.month.september',
+  'insights.month.october',
+  'insights.month.november',
+  'insights.month.december',
 ];
 
-const WEEKDAY_HEADERS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+const MONTH_SHORT_KEYS = [
+  'insights.monthShort.january',
+  'insights.monthShort.february',
+  'insights.monthShort.march',
+  'insights.monthShort.april',
+  'insights.monthShort.may',
+  'insights.monthShort.june',
+  'insights.monthShort.july',
+  'insights.monthShort.august',
+  'insights.monthShort.september',
+  'insights.monthShort.october',
+  'insights.monthShort.november',
+  'insights.monthShort.december',
+];
+
+const WEEKDAY_KEYS = [
+  'insights.weekday.sun',
+  'insights.weekday.mon',
+  'insights.weekday.tue',
+  'insights.weekday.wed',
+  'insights.weekday.thu',
+  'insights.weekday.fri',
+  'insights.weekday.sat',
+];
 
 const MAX_CELL_SIZE = 46;
 const MAX_CONTENT_WIDTH = 640;
@@ -72,8 +96,14 @@ export function DateRangePickerModal({
   initialRange,
   onApplyRange,
 }: DateRangePickerModalProps) {
+  const { t } = useTranslation();
+
   return (
-    <Modal visible={visible} onClose={onClose} title="Filter Date Range">
+    <Modal
+      visible={visible}
+      onClose={onClose}
+      title={t('insights.filterDateRange')}
+    >
       {visible && (
         <DateRangePickerContent
           initialRange={initialRange}
@@ -92,6 +122,7 @@ function DateRangePickerContent({
   initialRange,
   onApplyRange,
 }: Omit<DateRangePickerModalProps, 'visible'>) {
+  const { t } = useTranslation();
   const { width: windowWidth } = useWindowDimensions();
 
   const [viewYear, setViewYear] = useState<number>(() =>
@@ -195,7 +226,10 @@ function DateRangePickerContent({
 
   const handleApply = () => {
     if (!selectedStart) {
-      Alert.alert('Selection Required', 'Please select a date range.');
+      Alert.alert(
+        t('insights.selectionRequiredTitle'),
+        t('insights.selectionRequiredMessage'),
+      );
       return;
     }
 
@@ -236,31 +270,78 @@ function DateRangePickerContent({
 
   const today = startOfDay(new Date());
 
+  const formatRange = (start: Date | null, end: Date | null) => {
+    if (!start) return '--';
+
+    const effectiveEnd = end ?? start;
+    const monthShort = (date: Date) => t(MONTH_SHORT_KEYS[date.getMonth()]);
+    const sameDay = isSameDay(start, effectiveEnd);
+
+    if (sameDay) {
+      return t('insights.rangeSameDay', {
+        month: monthShort(start),
+        day: start.getDate(),
+        year: start.getFullYear(),
+      });
+    }
+
+    if (
+      start.getFullYear() === effectiveEnd.getFullYear() &&
+      start.getMonth() === effectiveEnd.getMonth()
+    ) {
+      return t('insights.rangeSameMonth', {
+        month: monthShort(start),
+        startDay: start.getDate(),
+        endDay: effectiveEnd.getDate(),
+        year: start.getFullYear(),
+      });
+    }
+
+    if (start.getFullYear() === effectiveEnd.getFullYear()) {
+      return t('insights.rangeSameYear', {
+        startMonth: monthShort(start),
+        startDay: start.getDate(),
+        endMonth: monthShort(effectiveEnd),
+        endDay: effectiveEnd.getDate(),
+        year: start.getFullYear(),
+      });
+    }
+
+    return t('insights.rangeMultiYear', {
+      startMonth: monthShort(start),
+      startDay: start.getDate(),
+      startYear: start.getFullYear(),
+      endMonth: monthShort(effectiveEnd),
+      endDay: effectiveEnd.getDate(),
+      endYear: effectiveEnd.getFullYear(),
+    });
+  };
+
   return (
     <View style={styles.container}>
       {/* Quick presets */}
       <View style={styles.presetGroup}>
         <View style={styles.presetRow}>
           <PresetChip
-            label="This Month"
+            label={t('insights.presetThisMonth')}
             onPress={() => applyPreset('THIS_MONTH')}
           />
           <PresetChip
-            label="1st – 15th"
+            label={t('insights.presetFirst15')}
             onPress={() => applyPreset('FIRST_15')}
           />
           <PresetChip
-            label="16th – End"
+            label={t('insights.presetLast15')}
             onPress={() => applyPreset('LAST_15')}
           />
         </View>
         <View style={styles.presetRow}>
           <PresetChip
-            label="Last 7 Days"
+            label={t('insights.presetLast7')}
             onPress={() => applyPreset('LAST_7')}
           />
           <PresetChip
-            label="Last 30 Days"
+            label={t('insights.presetLast30')}
             onPress={() => applyPreset('LAST_30')}
           />
         </View>
@@ -270,7 +351,7 @@ function DateRangePickerContent({
       <View style={styles.calendarCard}>
         <View style={styles.headerRow}>
           <Text style={styles.monthTitle}>
-            {MONTH_NAMES[viewMonth]} {viewYear}
+            {t(MONTH_KEYS[viewMonth])} {viewYear}
           </Text>
 
           <View style={styles.navGroup}>
@@ -282,7 +363,7 @@ function DateRangePickerContent({
               ]}
               hitSlop={8}
               accessibilityRole="button"
-              accessibilityLabel="Previous month"
+              accessibilityLabel={t('insights.previousMonth')}
             >
               <Ionicons
                 name="chevron-back"
@@ -298,7 +379,7 @@ function DateRangePickerContent({
               ]}
               hitSlop={8}
               accessibilityRole="button"
-              accessibilityLabel="Next month"
+              accessibilityLabel={t('insights.nextMonth')}
             >
               <Ionicons
                 name="chevron-forward"
@@ -310,12 +391,12 @@ function DateRangePickerContent({
         </View>
 
         <View style={[styles.weekdaysRow, { width: gridWidth }]}>
-          {WEEKDAY_HEADERS.map((weekday) => (
+          {WEEKDAY_KEYS.map((weekdayKey) => (
             <Text
-              key={weekday}
+              key={weekdayKey}
               style={[styles.weekdayLabel, { width: cellSize }]}
             >
-              {weekday}
+              {t(weekdayKey)}
             </Text>
           ))}
         </View>
@@ -382,7 +463,7 @@ function DateRangePickerContent({
                       ]}
                       accessibilityRole="button"
                       accessibilityState={{ selected: isSelected }}
-                      accessibilityLabel={`${cell.day} ${MONTH_NAMES[cell.date.getMonth()]} ${cell.date.getFullYear()}`}
+                      accessibilityLabel={`${cell.day} ${t(MONTH_KEYS[cell.date.getMonth()])} ${cell.date.getFullYear()}`}
                     >
                       <Text
                         style={[
@@ -417,28 +498,33 @@ function DateRangePickerContent({
         </View>
 
         <View style={styles.summaryTextCol}>
-          <Text style={styles.summaryLabel}>SELECTED RANGE</Text>
+          <Text style={styles.summaryLabel}>{t('insights.selectedRange')}</Text>
           <Text style={styles.summaryDates} numberOfLines={2}>
-            {formatRangeLabel(selectedStart, selectedEnd)}
+            {formatRange(selectedStart, selectedEnd)}
           </Text>
         </View>
 
         <View style={styles.daysPill}>
           <Text style={styles.daysPillText}>
-            {rangeDaysCount} {rangeDaysCount === 1 ? 'day' : 'days'}
+            {t(
+              rangeDaysCount === 1
+                ? 'insights.dayCountOne'
+                : 'insights.dayCountMany',
+              { count: rangeDaysCount },
+            )}
           </Text>
         </View>
       </View>
 
       <View style={styles.buttonRow}>
         <Button
-          title="Cancel"
+          title={t('common.cancel')}
           variant="secondary"
           onPress={onClose}
           style={styles.button}
         />
         <Button
-          title="Apply Range"
+          title={t('insights.applyRange')}
           onPress={handleApply}
           style={styles.button}
         />

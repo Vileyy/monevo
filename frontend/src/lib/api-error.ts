@@ -1,3 +1,5 @@
+import { t } from '@/i18n/core';
+
 export function apiErrorMessage(error: unknown, fallback: string) {
   if (error && typeof error === 'object') {
     // Axios response error from backend
@@ -27,17 +29,17 @@ export function apiErrorMessage(error: unknown, fallback: string) {
     if ('code' in error) {
       const code = (error as { code?: string }).code;
       if (code === 'ECONNABORTED' || code === 'ETIMEDOUT') {
-        return 'Connection timed out. Please check your connection and try again.';
+        return t('api.timeout');
       }
       if (code === 'ERR_NETWORK' || code === 'ECONNREFUSED') {
-        return 'Cannot connect to the server. Please check your connection and try again.';
+        return t('api.network');
       }
     }
 
     if ('message' in error) {
       const msg = (error as { message?: string }).message;
       if (msg === 'Network Error') {
-        return 'Cannot connect to the server. Please check your connection and try again.';
+        return t('api.network');
       }
     }
   }

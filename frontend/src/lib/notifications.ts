@@ -2,6 +2,7 @@ import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 import { ReminderItem } from '@/store/reminder.store';
 import { formatCurrency } from '@/lib/format';
+import { t } from '@/i18n/core';
 
 // Prefix to identify Monevo reminder notifications
 export const REMINDER_NOTIFICATION_PREFIX = 'monevo_reminder_';
@@ -25,8 +26,8 @@ export async function initNotifications(): Promise<void> {
 
     if (Platform.OS === 'android') {
       await Notifications.setNotificationChannelAsync('bill-reminders', {
-        name: 'Bill Reminders & Recurring',
-        description: 'Notifications for bill due dates',
+        name: t('notifications.channelName'),
+        description: t('notifications.channelDescription'),
         importance: Notifications.AndroidImportance.HIGH,
         vibrationPattern: [0, 250, 250, 250],
         lightColor: '#22C55E',
@@ -140,13 +141,18 @@ export async function scheduleReminderNotification(
     );
 
     const formattedAmount = formatCurrency(reminder.amount);
-    const dueDayText = `day ${reminder.dueDate}`;
 
     const notificationId = await Notifications.scheduleNotificationAsync({
       identifier,
       content: {
-        title: `🔔 Bill Reminder: ${reminder.title}`,
-        body: `${reminder.title} (${formattedAmount}) is due on ${dueDayText}. Remember to pay on time!`,
+        title: t('notifications.billReminderTitle', {
+          title: reminder.title,
+        }),
+        body: t('notifications.billReminderBody', {
+          title: reminder.title,
+          amount: formattedAmount,
+          day: reminder.dueDate,
+        }),
         data: {
           reminderId: reminder.id,
           amount: reminder.amount,

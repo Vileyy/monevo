@@ -1,3 +1,4 @@
+import { t } from '@/i18n/core';
 import { create } from 'zustand';
 import { apiClient } from '@/services/api/client';
 import { Wallet, useWalletStore } from './wallet.store';
@@ -72,8 +73,7 @@ export const useReminderStore = create<ReminderState>((set, get) => ({
       } catch (err: unknown) {
         set({
           isLoading: false,
-          error:
-            err instanceof Error ? err.message : 'Failed to load reminders',
+          error: err instanceof Error ? err.message : t('errors.loadReminders'),
         });
       } finally {
         remindersRequest = null;

@@ -1,0 +1,16 @@
+export const categories: Record<string, string> = {
+  'categories.newTitle': 'Danh mục mới',
+  'categories.newSubtitle': 'Tạo danh mục chi tiêu hoặc thu nhập riêng',
+  'categories.selectTitle': 'Chọn danh mục',
+  'categories.expense': 'Chi tiêu',
+  'categories.income': 'Thu nhập',
+  'categories.nameLabel': 'Tên danh mục',
+  'categories.namePlaceholder': 'ví dụ: Cà phê, Gym, Tiền nhà',
+  'categories.selectIcon': 'Chọn biểu tượng',
+  'categories.createButton': 'Tạo danh mục',
+  'categories.nameRequiredMessage': 'Vui lòng nhập tên danh mục.',
+  'categories.createError': 'Không thể tạo danh mục.',
+  'categories.errorTitle': 'Lỗi',
+  'categories.addNew': 'Thêm mới',
+  'categories.addNewA11y': 'Thêm danh mục mới',
+};

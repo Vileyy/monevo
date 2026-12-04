@@ -6,6 +6,7 @@ import { BudgetWarningDetails } from '@/lib/budget-warning';
 import { formatCurrency } from '@/lib/format';
 import { BudgetProgressBar } from './BudgetProgressBar';
 import { useDisplayCurrency } from '@/hooks/use-display-currency';
+import { useTranslation } from '@/i18n';
 
 export interface BudgetWarningBannerProps {
   warning: BudgetWarningDetails;
@@ -16,6 +17,7 @@ export const BudgetWarningBanner = memo(function BudgetWarningBanner({
   warning,
   categoryName,
 }: BudgetWarningBannerProps) {
+  const { t } = useTranslation();
   useDisplayCurrency();
 
   if (warning.status === 'NONE') {
@@ -25,7 +27,7 @@ export const BudgetWarningBanner = memo(function BudgetWarningBanner({
   const isExceeded = warning.status === 'EXCEEDED';
   const isWarning = warning.status === 'WARNING';
 
-  const displayName = categoryName || 'Budget';
+  const displayName = categoryName || t('budgets.fallbackName');
 
   const containerStyle = [
     styles.container,
@@ -46,10 +48,10 @@ export const BudgetWarningBanner = memo(function BudgetWarningBanner({
       : colors.accent;
 
   const headerTitle = isExceeded
-    ? 'Budget Exceeded'
+    ? t('budgets.exceededTitle')
     : isWarning
-      ? 'Approaching Budget Limit'
-      : `Budget: ${displayName}`;
+      ? t('budgets.approachingTitle')
+      : t('budgets.budgetFor', { name: displayName });
 
   const headerTitleStyle = [
     styles.headerTitle,
@@ -58,9 +60,9 @@ export const BudgetWarningBanner = memo(function BudgetWarningBanner({
   ];
 
   const tagLabel = isExceeded
-    ? 'Over Limit'
+    ? t('budgets.overLimit')
     : isWarning
-      ? 'Near Limit'
+      ? t('budgets.nearLimit')
       : `${Math.round(warning.projectedPercentage)}%`;
 
   const tagStyle = [
@@ -108,7 +110,7 @@ export const BudgetWarningBanner = memo(function BudgetWarningBanner({
       {/* Footer Meta */}
       <View style={styles.footerRow}>
         <Text style={styles.metaText}>
-          Spent after:{' '}
+          {t('budgets.spentAfter')}{' '}
           <Text
             style={[styles.metaValue, isExceeded && styles.metaValueExceeded]}
           >
@@ -116,7 +118,7 @@ export const BudgetWarningBanner = memo(function BudgetWarningBanner({
           </Text>
         </Text>
         <Text style={styles.metaText}>
-          Limit:{' '}
+          {t('budgets.limit')}{' '}
           <Text style={styles.metaValue}>
             {formatCurrency(warning.budgetAmount)}
           </Text>

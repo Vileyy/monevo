@@ -1,4 +1,5 @@
 import { apiClient } from '@/services/api/client';
+import { t } from '@/i18n/core';
 
 /**
  * Guest access exists so testers and Play reviewers can open the app without
@@ -37,13 +38,13 @@ export async function createGuestSession(): Promise<GuestSession> {
     data = response.data;
   } catch (error: unknown) {
     if (statusOf(error) === 404) {
-      throw new Error('Guest access is turned off for this build.');
+      throw new Error(t('auth.errors.guestDisabled'));
     }
-    throw new Error('Could not start a guest session. Please try again.');
+    throw new Error(t('auth.errors.guestStart'));
   }
 
   if (!data?.accessToken || !data.user?.id) {
-    throw new Error('The server did not return a guest session.');
+    throw new Error(t('auth.errors.noGuestSession'));
   }
 
   return data;

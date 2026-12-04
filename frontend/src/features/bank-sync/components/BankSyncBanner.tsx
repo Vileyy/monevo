@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useBankSyncStore } from '@/store/bank-sync.store';
 import { colors, radius, spacing, typography } from '@/theme';
 import { formatCurrency } from '@/lib/format';
+import { useTranslation } from '@/i18n';
 
 interface Props {
   onPress: () => void;
@@ -13,6 +14,7 @@ export function BankSyncBanner({ onPress }: Props) {
   const pendingTransactions = useBankSyncStore(
     (state) => state.pendingTransactions,
   );
+  const { t } = useTranslation();
 
   if (!pendingTransactions.length) {
     return null;
@@ -36,18 +38,20 @@ export function BankSyncBanner({ onPress }: Props) {
         <View style={styles.headlineRow}>
           <Text style={styles.title}>
             {count > 1
-              ? `Có ${count} giao dịch ngân hàng mới`
-              : `Phát hiện: ${firstItem.bankName}`}
+              ? t('bankSync.bannerMultiple', { count })
+              : t('bankSync.bannerDetected', { name: firstItem.bankName })}
           </Text>
           <View style={styles.badge}>
-            <Text style={styles.badgeText}>{count} mới</Text>
+            <Text style={styles.badgeText}>
+              {t('bankSync.bannerBadge', { count })}
+            </Text>
           </View>
         </View>
 
         <Text style={styles.subtitle} numberOfLines={1}>
           {sign}
           {formatCurrency(firstItem.amount)} •{' '}
-          {firstItem.note || 'Chạm để lưu vào ví'}
+          {firstItem.note || t('bankSync.bannerTapToSave')}
         </Text>
       </View>
 

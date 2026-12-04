@@ -1,3 +1,4 @@
+import { t } from '@/i18n/core';
 import { BudgetItem } from '@/store/budget.store';
 import { formatCurrency } from './format';
 
@@ -50,8 +51,15 @@ export function calculateBudgetWarning(
     const overAmount = projectedSpent - budget.amount;
     const message =
       currentSpent > budget.amount
-        ? `This category is already over budget. This expense increases overspending to ${formatCurrency(overAmount)} (${Math.round(projectedPercentage)}% of limit).`
-        : `This expense exceeds your remaining budget of ${formatCurrency(currentRemaining)} by ${formatCurrency(overAmount)} (${Math.round(projectedPercentage)}% of limit).`;
+        ? t('budgets.warningAlreadyOver', {
+            over: formatCurrency(overAmount),
+            percent: Math.round(projectedPercentage),
+          })
+        : t('budgets.warningExceedsRemaining', {
+            remaining: formatCurrency(currentRemaining),
+            over: formatCurrency(overAmount),
+            percent: Math.round(projectedPercentage),
+          });
 
     return {
       status: 'EXCEEDED',
@@ -77,7 +85,10 @@ export function calculateBudgetWarning(
       projectedRemaining,
       projectedPercentage,
       overAmount: 0,
-      message: `This expense will use ${Math.round(projectedPercentage)}% of your monthly budget. Remaining: ${formatCurrency(projectedRemaining)}.`,
+      message: t('budgets.warningNearLimit', {
+        percent: Math.round(projectedPercentage),
+        remaining: formatCurrency(projectedRemaining),
+      }),
     };
   }
 
@@ -91,7 +102,9 @@ export function calculateBudgetWarning(
     projectedRemaining,
     projectedPercentage,
     overAmount: 0,
-    message: `Remaining budget after this expense: ${formatCurrency(projectedRemaining)}.`,
+    message: t('budgets.warningRemainingAfter', {
+      remaining: formatCurrency(projectedRemaining),
+    }),
   };
 }
 

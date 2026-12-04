@@ -11,6 +11,7 @@ import { apiErrorMessage } from '@/lib/api-error';
 import { hapticFeedback } from '@/lib/haptics';
 import { CATEGORY_ICON_OPTIONS, IconName } from '@/lib/categories';
 import { Category, useCategoryStore } from '@/store/category.store';
+import { useTranslation } from '@/i18n';
 
 export type CategoryType = 'EXPENSE' | 'INCOME';
 
@@ -26,6 +27,7 @@ export function CategoryForm({
   onCreated,
 }: CategoryFormProps) {
   const { createCategory } = useCategoryStore();
+  const { t } = useTranslation();
 
   const [name, setName] = useState('');
   const [pickedIcon, setPickedIcon] = useState<IconName | null>(null);
@@ -41,7 +43,7 @@ export function CategoryForm({
 
   const handleSave = async () => {
     if (!name.trim()) {
-      Alert.alert('Required', 'Please enter a category name.');
+      Alert.alert(t('common.required'), t('categories.nameRequiredMessage'));
       return;
     }
 
@@ -53,8 +55,8 @@ export function CategoryForm({
       onCreated?.(created);
     } catch (error) {
       Alert.alert(
-        'Error',
-        apiErrorMessage(error, 'Could not create category.'),
+        t('categories.errorTitle'),
+        apiErrorMessage(error, t('categories.createError')),
       );
     } finally {
       setIsSubmitting(false);
@@ -66,8 +68,8 @@ export function CategoryForm({
       <View style={styles.segmentWrapper}>
         <SegmentedControl
           options={[
-            { value: 'EXPENSE', label: 'Expense' },
-            { value: 'INCOME', label: 'Income' },
+            { value: 'EXPENSE', label: t('categories.expense') },
+            { value: 'INCOME', label: t('categories.income') },
           ]}
           value={type}
           onChange={handleTypeChange}
@@ -75,15 +77,15 @@ export function CategoryForm({
       </View>
 
       <Input
-        label="Category Name"
-        placeholder="e.g. Coffee, Gym, Rent"
+        label={t('categories.nameLabel')}
+        placeholder={t('categories.namePlaceholder')}
         value={name}
         onChangeText={setName}
         autoCapitalize="words"
       />
 
       <View style={styles.iconSection}>
-        <Text style={styles.sectionLabel}>Select Icon</Text>
+        <Text style={styles.sectionLabel}>{t('categories.selectIcon')}</Text>
         <View style={styles.iconGrid}>
           {CATEGORY_ICON_OPTIONS.map((item) => {
             const isSelected = selectedIcon === item.icon;
@@ -107,7 +109,7 @@ export function CategoryForm({
       </View>
 
       <Button
-        title="Create Category"
+        title={t('categories.createButton')}
         onPress={handleSave}
         isLoading={isSubmitting}
         size="lg"

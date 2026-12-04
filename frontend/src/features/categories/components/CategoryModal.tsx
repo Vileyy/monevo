@@ -5,6 +5,7 @@ import {
   CategoryForm,
   CategoryType,
 } from '@/features/categories/components/CategoryForm';
+import { useTranslation } from '@/i18n';
 
 export interface CategoryModalProps {
   visible: boolean;
@@ -21,6 +22,7 @@ export function CategoryModal({
 }: CategoryModalProps) {
   const [type, setType] = useState<CategoryType>(initialType);
   const [wasVisible, setWasVisible] = useState(visible);
+  const { t } = useTranslation();
 
   if (wasVisible !== visible) {
     setWasVisible(visible);
@@ -31,8 +33,8 @@ export function CategoryModal({
     <Modal
       visible={visible}
       onClose={onClose}
-      title="New Category"
-      subtitle="Create a custom spending or income category"
+      title={t('categories.newTitle')}
+      subtitle={t('categories.newSubtitle')}
     >
       <CategoryForm
         type={type}

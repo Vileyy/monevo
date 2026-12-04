@@ -25,6 +25,7 @@ import { formatCurrency } from '@/lib/format';
 import { hapticFeedback } from '@/lib/haptics';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { useDisplayCurrency } from '@/hooks/use-display-currency';
+import { useTranslation } from '@/i18n';
 import {
   EmptyState,
   Header,
@@ -36,9 +37,9 @@ import { TransactionItem } from '@/features/transactions/components/TransactionI
 import { TransactionDetailModal } from '@/features/transactions/components/TransactionDetailModal';
 import { FilterDropdown } from '@/features/transactions/components/FilterDropdown';
 import {
-  SORT_OPTIONS,
   SortOption,
   sortOptionFor,
+  sortOptions,
   walletFilterLabel,
   walletFilterOptions,
 } from '@/features/transactions/utils/transaction-filters';
@@ -54,6 +55,7 @@ const SORT_QUERY: Record<
 export default function TransactionsScreen() {
   const router = useRouter();
   const tabBarSpace = useTabBarSpace();
+  const { t, locale } = useTranslation();
   useDisplayCurrency();
   const { width } = useWindowDimensions();
   const compact = width < 360;
@@ -115,8 +117,8 @@ export default function TransactionsScreen() {
     if (sortBy !== 'DATE_DESC') {
       const label =
         sortBy === 'AMOUNT_DESC'
-          ? 'Sorted: Highest → Lowest'
-          : 'Sorted: Lowest → Highest';
+          ? t('transactions.sorted.highToLow')
+          : t('transactions.sorted.lowToHigh');
       return [{ title: label, data: transactions }];
     }
 
@@ -131,7 +133,7 @@ export default function TransactionsScreen() {
       const txDate = new Date(tx.date);
       const txDateStr = txDate.toDateString();
 
-      let label = txDate.toLocaleDateString(undefined, {
+      let label = txDate.toLocaleDateString(locale, {
         weekday: 'short',
         month: 'short',
         day: 'numeric',
@@ -139,9 +141,9 @@ export default function TransactionsScreen() {
       });
 
       if (txDateStr === todayStr) {
-        label = 'Today';
+        label = t('transactions.group.today');
       } else if (txDateStr === yesterdayStr) {
-        label = 'Yesterday';
+        label = t('transactions.group.yesterday');
       }
 
       if (!map.has(label)) {
@@ -152,7 +154,7 @@ export default function TransactionsScreen() {
     }
 
     return order.map((title) => ({ title, data: map.get(title)! }));
-  }, [transactions, sortBy]);
+  }, [transactions, sortBy, t, locale]);
 
   const hasActiveFilters =
     debouncedSearch.length > 0 ||
@@ -200,7 +202,7 @@ export default function TransactionsScreen() {
       return (
         <View style={styles.footer}>
           <Text style={styles.footerText}>
-            Showing all {pageMeta.total} records
+            {t('transactions.showingAll', { count: pageMeta.total })}
           </Text>
         </View>
       );
@@ -214,7 +216,7 @@ export default function TransactionsScreen() {
         {/* Search Input */}
         <View style={styles.searchContainer}>
           <Input
-            placeholder="Search notes..."
+            placeholder={t('transactions.searchPlaceholder')}
             value={searchQuery}
             onChangeText={setSearchQuery}
             clearable
@@ -233,16 +235,16 @@ export default function TransactionsScreen() {
         <View style={styles.filterSection}>
           <SegmentedControl
             options={[
-              { value: 'ALL', label: 'All' },
+              { value: 'ALL', label: t('transactions.filter.all') },
               {
                 value: 'EXPENSE',
-                label: 'Expenses',
+                label: t('transactions.filter.expenses'),
                 activeColor: colors.expense,
                 activeBgColor: colors.surface,
               },
               {
                 value: 'INCOME',
-                label: 'Income',
+                label: t('transactions.filter.income'),
                 activeColor: colors.income,
                 activeBgColor: colors.surface,
               },
@@ -256,21 +258,21 @@ export default function TransactionsScreen() {
         <View style={styles.filterRowSection}>
           <FilterDropdown
             icon="wallet-outline"
-            label={walletFilterLabel(wallets, selectedWalletId)}
+            label={walletFilterLabel(wallets, selectedWalletId, t)}
             active={selectedWalletId !== 'ALL'}
-            options={walletFilterOptions(wallets)}
+            options={walletFilterOptions(wallets, t)}
             value={selectedWalletId}
             onChange={handleWalletSelect}
-            accessibilityLabel="Filter by account"
+            accessibilityLabel={t('transactions.a11y.filterByAccount')}
           />
           <FilterDropdown
-            icon={sortOptionFor(sortBy).icon}
-            label={sortOptionFor(sortBy).label}
+            icon={sortOptionFor(sortBy, t).icon}
+            label={sortOptionFor(sortBy, t).label}
             active={sortBy !== 'DATE_DESC'}
-            options={SORT_OPTIONS}
+            options={sortOptions(t)}
             value={sortBy}
             onChange={handleSortSelect}
-            accessibilityLabel="Sort transactions"
+            accessibilityLabel={t('transactions.a11y.sortTransactions')}
             style={styles.sortDropdown}
           />
         </View>
@@ -279,7 +281,7 @@ export default function TransactionsScreen() {
         <View style={styles.summaryBar}>
           <View style={styles.summaryItem}>
             <Text style={styles.summaryLabel} numberOfLines={1}>
-              Total Income
+              {t('transactions.summary.totalIncome')}
             </Text>
             <Text
               style={[
@@ -299,7 +301,7 @@ export default function TransactionsScreen() {
 
           <View style={styles.summaryItem}>
             <Text style={styles.summaryLabel} numberOfLines={1}>
-              Total Expense
+              {t('transactions.summary.totalExpense')}
             </Text>
             <Text
               style={[
@@ -325,14 +327,17 @@ export default function TransactionsScreen() {
       sortBy,
       summary,
       compact,
+      t,
     ],
   );
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <Header
-        title="Transaction History"
-        subtitle={`${pageMeta?.total ?? 0} records found`}
+        title={t('transactions.title')}
+        subtitle={t('transactions.recordsFound', {
+          count: pageMeta?.total ?? 0,
+        })}
         rightAction={
           <Pressable
             onPress={() => {
@@ -342,7 +347,7 @@ export default function TransactionsScreen() {
             style={styles.addBtn}
             hitSlop={8}
             accessibilityRole="button"
-            accessibilityLabel="Add transaction"
+            accessibilityLabel={t('transactions.a11y.addTransaction')}
           >
             <Ionicons name="add" size={22} color={colors.primary} />
           </Pressable>
@@ -369,10 +374,12 @@ export default function TransactionsScreen() {
           ) : (
             <EmptyState
               icon="search-outline"
-              title="No Transactions Found"
-              description="Try adjusting your search query, sorting, or filters to find what you're looking for."
+              title={t('transactions.empty.title')}
+              description={t('transactions.empty.description')}
               actionTitle={
-                hasActiveFilters ? 'Reset Filters' : 'Add Transaction'
+                hasActiveFilters
+                  ? t('transactions.empty.resetFilters')
+                  : t('transactions.empty.addTransaction')
               }
               onAction={() => {
                 hapticFeedback.light();

@@ -6,6 +6,7 @@ import { CategoryIcon, Modal, SegmentedControl } from '@/components/ui';
 import { Category } from '@/store/category.store';
 import { hapticFeedback } from '@/lib/haptics';
 import { CategoryForm } from '@/features/categories/components/CategoryForm';
+import { useTranslation } from '@/i18n';
 
 export interface CategorySelectorModalProps {
   visible: boolean;
@@ -27,6 +28,7 @@ export function CategorySelectorModal({
   const [tabType, setTabType] = useState<'EXPENSE' | 'INCOME'>(initialType);
   const [creating, setCreating] = useState(false);
   const [wasVisible, setWasVisible] = useState(visible);
+  const { t } = useTranslation();
 
   if (wasVisible !== visible) {
     setWasVisible(visible);
@@ -60,10 +62,8 @@ export function CategorySelectorModal({
     <Modal
       visible={visible}
       onClose={onClose}
-      title={creating ? 'New Category' : 'Select Category'}
-      subtitle={
-        creating ? 'Create a custom spending or income category' : undefined
-      }
+      title={creating ? t('categories.newTitle') : t('categories.selectTitle')}
+      subtitle={creating ? t('categories.newSubtitle') : undefined}
     >
       {creating ? (
         <CategoryForm
@@ -79,7 +79,7 @@ export function CategorySelectorModal({
               options={[
                 {
                   value: 'EXPENSE',
-                  label: 'Expense',
+                  label: t('categories.expense'),
                   icon: (
                     <Ionicons
                       name="arrow-up-circle-outline"
@@ -96,7 +96,7 @@ export function CategorySelectorModal({
                 },
                 {
                   value: 'INCOME',
-                  label: 'Income',
+                  label: t('categories.income'),
                   icon: (
                     <Ionicons
                       name="arrow-down-circle-outline"
@@ -174,12 +174,12 @@ export function CategorySelectorModal({
                   pressed && styles.cardPressed,
                 ]}
                 accessibilityRole="button"
-                accessibilityLabel="Add New Category"
+                accessibilityLabel={t('categories.addNewA11y')}
               >
                 <View style={styles.addCircle}>
                   <Ionicons name="add" size={22} color={colors.primary} />
                 </View>
-                <Text style={styles.addText}>Add New</Text>
+                <Text style={styles.addText}>{t('categories.addNew')}</Text>
               </Pressable>
             </View>
           </ScrollView>

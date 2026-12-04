@@ -17,6 +17,7 @@ import { colors, spacing, typography } from '@/theme';
 import { formatDateLabel } from '@/lib/date-label';
 import { hapticFeedback } from '@/lib/haptics';
 import { useDisplayCurrency } from '@/hooks/use-display-currency';
+import { useTranslation } from '@/i18n';
 import {
   EmptyState,
   TransactionSkeletonList,
@@ -33,6 +34,7 @@ import { QuickTransactionModal } from '@/features/transactions/components/QuickT
 export default function HomeScreen() {
   const router = useRouter();
   const tabBarSpace = useTabBarSpace();
+  const { t, locale } = useTranslation();
   useDisplayCurrency();
 
   const {
@@ -106,9 +108,11 @@ export default function HomeScreen() {
       >
         {/* Wallet Accounts */}
         <View style={styles.section}>
-          <Text style={styles.todayText}>{formatDateLabel(new Date())}</Text>
+          <Text style={styles.todayText}>
+            {formatDateLabel(new Date(), locale)}
+          </Text>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Accounts</Text>
+            <Text style={styles.sectionTitle}>{t('home.accounts')}</Text>
             <Pressable
               onPress={() => {
                 hapticFeedback.light();
@@ -116,7 +120,7 @@ export default function HomeScreen() {
               }}
               hitSlop={8}
             >
-              <Text style={styles.sectionLink}>Manage</Text>
+              <Text style={styles.sectionLink}>{t('home.manage')}</Text>
             </Pressable>
           </View>
 
@@ -142,7 +146,7 @@ export default function HomeScreen() {
         {/* Recent Activity */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Recent Activity</Text>
+            <Text style={styles.sectionTitle}>{t('home.recentActivity')}</Text>
             {displayedTransactions.length > 0 && (
               <Pressable
                 onPress={() => {
@@ -151,7 +155,7 @@ export default function HomeScreen() {
                 }}
                 hitSlop={8}
               >
-                <Text style={styles.sectionLink}>See All</Text>
+                <Text style={styles.sectionLink}>{t('home.seeAll')}</Text>
               </Pressable>
             )}
           </View>
@@ -163,13 +167,15 @@ export default function HomeScreen() {
             ) : recentTransactions.length === 0 ? (
               <EmptyState
                 icon="receipt-outline"
-                title="No Transactions Yet"
+                title={t('home.noTransactionsTitle')}
                 description={
                   activeWallet
-                    ? `No activity found for ${activeWallet.name}.`
-                    : 'Start recording your daily income and spending to see your activity.'
+                    ? t('home.noTransactionsForWallet', {
+                        name: activeWallet.name,
+                      })
+                    : t('home.noTransactionsDescription')
                 }
-                actionTitle="Add Transaction"
+                actionTitle={t('home.addTransaction')}
                 onAction={() => router.push('/add-transaction')}
               />
             ) : (

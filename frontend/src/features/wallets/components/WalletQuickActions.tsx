@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, shadows, spacing, typography } from '@/theme';
 import { hapticFeedback } from '@/lib/haptics';
+import { useTranslation } from '@/i18n';
 
 export interface WalletQuickActionsProps {
   onAddIncome: () => void;
@@ -13,6 +14,7 @@ export const WalletQuickActions = memo(function WalletQuickActions({
   onAddIncome,
   onAddExpense,
 }: WalletQuickActionsProps) {
+  const { t } = useTranslation();
   const handleAddIncome = () => {
     hapticFeedback.light();
     onAddIncome();
@@ -33,10 +35,10 @@ export const WalletQuickActions = memo(function WalletQuickActions({
           pressed && styles.actionPressed,
         ]}
         accessibilityRole="button"
-        accessibilityLabel="Add income"
+        accessibilityLabel={t('wallets.addIncome')}
       >
         <Ionicons name="arrow-down-circle" size={20} color="#FFFFFF" />
-        <Text style={styles.incomeActionText}>Add income</Text>
+        <Text style={styles.incomeActionText}>{t('wallets.addIncome')}</Text>
       </Pressable>
 
       <Pressable
@@ -47,10 +49,10 @@ export const WalletQuickActions = memo(function WalletQuickActions({
           pressed && styles.actionPressed,
         ]}
         accessibilityRole="button"
-        accessibilityLabel="Add expense"
+        accessibilityLabel={t('wallets.addExpense')}
       >
         <Ionicons name="arrow-up-circle" size={20} color={colors.expense} />
-        <Text style={styles.expenseActionText}>Add expense</Text>
+        <Text style={styles.expenseActionText}>{t('wallets.addExpense')}</Text>
       </Pressable>
     </View>
   );

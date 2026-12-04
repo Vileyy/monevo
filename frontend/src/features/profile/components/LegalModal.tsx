@@ -5,6 +5,7 @@ import { colors, spacing } from '@/theme';
 import { openLegalPage } from '@/lib/legal-links';
 import { hapticFeedback } from '@/lib/haptics';
 import { SettingsRow } from './SettingsRow';
+import { useTranslation } from '@/i18n';
 
 type LegalPage = 'privacy' | 'terms' | 'account-deletion';
 
@@ -16,38 +17,40 @@ export interface LegalModalProps {
 const DOCUMENTS: {
   page: LegalPage;
   icon: 'shield-checkmark-outline' | 'document-text-outline' | 'trash-outline';
-  title: string;
-  subtitle: string;
+  titleKey: string;
+  subtitleKey: string;
   iconColor: string;
   iconBgColor: string;
 }[] = [
   {
     page: 'privacy',
     icon: 'shield-checkmark-outline',
-    title: 'Privacy Policy',
-    subtitle: 'How we collect, use and protect your data',
+    titleKey: 'profile.legalPrivacyTitle',
+    subtitleKey: 'profile.legalPrivacySubtitle2',
     iconColor: colors.info,
     iconBgColor: colors.infoBg,
   },
   {
     page: 'terms',
     icon: 'document-text-outline',
-    title: 'Terms of Service',
-    subtitle: 'Rules for using Monevo',
+    titleKey: 'profile.legalTermsTitle',
+    subtitleKey: 'profile.legalTermsSubtitle',
     iconColor: colors.accent,
     iconBgColor: colors.incomeBg,
   },
   {
     page: 'account-deletion',
     icon: 'trash-outline',
-    title: 'Account deletion',
-    subtitle: 'What we remove and what we keep',
+    titleKey: 'profile.legalDeletionTitle',
+    subtitleKey: 'profile.legalDeletionSubtitle',
     iconColor: colors.danger,
     iconBgColor: colors.expenseBg,
   },
 ];
 
 export function LegalModal({ visible, onClose }: LegalModalProps) {
+  const { t } = useTranslation();
+
   const handleOpen = async (page: LegalPage) => {
     hapticFeedback.light();
     onClose();
@@ -55,10 +58,8 @@ export function LegalModal({ visible, onClose }: LegalModalProps) {
       await openLegalPage(page);
     } catch (error) {
       Alert.alert(
-        'Unavailable',
-        error instanceof Error
-          ? error.message
-          : 'Could not open this page right now.',
+        t('profile.legalUnavailable'),
+        error instanceof Error ? error.message : t('profile.legalOpenError'),
       );
     }
   };
@@ -67,8 +68,8 @@ export function LegalModal({ visible, onClose }: LegalModalProps) {
     <Modal
       visible={visible}
       onClose={onClose}
-      title="Legal & Privacy"
-      subtitle="Open a document"
+      title={t('profile.legalTitle')}
+      subtitle={t('profile.legalSubtitle')}
     >
       <View style={styles.list}>
         {DOCUMENTS.map((doc, index) => (
@@ -78,8 +79,8 @@ export function LegalModal({ visible, onClose }: LegalModalProps) {
               icon={doc.icon}
               iconColor={doc.iconColor}
               iconBgColor={doc.iconBgColor}
-              title={doc.title}
-              subtitle={doc.subtitle}
+              title={t(doc.titleKey)}
+              subtitle={t(doc.subtitleKey)}
               onPress={() => void handleOpen(doc.page)}
             />
           </React.Fragment>

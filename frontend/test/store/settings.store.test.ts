@@ -7,6 +7,7 @@ describe('settings.store', () => {
       hideBalance: false,
       reminderNotifications: true,
       shareAnalytics: true,
+      language: 'en',
       isHydrated: false,
     });
   });
@@ -55,5 +56,23 @@ describe('settings.store', () => {
     expect(useSettingsStore.getState().shareAnalytics).toBe(false);
     useSettingsStore.getState().toggleShareAnalytics();
     expect(useSettingsStore.getState().shareAnalytics).toBe(true);
+  });
+
+  it('should default the language to the device language', () => {
+    expect(useSettingsStore.getState().language).toBe('en');
+  });
+
+  it('should update the language', () => {
+    useSettingsStore.getState().setLanguage('vi');
+    expect(useSettingsStore.getState().language).toBe('vi');
+    useSettingsStore.getState().setLanguage('en');
+    expect(useSettingsStore.getState().language).toBe('en');
+  });
+
+  it('keeps the current language when nothing is saved', async () => {
+    useSettingsStore.setState({ language: 'vi' });
+    await useSettingsStore.getState().restoreSettings();
+    expect(useSettingsStore.getState().language).toBe('vi');
+    expect(useSettingsStore.getState().isHydrated).toBe(true);
   });
 });

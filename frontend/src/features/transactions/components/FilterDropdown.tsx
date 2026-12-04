@@ -13,6 +13,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, shadows, spacing, typography } from '@/theme';
 import { hapticFeedback } from '@/lib/haptics';
 import type { IconName } from '@/lib/categories';
+import { useTranslation } from '@/i18n';
 import type { FilterOption } from '../utils/transaction-filters';
 
 interface MenuAnchor {
@@ -42,6 +43,7 @@ export function FilterDropdown<T extends string>({
   accessibilityLabel,
   style,
 }: FilterDropdownProps<T>) {
+  const { t } = useTranslation();
   const triggerRef = useRef<View>(null);
   const [anchor, setAnchor] = useState<MenuAnchor | null>(null);
   const { width: screenWidth } = useWindowDimensions();
@@ -105,7 +107,7 @@ export function FilterDropdown<T extends string>({
             style={styles.backdrop}
             onPress={close}
             accessibilityRole="button"
-            accessibilityLabel="Close menu"
+            accessibilityLabel={t('transactions.a11y.closeMenu')}
           />
           <View
             style={[
