@@ -22,6 +22,7 @@ import { parseVndInput } from '@/lib/format';
 import { apiErrorMessage } from '@/lib/api-error';
 import { amountLimitMessage } from '@/lib/wallet-balance';
 import { captureEvent } from '@/lib/analytics';
+import { useTranslation } from '@/i18n';
 
 export interface ReminderModalProps {
   visible: boolean;
@@ -29,6 +30,7 @@ export interface ReminderModalProps {
 }
 
 export function ReminderModal({ visible, onClose }: ReminderModalProps) {
+  const { t } = useTranslation();
   const { createReminder } = useReminderStore();
 
   const [selectedPreset, setSelectedPreset] = useState<ReminderCategoryMeta>(
@@ -48,18 +50,21 @@ export function ReminderModal({ visible, onClose }: ReminderModalProps) {
     const numericAmount = parseVndInput(amount);
 
     if (!title.trim()) {
-      Alert.alert('Missing Information', 'Please enter a reminder title.');
+      Alert.alert(t('reminders.missingInfoTitle'), t('reminders.enterTitle'));
       return;
     }
 
     if (numericAmount <= 0) {
-      Alert.alert('Missing Information', 'Please enter a valid amount.');
+      Alert.alert(
+        t('reminders.missingInfoTitle'),
+        t('reminders.enterValidAmount'),
+      );
       return;
     }
 
     const limitError = amountLimitMessage(numericAmount);
     if (limitError) {
-      Alert.alert('Invalid Amount', limitError);
+      Alert.alert(t('reminders.invalidAmountTitle'), limitError);
       return;
     }
 
@@ -80,8 +85,8 @@ export function ReminderModal({ visible, onClose }: ReminderModalProps) {
       onClose();
     } catch (error) {
       Alert.alert(
-        'Error',
-        apiErrorMessage(error, 'Could not create reminder. Please try again.'),
+        t('common.error'),
+        apiErrorMessage(error, t('reminders.createError')),
       );
     } finally {
       setIsSubmitting(false);
@@ -89,13 +94,13 @@ export function ReminderModal({ visible, onClose }: ReminderModalProps) {
   };
 
   return (
-    <Modal visible={visible} onClose={onClose} title="Add Bill Reminder">
+    <Modal visible={visible} onClose={onClose} title={t('reminders.addTitle')}>
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.container}
       >
         {/* Quick Pick Templates */}
-        <Text style={styles.sectionLabel}>Select Category</Text>
+        <Text style={styles.sectionLabel}>{t('reminders.selectCategory')}</Text>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -136,8 +141,8 @@ export function ReminderModal({ visible, onClose }: ReminderModalProps) {
 
         {/* Title Input */}
         <Input
-          label="Reminder Title"
-          placeholder="e.g. Electricity, Water, Medicine..."
+          label={t('reminders.titleLabel')}
+          placeholder={t('reminders.titlePlaceholder')}
           value={title}
           onChangeText={setTitle}
         />
@@ -153,7 +158,7 @@ export function ReminderModal({ visible, onClose }: ReminderModalProps) {
 
         {/* Due Day Selector (Day of month 1 - 31) */}
         <View style={styles.dueDayContainer}>
-          <Text style={styles.sectionLabel}>Due Day of Month</Text>
+          <Text style={styles.sectionLabel}>{t('reminders.dueDayLabel')}</Text>
           <View style={styles.stepperRow}>
             <Pressable
               onPress={() => setDueDay((d) => Math.max(1, d - 1))}
@@ -164,8 +169,10 @@ export function ReminderModal({ visible, onClose }: ReminderModalProps) {
             </Pressable>
 
             <View style={styles.dueDayBadge}>
-              <Text style={styles.dueDayText}>Day {dueDay}</Text>
-              <Text style={styles.dueDaySub}>every month</Text>
+              <Text style={styles.dueDayText}>
+                {t('reminders.dayValue', { day: dueDay })}
+              </Text>
+              <Text style={styles.dueDaySub}>{t('reminders.everyMonth')}</Text>
             </View>
 
             <Pressable
@@ -181,13 +188,13 @@ export function ReminderModal({ visible, onClose }: ReminderModalProps) {
         {/* Action Buttons */}
         <View style={styles.buttonRow}>
           <Button
-            title="Cancel"
+            title={t('common.cancel')}
             variant="secondary"
             onPress={onClose}
             style={styles.button}
           />
           <Button
-            title="Save Reminder"
+            title={t('reminders.saveReminder')}
             onPress={handleSave}
             isLoading={isSubmitting}
             style={styles.button}

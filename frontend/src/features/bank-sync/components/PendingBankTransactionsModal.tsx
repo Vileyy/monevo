@@ -12,6 +12,7 @@ import { formatCurrency } from '@/lib/format';
 import { colors, radius, spacing, typography } from '@/theme';
 import { SUPPORTED_BANKS } from '../utils/bankParsers';
 import { PendingBankTransaction } from '../types';
+import { useTranslation } from '@/i18n';
 
 interface Props {
   visible: boolean;
@@ -49,6 +50,7 @@ function PendingItemReview({
   const [noteText, setNoteText] = useState(item.note || '');
   const [showWalletPicker, setShowWalletPicker] = useState(false);
   const [showCategoryPicker, setShowCategoryPicker] = useState(false);
+  const { t, locale } = useTranslation();
 
   const bankMeta = SUPPORTED_BANKS[item.bankCode] || SUPPORTED_BANKS.GENERIC;
   const isIncome = item.type === 'INCOME';
@@ -77,7 +79,7 @@ function PendingItemReview({
           </Text>
         </View>
         <Text style={styles.timestamp}>
-          {new Date(item.timestamp).toLocaleTimeString([], {
+          {new Date(item.timestamp).toLocaleTimeString(locale, {
             hour: '2-digit',
             minute: '2-digit',
           })}
@@ -87,7 +89,9 @@ function PendingItemReview({
       {/* Large Amount Display */}
       <View style={[styles.amountContainer, { backgroundColor: amountBg }]}>
         <Text style={styles.amountLabel}>
-          {isIncome ? 'Biến động số dư tăng' : 'Biến động số dư giảm'}
+          {isIncome
+            ? t('bankSync.balanceIncrease')
+            : t('bankSync.balanceDecrease')}
         </Text>
         <Text style={[styles.amountValue, { color: amountColor }]}>
           {sign}
@@ -97,7 +101,7 @@ function PendingItemReview({
 
       {/* Editable Note */}
       <View style={styles.fieldBlock}>
-        <Text style={styles.fieldLabel}>Nội dung giao dịch</Text>
+        <Text style={styles.fieldLabel}>{t('bankSync.noteLabel')}</Text>
         <View style={styles.inputWrapper}>
           <Ionicons
             name="chatbubble-ellipses-outline"
@@ -109,7 +113,7 @@ function PendingItemReview({
             style={styles.textInput}
             value={noteText}
             onChangeText={setNoteText}
-            placeholder="Nhập ghi chú cho giao dịch"
+            placeholder={t('bankSync.notePlaceholder')}
             placeholderTextColor={colors.textMuted}
           />
         </View>
@@ -117,7 +121,7 @@ function PendingItemReview({
 
       {/* Select Wallet */}
       <View style={styles.fieldBlock}>
-        <Text style={styles.fieldLabel}>Ghi vào ví</Text>
+        <Text style={styles.fieldLabel}>{t('bankSync.walletLabel')}</Text>
         <Pressable
           style={styles.selectorCard}
           onPress={() => setShowWalletPicker(true)}
@@ -131,7 +135,7 @@ function PendingItemReview({
               />
             </View>
             <Text style={styles.selectorText}>
-              {currentWallet?.name || 'Chọn ví thanh toán'}
+              {currentWallet?.name || t('bankSync.walletPlaceholder')}
             </Text>
           </View>
           <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
@@ -140,7 +144,7 @@ function PendingItemReview({
 
       {/* Select Category */}
       <View style={styles.fieldBlock}>
-        <Text style={styles.fieldLabel}>Danh mục</Text>
+        <Text style={styles.fieldLabel}>{t('bankSync.categoryLabel')}</Text>
         <Pressable
           style={styles.selectorCard}
           onPress={() => setShowCategoryPicker(true)}
@@ -150,7 +154,7 @@ function PendingItemReview({
               <Ionicons name="grid-outline" size={18} color={colors.accent} />
             </View>
             <Text style={styles.selectorText}>
-              {currentCategory?.name || 'Chọn danh mục'}
+              {currentCategory?.name || t('bankSync.categoryPlaceholder')}
             </Text>
           </View>
           <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
@@ -160,13 +164,13 @@ function PendingItemReview({
       {/* Actions */}
       <View style={styles.actionRow}>
         <Button
-          title="Bỏ qua"
+          title={t('common.skip')}
           variant="outline"
           style={styles.dismissBtn}
           onPress={onDismiss}
         />
         <Button
-          title="Lưu giao dịch"
+          title={t('bankSync.saveTransaction')}
           style={styles.confirmBtn}
           isLoading={isSubmitting}
           onPress={() =>
@@ -215,6 +219,7 @@ export function PendingBankTransactionsModal({
   } = useBankSyncStore();
   const { wallets } = useWalletStore();
   const { categories } = useCategoryStore();
+  const { t } = useTranslation();
 
   const [currentIndex, setCurrentIndex] = useState(() => {
     if (initialPendingId) {
@@ -272,11 +277,14 @@ export function PendingBankTransactionsModal({
     <Modal
       visible={visible && Boolean(currentItem)}
       onClose={onClose}
-      title="Giao dịch từ thông báo"
+      title={t('bankSync.modalTitle')}
       subtitle={
         pendingTransactions.length > 1
-          ? `Mục ${safeIndex + 1} trên ${pendingTransactions.length} giao dịch cần duyệt`
-          : 'Xác nhận để ghi chép vào sổ chi tiêu'
+          ? t('bankSync.modalSubtitleMultiple', {
+              index: safeIndex + 1,
+              count: pendingTransactions.length,
+            })
+          : t('bankSync.modalSubtitleSingle')
       }
     >
       <PendingItemReview

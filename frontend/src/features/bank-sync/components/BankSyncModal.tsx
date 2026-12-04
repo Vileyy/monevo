@@ -22,6 +22,7 @@ import { SUPPORTED_BANKS } from '../utils/bankParsers';
 import { BankIcon } from './BankIcon';
 import { colors, radius, spacing, typography } from '@/theme';
 import { hapticFeedback } from '@/lib/haptics';
+import { useTranslation } from '@/i18n';
 
 interface Props {
   visible: boolean;
@@ -31,6 +32,7 @@ interface Props {
 export function BankSyncModal({ visible, onClose }: Props) {
   const { isEnabled, autoSave, setEnabled, setAutoSave } = useBankSyncStore();
   const [hasPermission, setHasPermission] = useState(false);
+  const { t } = useTranslation();
 
   useEffect(() => {
     if (!visible || Platform.OS !== 'android') return;
@@ -68,10 +70,7 @@ export function BankSyncModal({ visible, onClose }: Props) {
     hapticFeedback.selection();
     const success = await openNotificationListenerSettings();
     if (!success) {
-      Alert.alert(
-        'Cài đặt hệ thống',
-        'Vui lòng mở Cài đặt máy > Ứng dụng > Quyền đặc biệt > Quyền truy cập thông báo và cho phép Monevo.',
-      );
+      Alert.alert(t('bankSync.settingsTitle'), t('bankSync.settingsMessage'));
     }
   };
 
@@ -83,8 +82,8 @@ export function BankSyncModal({ visible, onClose }: Props) {
     <Modal
       visible={visible}
       onClose={onClose}
-      title="Đồng bộ thông báo ngân hàng"
-      subtitle="Tự động nhận diện thu chi khi chuyển khoản hoặc nhận tiền"
+      title={t('bankSync.title')}
+      subtitle={t('bankSync.subtitle')}
     >
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -107,9 +106,9 @@ export function BankSyncModal({ visible, onClose }: Props) {
                 />
               </View>
               <View style={styles.textCol}>
-                <Text style={styles.rowTitle}>Tự động nhận diện</Text>
+                <Text style={styles.rowTitle}>{t('bankSync.autoDetect')}</Text>
                 <Text style={styles.rowSubtitle}>
-                  Đọc biến động số dư từ thông báo app ngân hàng
+                  {t('bankSync.autoDetectSubtitle')}
                 </Text>
               </View>
             </View>
@@ -135,9 +134,9 @@ export function BankSyncModal({ visible, onClose }: Props) {
                 />
               </View>
               <View style={styles.textCol}>
-                <Text style={styles.rowTitle}>Tự động lưu vào ví ngay</Text>
+                <Text style={styles.rowTitle}>{t('bankSync.autoSave')}</Text>
                 <Text style={styles.rowSubtitle}>
-                  Cộng/trừ tiền tức thì, không cần mở app bấm xác nhận
+                  {t('bankSync.autoSaveSubtitle')}
                 </Text>
               </View>
             </View>
@@ -159,15 +158,17 @@ export function BankSyncModal({ visible, onClose }: Props) {
               pressed && styles.permissionRowPressed,
             ]}
             accessibilityRole="button"
-            accessibilityLabel="Mở cài đặt quyền thông báo Android"
+            accessibilityLabel={t('bankSync.permissionA11y')}
           >
             <View style={[styles.iconBg, { backgroundColor: colors.infoBg }]}>
               <Ionicons name="shield-checkmark" size={18} color={colors.info} />
             </View>
             <View style={styles.textCol}>
-              <Text style={styles.rowTitle}>Quyền đọc thông báo Android</Text>
+              <Text style={styles.rowTitle}>
+                {t('bankSync.permissionTitle')}
+              </Text>
               <Text style={styles.rowSubtitle}>
-                Xử lý 100% tại máy, tuyệt đối bảo mật
+                {t('bankSync.permissionSubtitle')}
               </Text>
             </View>
             <View
@@ -182,7 +183,9 @@ export function BankSyncModal({ visible, onClose }: Props) {
                   hasPermission && styles.permissionActionTextGranted,
                 ]}
               >
-                {hasPermission ? 'Đã bật' : 'Cài đặt'}
+                {hasPermission
+                  ? t('bankSync.permissionEnabled')
+                  : t('bankSync.permissionOpenSettings')}
               </Text>
               <Ionicons
                 name={hasPermission ? 'checkmark-circle' : 'chevron-forward'}
@@ -195,7 +198,7 @@ export function BankSyncModal({ visible, onClose }: Props) {
 
         {/* Supported Banks Grid */}
         <Text style={styles.sectionHeader}>
-          Ngân hàng & Ví hỗ trợ ({supportedBankList.length})
+          {t('bankSync.supportedBanks', { count: supportedBankList.length })}
         </Text>
         <View style={styles.bankGrid}>
           {supportedBankList.map((bank) => (

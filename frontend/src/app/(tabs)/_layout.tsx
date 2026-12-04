@@ -5,8 +5,10 @@ import { colors } from '@/theme';
 import { hapticFeedback } from '@/lib/haptics';
 import { useAuthStore } from '@/store/auth.store';
 import { FloatingTabBar } from '@/components/FloatingTabBar';
+import { useTranslation } from '@/i18n';
 
 export default function TabLayout() {
+  const { t } = useTranslation();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const isHydrated = useAuthStore((state) => state.isHydrated);
 
@@ -33,7 +35,7 @@ export default function TabLayout() {
         name="index"
         listeners={tabPressListener}
         options={{
-          title: 'Home',
+          title: t('tabs.home'),
           tabBarIcon: ({ color, focused }) => (
             <Ionicons
               name={focused ? 'home' : 'home-outline'}
@@ -47,7 +49,7 @@ export default function TabLayout() {
         name="transactions"
         listeners={tabPressListener}
         options={{
-          title: 'History',
+          title: t('tabs.history'),
           tabBarIcon: ({ color, focused }) => (
             <Ionicons
               name={focused ? 'receipt' : 'receipt-outline'}
@@ -61,7 +63,7 @@ export default function TabLayout() {
         name="explore"
         listeners={tabPressListener}
         options={{
-          title: 'Insights',
+          title: t('tabs.insights'),
           tabBarIcon: ({ color, focused }) => (
             <Ionicons
               name={focused ? 'pie-chart' : 'pie-chart-outline'}
@@ -75,7 +77,7 @@ export default function TabLayout() {
         name="wallets"
         listeners={tabPressListener}
         options={{
-          title: 'Wallets',
+          title: t('tabs.wallets'),
           tabBarIcon: ({ color, focused }) => (
             <Ionicons
               name={focused ? 'wallet' : 'wallet-outline'}
@@ -89,7 +91,7 @@ export default function TabLayout() {
         name="profile"
         listeners={tabPressListener}
         options={{
-          title: 'Profile',
+          title: t('tabs.profile'),
           tabBarIcon: ({ color, focused }) => (
             <Ionicons
               name={focused ? 'person' : 'person-outline'}

@@ -5,6 +5,8 @@ import { colors, radius, spacing, typography } from '@/theme';
 import { Modal } from '@/components/ui';
 import { CurrencyCode, SUPPORTED_CURRENCIES } from '@/lib/currencies';
 import { useSettingsStore } from '@/store/settings.store';
+import { useTranslation } from '@/i18n';
+import { getCurrencyName } from '@/i18n/currency';
 
 export interface CurrencyPickerModalProps {
   visible: boolean;
@@ -15,6 +17,7 @@ export function CurrencyPickerModal({
   visible,
   onClose,
 }: CurrencyPickerModalProps) {
+  const { t } = useTranslation();
   const { currency: currentCurrency, setCurrency } = useSettingsStore();
 
   const handleSelect = (code: CurrencyCode) => {
@@ -23,18 +26,22 @@ export function CurrencyPickerModal({
   };
 
   return (
-    <Modal visible={visible} onClose={onClose} title="Select Currency">
+    <Modal
+      visible={visible}
+      onClose={onClose}
+      title={t('profile.currencyPickerTitle')}
+    >
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.list}
       >
         <Text style={styles.description}>
-          Choose your preferred display currency for all balances, transactions,
-          and analytics.
+          {t('profile.currencyPickerDescription')}
         </Text>
 
         {SUPPORTED_CURRENCIES.map((item) => {
           const isSelected = item.code === currentCurrency;
+          const name = getCurrencyName(item.code);
           return (
             <Pressable
               key={item.code}
@@ -46,7 +53,11 @@ export function CurrencyPickerModal({
               ]}
               accessibilityRole="radio"
               accessibilityState={{ selected: isSelected }}
-              accessibilityLabel={`${item.name}, ${item.code}, symbol ${item.symbol}`}
+              accessibilityLabel={t('profile.currencyPickerA11y', {
+                name,
+                code: item.code,
+                symbol: item.symbol,
+              })}
             >
               <View style={styles.flagContainer}>
                 <Text style={styles.flagText}>{item.flag}</Text>
@@ -57,7 +68,7 @@ export function CurrencyPickerModal({
                   <Text style={styles.codeText}>{item.code}</Text>
                   <Text style={styles.symbolBadge}>{item.symbol}</Text>
                 </View>
-                <Text style={styles.nameText}>{item.name}</Text>
+                <Text style={styles.nameText}>{name}</Text>
               </View>
 
               <View style={styles.radioContainer}>

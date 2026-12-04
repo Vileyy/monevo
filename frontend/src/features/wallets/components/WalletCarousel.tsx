@@ -12,6 +12,7 @@ import { useSettingsStore } from '@/store/settings.store';
 import { Wallet } from '@/store/wallet.store';
 import { MonthlyFlows, WalletFlow } from '../utils/wallet-carousel';
 import { WalletSelectorModal } from './WalletSelectorModal';
+import { TranslationParams, useTranslation } from '@/i18n';
 
 export interface WalletCarouselProps {
   wallets: Wallet[];
@@ -53,6 +54,7 @@ function resolveActiveSlide(
   wallets: Wallet[],
   monthlyFlows: MonthlyFlows,
   activeWalletId: string | null,
+  t: (key: string, params?: TranslationParams) => string,
 ): WalletSlide {
   if (wallets.length === 1) {
     return toWalletSlide(wallets[0], monthlyFlows);
@@ -69,9 +71,16 @@ function resolveActiveSlide(
 
   return {
     key: 'all',
-    title: 'Total Balance',
+    title: t('wallets.totalBalance'),
     subtitle:
-      wallets.length === 0 ? 'No wallets yet' : `${wallets.length} wallets`,
+      wallets.length === 0
+        ? t('wallets.noWalletsYet')
+        : t(
+            wallets.length === 1
+              ? 'wallets.walletCountOne'
+              : 'wallets.walletCountOther',
+            { count: wallets.length },
+          ),
     balance: totalBalance,
     flow: monthlyFlows.all,
     icon: 'wallet',
@@ -94,6 +103,7 @@ const CardFace = memo(function CardFace({
   onOpenSwitcher,
   onToggleHide,
 }: CardFaceProps) {
+  const { t } = useTranslation();
   useDisplayCurrency();
 
   const headerContent = (
@@ -130,9 +140,13 @@ const CardFace = memo(function CardFace({
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
       style={styles.card}
-      accessibilityLabel={`${slide.title}, ${slide.subtitle}, balance ${
-        hideBalance ? 'hidden' : formatCurrency(slide.balance)
-      }`}
+      accessibilityLabel={t('wallets.cardA11y', {
+        name: slide.title,
+        type: slide.subtitle,
+        amount: hideBalance
+          ? t('wallets.hidden')
+          : formatCurrency(slide.balance),
+      })}
     >
       <View pointerEvents="none" style={styles.cardGlow} />
 
@@ -142,7 +156,9 @@ const CardFace = memo(function CardFace({
             onPress={onOpenSwitcher}
             hitSlop={8}
             accessibilityRole="button"
-            accessibilityLabel={`Switch wallet, currently ${slide.title}`}
+            accessibilityLabel={t('wallets.switchWalletA11y', {
+              name: slide.title,
+            })}
             style={({ pressed }) => [
               styles.headerTrigger,
               pressed && styles.headerTriggerPressed,
@@ -158,7 +174,7 @@ const CardFace = memo(function CardFace({
           onPress={onToggleHide}
           hitSlop={10}
           accessibilityRole="button"
-          accessibilityLabel="Toggle balance visibility"
+          accessibilityLabel={t('wallets.toggleBalanceA11y')}
           style={({ pressed }) => [
             styles.eyeBtn,
             pressed && styles.eyeBtnPressed,
@@ -180,7 +196,7 @@ const CardFace = memo(function CardFace({
         <View style={styles.flowItem}>
           <View style={styles.flowLabelRow}>
             <View style={[styles.flowDot, { backgroundColor: '#34D399' }]} />
-            <Text style={styles.flowLabel}>Income</Text>
+            <Text style={styles.flowLabel}>{t('wallets.income')}</Text>
           </View>
           <Text
             style={[styles.flowValue, { color: '#6EE7B7' }]}
@@ -195,7 +211,7 @@ const CardFace = memo(function CardFace({
         <View style={styles.flowItem}>
           <View style={styles.flowLabelRow}>
             <View style={[styles.flowDot, { backgroundColor: '#FB7185' }]} />
-            <Text style={styles.flowLabel}>Expense</Text>
+            <Text style={styles.flowLabel}>{t('wallets.expense')}</Text>
           </View>
           <Text
             style={[styles.flowValue, { color: '#FDA4AF' }]}
@@ -219,12 +235,13 @@ export function WalletCarousel({
   const toggleHideBalance = useSettingsStore(
     (state) => state.toggleHideBalance,
   );
+  const { t } = useTranslation();
   const [switcherVisible, setSwitcherVisible] = useState(false);
 
   const canSwitch = wallets.length > 1;
   const activeSlide = useMemo(
-    () => resolveActiveSlide(wallets, monthlyFlows, activeWalletId),
-    [wallets, monthlyFlows, activeWalletId],
+    () => resolveActiveSlide(wallets, monthlyFlows, activeWalletId, t),
+    [wallets, monthlyFlows, activeWalletId, t],
   );
 
   useEffect(() => {

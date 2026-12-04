@@ -1,5 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { t } from '@/i18n/core';
 import { colors, radius, spacing, typography } from '@/theme';
 
 interface ErrorBoundaryProps {
@@ -38,17 +39,15 @@ export class ErrorBoundary extends React.Component<
 
     return (
       <View style={styles.container}>
-        <Text style={styles.title}>Something went wrong</Text>
-        <Text style={styles.message}>
-          The screen could not be displayed. Your data has not been changed.
-        </Text>
+        <Text style={styles.title}>{t('common.error')}</Text>
+        <Text style={styles.message}>{t('errorBoundary.message')}</Text>
         <Pressable
           onPress={this.handleRetry}
           style={({ pressed }) => [styles.button, pressed && styles.pressed]}
           accessibilityRole="button"
-          accessibilityLabel="Try again"
+          accessibilityLabel={t('common.retry')}
         >
-          <Text style={styles.buttonText}>Try Again</Text>
+          <Text style={styles.buttonText}>{t('common.retry')}</Text>
         </Pressable>
       </View>
     );

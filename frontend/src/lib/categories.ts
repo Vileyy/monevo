@@ -1,3 +1,4 @@
+import { t } from '@/i18n/core';
 import type { Ionicons } from '@expo/vector-icons';
 
 export type IconName = keyof typeof Ionicons.glyphMap;
@@ -74,7 +75,7 @@ export function getWalletMeta(type: string): {
     case 'BANK':
       return {
         icon: 'business',
-        label: 'Bank Account',
+        label: t('wallets.metaBank'),
         gradient: ['#1E40AF', '#3B82F6'],
         color: '#1D4ED8',
         bgColor: '#EFF6FF',
@@ -82,7 +83,7 @@ export function getWalletMeta(type: string): {
     case 'CREDIT_CARD':
       return {
         icon: 'card',
-        label: 'Credit Card',
+        label: t('wallets.metaCreditCard'),
         gradient: ['#5B21B6', '#7C3AED'],
         color: '#6D28D9',
         bgColor: '#F5F3FF',
@@ -91,7 +92,7 @@ export function getWalletMeta(type: string): {
     default:
       return {
         icon: 'cash',
-        label: 'Cash Wallet',
+        label: t('wallets.metaCash'),
         gradient: ['#047857', '#10B981'],
         color: '#047857',
         bgColor: '#ECFDF5',

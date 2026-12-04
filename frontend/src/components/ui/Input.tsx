@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, spacing, typography } from '@/theme';
+import { useTranslation } from '@/i18n';
 
 export interface InputProps extends TextInputProps {
   label?: string;
@@ -40,6 +41,7 @@ export function Input({
 }: InputProps) {
   const [isFocused, setIsFocused] = useState(false);
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
+  const { t } = useTranslation();
 
   const handleClear = () => {
     if (onChangeText) onChangeText('');
@@ -81,7 +83,7 @@ export function Input({
             style={styles.iconButton}
             hitSlop={8}
             accessibilityRole="button"
-            accessibilityLabel="Clear text"
+            accessibilityLabel={t('a11y.clearText')}
           >
             <Ionicons name="close-circle" size={18} color={colors.textMuted} />
           </Pressable>
@@ -94,7 +96,9 @@ export function Input({
             hitSlop={8}
             accessibilityRole="button"
             accessibilityLabel={
-              isPasswordVisible ? 'Hide password' : 'Show password'
+              isPasswordVisible
+                ? t('a11y.hidePassword')
+                : t('a11y.showPassword')
             }
           >
             <Ionicons

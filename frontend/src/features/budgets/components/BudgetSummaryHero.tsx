@@ -6,6 +6,7 @@ import { BudgetSummary } from '@/store/budget.store';
 import { formatCurrency } from '@/lib/format';
 import { useSettingsStore } from '@/store/settings.store';
 import { BudgetProgressBar } from './BudgetProgressBar';
+import { useTranslation } from '@/i18n';
 
 export interface BudgetSummaryHeroProps {
   summary: BudgetSummary;
@@ -16,19 +17,19 @@ export interface BudgetSummaryHeroProps {
   onAddBudget: () => void;
 }
 
-const MONTH_NAMES = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
+const MONTH_KEYS = [
+  'budgets.month1',
+  'budgets.month2',
+  'budgets.month3',
+  'budgets.month4',
+  'budgets.month5',
+  'budgets.month6',
+  'budgets.month7',
+  'budgets.month8',
+  'budgets.month9',
+  'budgets.month10',
+  'budgets.month11',
+  'budgets.month12',
 ];
 
 export function BudgetSummaryHero({
@@ -39,8 +40,9 @@ export function BudgetSummaryHero({
   onNextMonth,
   onAddBudget,
 }: BudgetSummaryHeroProps) {
+  const { t } = useTranslation();
   const hideBalance = useSettingsStore((state) => state.hideBalance);
-  const monthLabel = `${MONTH_NAMES[month - 1]} ${year}`;
+  const monthLabel = `${t(MONTH_KEYS[month - 1])} ${year}`;
 
   return (
     <View style={styles.container}>
@@ -51,7 +53,7 @@ export function BudgetSummaryHero({
           style={styles.monthArrowBtn}
           hitSlop={8}
           accessibilityRole="button"
-          accessibilityLabel="Previous month"
+          accessibilityLabel={t('budgets.previousMonth')}
         >
           <Ionicons name="chevron-back" size={18} color={colors.text} />
         </Pressable>
@@ -63,7 +65,7 @@ export function BudgetSummaryHero({
           style={styles.monthArrowBtn}
           hitSlop={8}
           accessibilityRole="button"
-          accessibilityLabel="Next month"
+          accessibilityLabel={t('budgets.nextMonth')}
         >
           <Ionicons name="chevron-forward" size={18} color={colors.text} />
         </Pressable>
@@ -73,7 +75,9 @@ export function BudgetSummaryHero({
       <View style={styles.card}>
         <View style={styles.cardHeader}>
           <View>
-            <Text style={styles.cardSubtitle}>Monthly Budget</Text>
+            <Text style={styles.cardSubtitle}>
+              {t('budgets.monthlyBudget')}
+            </Text>
             <Text style={styles.cardTotal}>
               {hideBalance ? '••••••••' : formatCurrency(summary.totalBudget)}
             </Text>
@@ -84,10 +88,10 @@ export function BudgetSummaryHero({
             style={styles.addButton}
             hitSlop={6}
             accessibilityRole="button"
-            accessibilityLabel="Set budget limit"
+            accessibilityLabel={t('budgets.setBudgetA11y')}
           >
             <Ionicons name="add" size={18} color={colors.surface} />
-            <Text style={styles.addButtonText}>Set Budget</Text>
+            <Text style={styles.addButtonText}>{t('budgets.setBudget')}</Text>
           </Pressable>
         </View>
 
@@ -99,7 +103,9 @@ export function BudgetSummaryHero({
           />
           <View style={styles.progressLabelRow}>
             <Text style={styles.percentageText}>
-              {summary.overallPercentage}% of total budget used
+              {t('budgets.percentUsed', {
+                percentage: summary.overallPercentage,
+              })}
             </Text>
           </View>
         </View>
@@ -111,7 +117,7 @@ export function BudgetSummaryHero({
               style={[styles.statDot, { backgroundColor: colors.danger }]}
             />
             <View>
-              <Text style={styles.statLabel}>Spent</Text>
+              <Text style={styles.statLabel}>{t('budgets.spent')}</Text>
               <Text style={styles.statValue}>
                 {hideBalance ? '••••' : formatCurrency(summary.totalSpent)}
               </Text>
@@ -125,7 +131,7 @@ export function BudgetSummaryHero({
               style={[styles.statDot, { backgroundColor: colors.accent }]}
             />
             <View>
-              <Text style={styles.statLabel}>Remaining</Text>
+              <Text style={styles.statLabel}>{t('budgets.remaining')}</Text>
               <Text
                 style={[
                   styles.statValue,

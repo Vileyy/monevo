@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, spacing, typography } from '@/theme';
+import { useTranslation } from '@/i18n';
 
 export interface GuestButtonProps {
   onPress: () => void;
@@ -25,12 +26,14 @@ export function GuestButton({
   isLoading = false,
   disabled = false,
 }: GuestButtonProps) {
+  const { t } = useTranslation();
+
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled || isLoading}
       accessibilityRole="button"
-      accessibilityLabel="Continue as guest"
+      accessibilityLabel={t('auth.continueAsGuest')}
       style={({ pressed }) => [
         styles.button,
         pressed && !disabled && !isLoading && styles.pressed,
@@ -47,7 +50,7 @@ export function GuestButton({
             color={colors.primary}
             style={styles.icon}
           />
-          <Text style={styles.buttonText}>Continue as guest</Text>
+          <Text style={styles.buttonText}>{t('auth.continueAsGuest')}</Text>
         </View>
       )}
     </Pressable>

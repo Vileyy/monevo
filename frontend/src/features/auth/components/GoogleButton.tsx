@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, spacing, typography } from '@/theme';
+import { useTranslation } from '@/i18n';
 
 export interface GoogleButtonProps {
   onPress: () => void;
@@ -23,6 +24,8 @@ export function GoogleButton({
   disabled = false,
   style,
 }: GoogleButtonProps) {
+  const { t } = useTranslation();
+
   return (
     <Pressable
       onPress={onPress}
@@ -34,7 +37,7 @@ export function GoogleButton({
         style,
       ]}
       accessibilityRole="button"
-      accessibilityLabel="Continue with Google"
+      accessibilityLabel={t('auth.continueWithGoogle')}
     >
       {isLoading ? (
         <ActivityIndicator size="small" color={colors.primary} />
@@ -43,7 +46,7 @@ export function GoogleButton({
           <View style={styles.iconContainer}>
             <Ionicons name="logo-google" size={18} color="#EA4335" />
           </View>
-          <Text style={styles.buttonText}>Continue with Google</Text>
+          <Text style={styles.buttonText}>{t('auth.continueWithGoogle')}</Text>
         </View>
       )}
     </Pressable>

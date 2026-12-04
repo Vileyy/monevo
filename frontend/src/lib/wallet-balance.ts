@@ -1,4 +1,5 @@
 import { formatCurrency } from './format';
+import { t } from '@/i18n/core';
 
 /**
  * Mirrors the API ceiling. Postgres stores money as `DECIMAL(18, 2)`, so larger
@@ -28,7 +29,7 @@ export function exceedsAmountLimit(amount: number): boolean {
  * with `formatCurrency`, so it follows the currency the user picked.
  */
 export function maxAmountMessage(): string {
-  return `Amount is too large. The maximum is ${formatCurrency(MAX_MONEY_AMOUNT)}.`;
+  return t('common.maxAmount', { amount: formatCurrency(MAX_MONEY_AMOUNT) });
 }
 
 /** Returns a message when the amount is above what the API accepts. */
@@ -56,6 +57,9 @@ export function insufficientFundsMessage(
   if (balance < 0) return null;
   if (amount <= balance) return null;
 
-  const name = wallet.name?.trim() || 'This wallet';
-  return `${name} only has ${formatCurrency(balance)}. Reduce the amount or pick another account.`;
+  const name = wallet.name?.trim() || t('common.thisWallet');
+  return t('common.insufficientFunds', {
+    name,
+    amount: formatCurrency(balance),
+  });
 }

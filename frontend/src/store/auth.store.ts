@@ -1,3 +1,4 @@
+import { t } from '@/i18n/core';
 import { create } from 'zustand';
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
@@ -114,7 +115,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   isHydrated: false,
   biometricEnabled: false,
   biometricAvailable: false,
-  biometricLabel: 'Biometrics',
+  biometricLabel: t('biometrics.biometrics'),
   biometricIcon: 'lock-closed-outline',
 
   restoreSession: async () => {
@@ -139,7 +140,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             return;
           }
 
-          const unlocked = await authenticateWithBiometrics('Unlock Monevo');
+          const unlocked = await authenticateWithBiometrics(
+            t('biometrics.unlockPrompt'),
+          );
           if (!unlocked) {
             set({
               isHydrated: true,

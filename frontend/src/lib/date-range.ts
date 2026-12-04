@@ -4,20 +4,47 @@ export interface CalendarCell {
   isAdjacent: boolean;
 }
 
-const SHORT_MONTHS = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
-];
+const SHORT_MONTHS = {
+  en: [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ],
+  vi: [
+    'thg 1',
+    'thg 2',
+    'thg 3',
+    'thg 4',
+    'thg 5',
+    'thg 6',
+    'thg 7',
+    'thg 8',
+    'thg 9',
+    'thg 10',
+    'thg 11',
+    'thg 12',
+  ],
+};
+
+function monthLabel(month: number, locale: string): string {
+  const key = locale.toLowerCase().startsWith('vi') ? 'vi' : 'en';
+  return SHORT_MONTHS[key][month];
+}
+
+function dayLabel(month: number, day: number, locale: string): string {
+  return locale.toLowerCase().startsWith('vi')
+    ? `${day} ${monthLabel(month, locale)}`
+    : `${monthLabel(month, locale)} ${day}`;
+}
 
 /**
  * Sunday-first calendar matrix. Empty leading/trailing slots are filled with
@@ -55,7 +82,11 @@ export function buildCalendarWeeks(
   return weeks;
 }
 
-export function formatRangeLabel(start: Date | null, end: Date | null): string {
+export function formatRangeLabel(
+  start: Date | null,
+  end: Date | null,
+  locale = 'en-US',
+): string {
   if (!start) return '--';
 
   const effectiveEnd = end ?? start;
@@ -65,19 +96,19 @@ export function formatRangeLabel(start: Date | null, end: Date | null): string {
     start.getDate() === effectiveEnd.getDate();
 
   if (sameDay) {
-    return `${SHORT_MONTHS[start.getMonth()]} ${start.getDate()}, ${start.getFullYear()}`;
+    return `${dayLabel(start.getMonth(), start.getDate(), locale)}, ${start.getFullYear()}`;
   }
 
   if (
     start.getFullYear() === effectiveEnd.getFullYear() &&
     start.getMonth() === effectiveEnd.getMonth()
   ) {
-    return `${SHORT_MONTHS[start.getMonth()]} ${start.getDate()} – ${effectiveEnd.getDate()}, ${start.getFullYear()}`;
+    return `${dayLabel(start.getMonth(), start.getDate(), locale)} – ${effectiveEnd.getDate()}, ${start.getFullYear()}`;
   }
 
   if (start.getFullYear() === effectiveEnd.getFullYear()) {
-    return `${SHORT_MONTHS[start.getMonth()]} ${start.getDate()} – ${SHORT_MONTHS[effectiveEnd.getMonth()]} ${effectiveEnd.getDate()}, ${start.getFullYear()}`;
+    return `${dayLabel(start.getMonth(), start.getDate(), locale)} – ${dayLabel(effectiveEnd.getMonth(), effectiveEnd.getDate(), locale)}, ${start.getFullYear()}`;
   }
 
-  return `${SHORT_MONTHS[start.getMonth()]} ${start.getDate()}, ${start.getFullYear()} – ${SHORT_MONTHS[effectiveEnd.getMonth()]} ${effectiveEnd.getDate()}, ${effectiveEnd.getFullYear()}`;
+  return `${dayLabel(start.getMonth(), start.getDate(), locale)}, ${start.getFullYear()} – ${dayLabel(effectiveEnd.getMonth(), effectiveEnd.getDate(), locale)}, ${effectiveEnd.getFullYear()}`;
 }

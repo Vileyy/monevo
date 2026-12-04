@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, shadows, spacing, typography } from '@/theme';
+import { useTranslation } from '@/i18n';
 
 export interface ModalProps {
   visible: boolean;
@@ -32,6 +33,8 @@ export function Modal({
   contentStyle,
   scrollViewRef,
 }: ModalProps) {
+  const { t } = useTranslation();
+
   return (
     <RNModal
       visible={visible}
@@ -48,7 +51,7 @@ export function Modal({
           style={styles.backdrop}
           onPress={onClose}
           accessibilityRole="button"
-          accessibilityLabel="Close overlay"
+          accessibilityLabel={t('a11y.closeOverlay')}
         />
 
         <View style={[styles.modalCard, contentStyle]}>
@@ -71,7 +74,7 @@ export function Modal({
               ]}
               hitSlop={8}
               accessibilityRole="button"
-              accessibilityLabel="Close modal"
+              accessibilityLabel={t('a11y.closeModal')}
             >
               <Ionicons name="close" size={20} color={colors.textSecondary} />
             </Pressable>

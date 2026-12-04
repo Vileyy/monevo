@@ -1,3 +1,4 @@
+import { t } from '@/i18n/core';
 import * as SplashScreen from 'expo-splash-screen';
 import React, { useEffect, useState } from 'react';
 import { Animated, Easing, Image, StyleSheet, Text, View } from 'react-native';
@@ -202,7 +203,7 @@ export function AnimatedSplashOverlay({ clerkReady }: { clerkReady: boolean }) {
             <Text style={styles.appName}>Monevo</Text>
             <View style={styles.wordmarkDot} />
           </View>
-          <Text style={styles.appTagline}>PERSONAL FINANCE</Text>
+          <Text style={styles.appTagline}>{t('app.tagline')}</Text>
         </Animated.View>
       </Animated.View>
     </Animated.View>

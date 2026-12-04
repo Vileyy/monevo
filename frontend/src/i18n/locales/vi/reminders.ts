@@ -1,0 +1,55 @@
+export const reminders: Record<string, string> = {
+  'reminders.sectionTitle': 'Hóa đơn & Nhắc nhở',
+  'reminders.add': '+ Thêm',
+  'reminders.addA11y': 'Thêm nhắc nhở hóa đơn mới',
+  'reminders.addFirstA11y': 'Thêm nhắc nhở hóa đơn đầu tiên',
+  'reminders.emptyTitle': 'Chưa có hóa đơn',
+  'reminders.emptyDescription': 'Nhấn để theo dõi khoản thanh toán định kỳ',
+
+  'reminders.addTitle': 'Thêm nhắc nhở hóa đơn',
+  'reminders.selectCategory': 'Chọn danh mục',
+  'reminders.titleLabel': 'Tiêu đề nhắc nhở',
+  'reminders.titlePlaceholder': 'VD: Tiền điện, tiền nước, thuốc...',
+  'reminders.dueDayLabel': 'Ngày đến hạn trong tháng',
+  'reminders.dayValue': 'Ngày {day}',
+  'reminders.everyMonth': 'hằng tháng',
+  'reminders.saveReminder': 'Lưu nhắc nhở',
+
+  'reminders.missingInfoTitle': 'Thiếu thông tin',
+  'reminders.enterTitle': 'Vui lòng nhập tiêu đề nhắc nhở.',
+  'reminders.enterValidAmount': 'Vui lòng nhập số tiền hợp lệ.',
+  'reminders.invalidAmountTitle': 'Số tiền không hợp lệ',
+  'reminders.createError': 'Không thể tạo nhắc nhở. Vui lòng thử lại.',
+
+  'reminders.recordPaidTitle': 'Ghi nhận hóa đơn đã thanh toán',
+  'reminders.recordPaidMessage':
+    'Ghi nhận {amount} cho "{title}"?\n\nThao tác này tạo một khoản chi và giảm số dư ví bạn đã nhập. Monevo không thực hiện chuyển tiền.',
+  'reminders.markPaid': 'Đánh dấu đã trả ✔',
+  'reminders.recordPaymentError':
+    'Không thể ghi nhận thanh toán. Vui lòng thử lại.',
+
+  'reminders.deleteTitle': 'Xóa nhắc nhở',
+  'reminders.deleteMessage': 'Bạn có chắc muốn xóa "{title}"?',
+  'reminders.deleteA11y': 'Xóa nhắc nhở {title}',
+
+  'reminders.paidThisMonth': 'Đã trả trong tháng này',
+  'reminders.dueToday': 'Đến hạn hôm nay!',
+  'reminders.overdueSince': 'Quá hạn từ ngày {day}',
+  'reminders.dueSoon': 'Đến hạn ngày {day} (còn {days} ngày)',
+  'reminders.dueMonthly': 'Đến hạn ngày {day} hằng tháng',
+
+  'reminders.preset.medicine.label': 'Thuốc',
+  'reminders.preset.medicine.title': 'Đơn thuốc',
+  'reminders.preset.electricity.label': 'Tiền điện',
+  'reminders.preset.electricity.title': 'Hóa đơn tiền điện',
+  'reminders.preset.water.label': 'Tiền nước',
+  'reminders.preset.water.title': 'Hóa đơn tiền nước',
+  'reminders.preset.rent.label': 'Tiền nhà',
+  'reminders.preset.rent.title': 'Tiền thuê nhà / căn hộ',
+  'reminders.preset.internet.label': 'Internet',
+  'reminders.preset.internet.title': 'Gói Internet',
+  'reminders.preset.mobile.label': 'Gói di động',
+  'reminders.preset.mobile.title': 'Hóa đơn điện thoại',
+  'reminders.preset.other.label': 'Khác',
+  'reminders.preset.other.title': 'Khoản thanh toán định kỳ',
+};

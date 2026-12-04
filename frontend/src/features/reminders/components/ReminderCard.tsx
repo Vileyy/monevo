@@ -9,6 +9,7 @@ import { getReminderCategoryMeta } from '@/lib/reminders';
 import { Button, IconBadge } from '@/components/ui';
 import { hapticFeedback } from '@/lib/haptics';
 import { useDisplayCurrency } from '@/hooks/use-display-currency';
+import { useTranslation } from '@/i18n';
 
 export interface ReminderCardProps {
   reminder: ReminderItem;
@@ -19,6 +20,7 @@ export const ReminderCard = memo(function ReminderCard({
   reminder,
   onPaySuccess,
 }: ReminderCardProps) {
+  const { t } = useTranslation();
   useDisplayCurrency();
   const { payReminder, deleteReminder } = useReminderStore();
   const meta = getReminderCategoryMeta(reminder.category);
@@ -26,12 +28,15 @@ export const ReminderCard = memo(function ReminderCard({
   const handlePayPress = () => {
     hapticFeedback.light();
     Alert.alert(
-      'Record Bill as Paid',
-      `Record ${formatCurrency(reminder.amount)} for "${reminder.title}"?\n\nThis records an expense and reduces the wallet balance you entered. Monevo does not move money.`,
+      t('reminders.recordPaidTitle'),
+      t('reminders.recordPaidMessage', {
+        amount: formatCurrency(reminder.amount),
+        title: reminder.title,
+      }),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('common.cancel'), style: 'cancel' },
         {
-          text: 'Mark as Paid ✔',
+          text: t('reminders.markPaid'),
           onPress: async () => {
             try {
               hapticFeedback.success();
@@ -40,11 +45,8 @@ export const ReminderCard = memo(function ReminderCard({
             } catch (error) {
               hapticFeedback.error();
               Alert.alert(
-                'Error',
-                apiErrorMessage(
-                  error,
-                  'Could not record payment. Please try again.',
-                ),
+                t('common.error'),
+                apiErrorMessage(error, t('reminders.recordPaymentError')),
               );
             }
           },
@@ -56,12 +58,12 @@ export const ReminderCard = memo(function ReminderCard({
   const handleDeletePress = () => {
     hapticFeedback.light();
     Alert.alert(
-      'Delete Reminder',
-      `Are you sure you want to delete "${reminder.title}"?`,
+      t('reminders.deleteTitle'),
+      t('reminders.deleteMessage', { title: reminder.title }),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('common.cancel'), style: 'cancel' },
         {
-          text: 'Delete',
+          text: t('common.delete'),
           style: 'destructive',
           onPress: () => {
             hapticFeedback.warning();
@@ -76,7 +78,7 @@ export const ReminderCard = memo(function ReminderCard({
   const getDueStatusText = () => {
     if (reminder.isPaidThisMonth) {
       return {
-        label: 'Paid this month',
+        label: t('reminders.paidThisMonth'),
         color: colors.success,
         bg: colors.incomeBg,
         icon: 'checkmark-circle' as const,
@@ -84,7 +86,7 @@ export const ReminderCard = memo(function ReminderCard({
     }
     if (reminder.status === 'DUE_TODAY') {
       return {
-        label: 'Due today!',
+        label: t('reminders.dueToday'),
         color: colors.danger,
         bg: colors.expenseBg,
         icon: 'alert-circle' as const,
@@ -92,7 +94,7 @@ export const ReminderCard = memo(function ReminderCard({
     }
     if (reminder.status === 'OVERDUE') {
       return {
-        label: `Overdue since day ${reminder.dueDate}`,
+        label: t('reminders.overdueSince', { day: reminder.dueDate }),
         color: colors.danger,
         bg: colors.expenseBg,
         icon: 'warning' as const,
@@ -100,14 +102,17 @@ export const ReminderCard = memo(function ReminderCard({
     }
     if (reminder.status === 'DUE_SOON') {
       return {
-        label: `Due day ${reminder.dueDate} (${reminder.daysUntilDue} days left)`,
+        label: t('reminders.dueSoon', {
+          day: reminder.dueDate,
+          days: reminder.daysUntilDue,
+        }),
         color: colors.warning,
         bg: colors.warningBg,
         icon: 'time' as const,
       };
     }
     return {
-      label: `Due day ${reminder.dueDate} monthly`,
+      label: t('reminders.dueMonthly', { day: reminder.dueDate }),
       color: colors.textSecondary,
       bg: colors.surfaceSecondary,
       icon: 'calendar-outline' as const,
@@ -140,7 +145,9 @@ export const ReminderCard = memo(function ReminderCard({
           style={styles.deleteBtn}
           hitSlop={8}
           accessibilityRole="button"
-          accessibilityLabel={`Delete reminder ${reminder.title}`}
+          accessibilityLabel={t('reminders.deleteA11y', {
+            title: reminder.title,
+          })}
         >
           <Ionicons name="trash-outline" size={16} color={colors.textMuted} />
         </Pressable>
@@ -167,7 +174,7 @@ export const ReminderCard = memo(function ReminderCard({
       {!reminder.isPaidThisMonth && (
         <View style={styles.actionRow}>
           <Button
-            title="Mark as Paid ✔"
+            title={t('reminders.markPaid')}
             onPress={handlePayPress}
             size="md"
             style={styles.payButton}

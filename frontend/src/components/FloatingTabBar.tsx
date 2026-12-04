@@ -2,6 +2,7 @@ import React, { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, shadows, spacing, typography } from '@/theme';
+import { useTranslation } from '@/i18n';
 
 const BAR_HEIGHT = 62;
 
@@ -51,6 +52,7 @@ export function FloatingTabBar({
   navigation,
   insets,
 }: FloatingTabBarProps) {
+  const { t } = useTranslation();
   const centerIndex = state.routes.findIndex(
     (route) => route.name === CENTER_ROUTE,
   );
@@ -135,7 +137,7 @@ export function FloatingTabBar({
             accessibilityState={{ selected: state.index === centerIndex }}
             accessibilityLabel={
               descriptors[state.routes[centerIndex].key]?.options?.title ??
-              'Insights'
+              t('tabs.insights')
             }
             style={({ pressed }) => [
               styles.centerButton,

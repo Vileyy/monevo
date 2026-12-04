@@ -8,6 +8,7 @@ import { getWalletMeta } from '@/lib/categories';
 import { Wallet } from '@/store/wallet.store';
 import { hapticFeedback } from '@/lib/haptics';
 import { useDisplayCurrency } from '@/hooks/use-display-currency';
+import { useTranslation } from '@/i18n';
 
 export interface WalletCardProps {
   wallet: Wallet;
@@ -24,6 +25,7 @@ export const WalletCard = memo(function WalletCard({
   compact = false,
   isSelected = false,
 }: WalletCardProps) {
+  const { t } = useTranslation();
   useDisplayCurrency();
   const meta = getWalletMeta(wallet.type);
 
@@ -43,7 +45,10 @@ export const WalletCard = memo(function WalletCard({
         style,
       ]}
       accessibilityRole="button"
-      accessibilityLabel={`${wallet.name} account, balance ${formatCurrency(wallet.balance)}`}
+      accessibilityLabel={t('wallets.walletBalanceA11y', {
+        name: wallet.name,
+        amount: formatCurrency(wallet.balance),
+      })}
     >
       <View style={styles.topRow}>
         <WalletIcon type={wallet.type} size="sm" />
@@ -70,6 +75,7 @@ export const AddWalletCardButton = memo(function AddWalletCardButton({
 }: {
   onPress: () => void;
 }) {
+  const { t } = useTranslation();
   const handlePress = () => {
     hapticFeedback.light();
     onPress();
@@ -86,13 +92,13 @@ export const AddWalletCardButton = memo(function AddWalletCardButton({
         pressed && styles.pressed,
       ]}
       accessibilityRole="button"
-      accessibilityLabel="Add new wallet"
+      accessibilityLabel={t('wallets.addWalletA11y')}
     >
       <View style={styles.addIconCircle}>
         <Ionicons name="add" size={24} color={colors.primary} />
       </View>
-      <Text style={styles.addTitle}>New</Text>
-      <Text style={styles.addSubtitle}>Wallet</Text>
+      <Text style={styles.addTitle}>{t('wallets.newLabel')}</Text>
+      <Text style={styles.addSubtitle}>{t('wallets.walletLabel')}</Text>
     </Pressable>
   );
 });

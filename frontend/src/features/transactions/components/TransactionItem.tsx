@@ -13,6 +13,7 @@ import { CategoryIcon } from '@/components/ui';
 import { Transaction } from '@/store/transaction.store';
 import { hapticFeedback } from '@/lib/haptics';
 import { useDisplayCurrency } from '@/hooks/use-display-currency';
+import { useTranslation } from '@/i18n';
 
 export interface TransactionItemProps {
   transaction: Transaction;
@@ -25,26 +26,27 @@ export const TransactionItem = memo(function TransactionItem({
   onPress,
   style,
 }: TransactionItemProps) {
+  const { t, locale } = useTranslation();
   useDisplayCurrency();
   const isIncome = transaction.type === 'INCOME';
   const { width } = useWindowDimensions();
   const compact = width < 360;
   const amountFontSize = compact ? 14 : 16;
   const amountLineHeight = compact ? 18 : 22;
-  const categoryName = transaction.category?.name || 'Other';
+  const categoryName = transaction.category?.name || t('transactions.other');
   const amountColor = isIncome ? colors.income : colors.expense;
   const sign = isIncome ? '+' : '−';
 
   // Format date nicely
   const txDate = new Date(transaction.date);
   const isToday = new Date().toDateString() === txDate.toDateString();
-  const formattedTime = txDate.toLocaleTimeString([], {
+  const formattedTime = txDate.toLocaleTimeString(locale, {
     hour: '2-digit',
     minute: '2-digit',
   });
   const formattedDate = isToday
-    ? `Today · ${formattedTime}`
-    : `${txDate.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} · ${formattedTime}`;
+    ? t('transactions.item.todayAt', { time: formattedTime })
+    : `${txDate.toLocaleDateString(locale, { month: 'short', day: 'numeric' })} · ${formattedTime}`;
 
   const handlePress = () => {
     hapticFeedback.light();
@@ -56,7 +58,11 @@ export const TransactionItem = memo(function TransactionItem({
       onPress={handlePress}
       style={({ pressed }) => [styles.row, pressed && styles.pressed, style]}
       accessibilityRole="button"
-      accessibilityLabel={`${categoryName}, ${transaction.note || ''}, ${sign}${formatCurrency(transaction.amount)}`}
+      accessibilityLabel={t('transactions.item.a11y', {
+        category: categoryName,
+        note: transaction.note || '',
+        amount: `${sign}${formatCurrency(transaction.amount)}`,
+      })}
     >
       <CategoryIcon
         type={isIncome ? 'INCOME' : 'EXPENSE'}

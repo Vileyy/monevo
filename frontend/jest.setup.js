@@ -1,4 +1,10 @@
 /* eslint-disable no-undef */
+jest.mock('expo-localization', () => ({
+  getLocales: jest.fn(() => [
+    { languageCode: 'en', languageTag: 'en-US', regionCode: 'US' },
+  ]),
+}));
+
 jest.mock('expo-secure-store', () => ({
   setItemAsync: jest.fn().mockResolvedValue(undefined),
   getItemAsync: jest.fn().mockResolvedValue(null),

@@ -8,6 +8,7 @@ import { getCurrencyConfig } from '@/lib/currencies';
 import { apiErrorMessage } from '@/lib/api-error';
 import { useWalletStore, Wallet } from '@/store/wallet.store';
 import { useSettingsStore } from '@/store/settings.store';
+import { useTranslation } from '@/i18n';
 
 export interface WalletModalProps {
   visible: boolean;
@@ -16,9 +17,13 @@ export interface WalletModalProps {
 }
 
 const WALLET_TYPES = [
-  { type: 'CASH', label: 'Cash', icon: 'cash' as const },
-  { type: 'BANK', label: 'Bank', icon: 'business' as const },
-  { type: 'CREDIT_CARD', label: 'Credit Card', icon: 'card' as const },
+  { type: 'CASH', labelKey: 'wallets.typeCash', icon: 'cash' as const },
+  { type: 'BANK', labelKey: 'wallets.typeBank', icon: 'business' as const },
+  {
+    type: 'CREDIT_CARD',
+    labelKey: 'wallets.typeCreditCard',
+    icon: 'card' as const,
+  },
 ];
 
 function WalletForm({
@@ -28,6 +33,7 @@ function WalletForm({
   walletToEdit?: Wallet | null;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const { createWallet, updateWallet, deleteWallet } = useWalletStore();
   const currency = useSettingsStore((state) => state.currency);
   const currencySymbol = getCurrencyConfig(currency).symbol;
@@ -42,7 +48,7 @@ function WalletForm({
 
   const handleSubmit = async () => {
     if (!name.trim()) {
-      Alert.alert('Required', 'Please enter a wallet name.');
+      Alert.alert(t('common.required'), t('wallets.enterNameMessage'));
       return;
     }
 
@@ -61,8 +67,8 @@ function WalletForm({
       onClose();
     } catch (error) {
       Alert.alert(
-        'Error',
-        apiErrorMessage(error, 'Could not save wallet details.'),
+        t('common.error'),
+        apiErrorMessage(error, t('wallets.saveError')),
       );
     } finally {
       setIsSubmitting(false);
@@ -73,12 +79,14 @@ function WalletForm({
     if (!walletToEdit) return;
 
     Alert.alert(
-      'Delete Wallet',
-      `Are you sure you want to delete "${walletToEdit.name}"? Transactions associated with this wallet will also be deleted.`,
+      t('wallets.deleteWallet'),
+      `${t('wallets.deleteConfirm', {
+        name: walletToEdit.name,
+      })} ${t('wallets.deleteConfirmWarning')}`,
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('common.cancel'), style: 'cancel' },
         {
-          text: 'Delete',
+          text: t('common.delete'),
           style: 'destructive',
           onPress: async () => {
             setIsDeleting(true);
@@ -87,8 +95,8 @@ function WalletForm({
               onClose();
             } catch (error) {
               Alert.alert(
-                'Error',
-                apiErrorMessage(error, 'Could not delete this wallet.'),
+                t('common.error'),
+                apiErrorMessage(error, t('wallets.deleteError')),
               );
             } finally {
               setIsDeleting(false);
@@ -102,15 +110,15 @@ function WalletForm({
   return (
     <View style={styles.form}>
       <Input
-        label="Wallet Name"
-        placeholder="e.g. Daily Cash, Bank Account"
+        label={t('wallets.walletName')}
+        placeholder={t('wallets.walletNamePlaceholder')}
         value={name}
         onChangeText={setName}
         autoCapitalize="words"
       />
 
       <Input
-        label="Starting Balance"
+        label={t('wallets.startingBalance')}
         placeholder="0"
         value={balance}
         onChangeText={(text) => setBalance(formatVndInput(text))}
@@ -129,7 +137,7 @@ function WalletForm({
       />
 
       <View style={styles.typeGroup}>
-        <Text style={styles.typeLabel}>Wallet Type</Text>
+        <Text style={styles.typeLabel}>{t('wallets.walletType')}</Text>
         <View style={styles.typeRow}>
           {WALLET_TYPES.map((item) => {
             const isSelected = type === item.type;
@@ -151,7 +159,7 @@ function WalletForm({
                     isSelected && styles.typeBtnTextSelected,
                   ]}
                 >
-                  {item.label}
+                  {t(item.labelKey)}
                 </Text>
               </Pressable>
             );
@@ -160,7 +168,9 @@ function WalletForm({
       </View>
 
       <Button
-        title={walletToEdit ? 'Save Changes' : 'Create Wallet'}
+        title={
+          walletToEdit ? t('common.saveChanges') : t('wallets.createWallet')
+        }
         onPress={handleSubmit}
         isLoading={isSubmitting}
         size="lg"
@@ -169,7 +179,7 @@ function WalletForm({
 
       {walletToEdit && (
         <Button
-          title="Delete Wallet"
+          title={t('wallets.deleteWallet')}
           onPress={handleDelete}
           variant="danger"
           size="md"
@@ -186,17 +196,16 @@ export function WalletModal({
   onClose,
   walletToEdit,
 }: WalletModalProps) {
+  const { t } = useTranslation();
   if (!visible) return null;
 
   return (
     <Modal
       visible={visible}
       onClose={onClose}
-      title={walletToEdit ? 'Edit Wallet' : 'New Wallet'}
+      title={walletToEdit ? t('wallets.editTitle') : t('wallets.newTitle')}
       subtitle={
-        walletToEdit
-          ? 'Update details or balance'
-          : 'Add cash, bank or credit card'
+        walletToEdit ? t('wallets.editSubtitle') : t('wallets.newSubtitle')
       }
     >
       <WalletForm

@@ -14,6 +14,7 @@ import { useCategoryStore } from '@/store/category.store';
 import { formatAmountInput, parseVndInput } from '@/lib/format';
 import { apiErrorMessage } from '@/lib/api-error';
 import { captureEvent } from '@/lib/analytics';
+import { useTranslation } from '@/i18n';
 
 export interface BudgetModalProps {
   visible: boolean;
@@ -31,6 +32,7 @@ interface BudgetFormProps {
 }
 
 function BudgetForm({ budgetToEdit, month, year, onClose }: BudgetFormProps) {
+  const { t } = useTranslation();
   const { categories, fetchCategories } = useCategoryStore();
   const { createOrUpdateBudget } = useBudgetStore();
 
@@ -56,12 +58,12 @@ function BudgetForm({ budgetToEdit, month, year, onClose }: BudgetFormProps) {
     const numericAmount = parseVndInput(amount);
 
     if (!selectedCategoryId) {
-      Alert.alert('Required', 'Please select a category.');
+      Alert.alert(t('common.required'), t('budgets.requiredCategory'));
       return;
     }
 
     if (numericAmount <= 0) {
-      Alert.alert('Required', 'Please enter a valid budget amount.');
+      Alert.alert(t('common.required'), t('budgets.requiredAmount'));
       return;
     }
 
@@ -80,7 +82,10 @@ function BudgetForm({ budgetToEdit, month, year, onClose }: BudgetFormProps) {
       });
       onClose();
     } catch (error) {
-      Alert.alert('Error', apiErrorMessage(error, 'Failed to save budget'));
+      Alert.alert(
+        t('common.error'),
+        apiErrorMessage(error, t('budgets.saveError')),
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -89,7 +94,9 @@ function BudgetForm({ budgetToEdit, month, year, onClose }: BudgetFormProps) {
   return (
     <View style={styles.container}>
       {/* Category Picker */}
-      <Text style={styles.sectionLabel}>Select Expense Category</Text>
+      <Text style={styles.sectionLabel}>
+        {t('budgets.selectExpenseCategory')}
+      </Text>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -108,7 +115,9 @@ function BudgetForm({ budgetToEdit, month, year, onClose }: BudgetFormProps) {
                 pressed && styles.categoryChipPressed,
               ]}
               accessibilityRole="button"
-              accessibilityLabel={`Select ${cat.name}`}
+              accessibilityLabel={t('budgets.selectCategoryA11y', {
+                name: cat.name,
+              })}
             >
               <CategoryIcon type="EXPENSE" icon={cat.icon} size="sm" />
               <Text
@@ -138,13 +147,15 @@ function BudgetForm({ budgetToEdit, month, year, onClose }: BudgetFormProps) {
       {/* Buttons */}
       <View style={styles.buttonRow}>
         <Button
-          title="Cancel"
+          title={t('common.cancel')}
           variant="secondary"
           onPress={onClose}
           style={styles.button}
         />
         <Button
-          title={budgetToEdit ? 'Update Budget' : 'Set Budget'}
+          title={
+            budgetToEdit ? t('budgets.updateBudget') : t('budgets.setBudget')
+          }
           onPress={handleSave}
           isLoading={isSubmitting}
           style={styles.button}
@@ -161,11 +172,12 @@ export function BudgetModal({
   month,
   year,
 }: BudgetModalProps) {
+  const { t } = useTranslation();
   return (
     <Modal
       visible={visible}
       onClose={onClose}
-      title={budgetToEdit ? 'Edit Budget Limit' : 'Set Category Budget'}
+      title={budgetToEdit ? t('budgets.editTitle') : t('budgets.setTitle')}
     >
       {visible ? (
         <BudgetForm

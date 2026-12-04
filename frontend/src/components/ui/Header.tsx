@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, spacing, typography } from '@/theme';
+import { useTranslation } from '@/i18n';
 
 export interface HeaderProps {
   title?: string;
@@ -22,6 +23,7 @@ export function Header({
   style,
 }: HeaderProps) {
   const router = useRouter();
+  const { t } = useTranslation();
 
   const handleBack = () => {
     if (onBack) {
@@ -40,7 +42,7 @@ export function Header({
             style={styles.backButton}
             hitSlop={8}
             accessibilityRole="button"
-            accessibilityLabel="Go back"
+            accessibilityLabel={t('a11y.goBack')}
           >
             <Ionicons name="chevron-back" size={22} color={colors.text} />
           </Pressable>

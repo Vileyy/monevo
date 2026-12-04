@@ -22,6 +22,7 @@ import { useAuthStore } from '@/store/auth.store';
 import { getBiometricSession } from '@/lib/biometrics';
 import { hapticFeedback } from '@/lib/haptics';
 import { openLegalPage } from '@/lib/legal-links';
+import { useTranslation } from '@/i18n';
 import { authStyles } from '@/features/auth/styles/auth.styles';
 import { GoogleButton } from './GoogleButton';
 import { GuestButton } from './GuestButton';
@@ -40,6 +41,7 @@ WebBrowser.maybeCompleteAuthSession();
 
 export function AuthScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
   const loginStore = useAuthStore((state) => state.login);
   const biometricAvailable = useAuthStore((state) => state.biometricAvailable);
   const biometricLabel = useAuthStore((state) => state.biometricLabel);
@@ -215,8 +217,8 @@ export function AuthScreen() {
       const token = await fetchClerkToken();
       if (!token) {
         Alert.alert(
-          'Session Error',
-          'Could not obtain authentication token from Clerk. Please try again.',
+          t('auth.sessionError.title'),
+          t('auth.sessionError.message'),
         );
         return;
       }
@@ -226,11 +228,8 @@ export function AuthScreen() {
     } catch (err: unknown) {
       hapticFeedback.error();
       Alert.alert(
-        'Google Sign-In',
-        extractClerkErrorMessage(
-          err,
-          'Could not sign in with Google. Please try again.',
-        ),
+        t('auth.googleSignIn.title'),
+        extractClerkErrorMessage(err, t('auth.errors.googleSignIn')),
       );
     } finally {
       setIsGoogleLoading(false);
@@ -248,7 +247,7 @@ export function AuthScreen() {
         {
           id: session.user.id,
           email: session.user.email,
-          name: session.user.name || 'Guest',
+          name: session.user.name || t('auth.guestName'),
         },
         session.accessToken,
       );
@@ -257,10 +256,8 @@ export function AuthScreen() {
     } catch (err) {
       hapticFeedback.error();
       Alert.alert(
-        'Guest access',
-        err instanceof Error
-          ? err.message
-          : 'Could not start a guest session. Please try again.',
+        t('auth.guestAccess.title'),
+        err instanceof Error ? err.message : t('auth.errors.guestStart'),
       );
     } finally {
       setIsGuestLoading(false);
@@ -274,10 +271,8 @@ export function AuthScreen() {
       await openLegalPage(page);
     } catch (err) {
       Alert.alert(
-        'Unavailable',
-        err instanceof Error
-          ? err.message
-          : 'Could not open this page right now.',
+        t('auth.unavailable.title'),
+        err instanceof Error ? err.message : t('auth.errors.legalUnavailable'),
       );
     }
   };
@@ -294,13 +289,15 @@ export function AuthScreen() {
         router.replace('/(tabs)');
       } else if (result === 'no-session') {
         Alert.alert(
-          'No Saved Account',
-          `Sign in once, then you can use ${biometricLabel} next time.`,
+          t('auth.noSavedAccount.title'),
+          t('auth.noSavedAccount.message', { biometric: biometricLabel }),
         );
       } else if (result === 'unavailable') {
         Alert.alert(
-          `${biometricLabel} unavailable`,
-          `Set up ${biometricLabel} in your device settings, then try again.`,
+          t('auth.biometricUnavailable.title', { biometric: biometricLabel }),
+          t('auth.biometricUnavailable.message', {
+            biometric: biometricLabel,
+          }),
         );
       }
     } finally {
@@ -331,7 +328,7 @@ export function AuthScreen() {
               />
             </View>
             <Text style={authStyles.appName}>Monevo</Text>
-            <Text style={authStyles.appTagline}>Sign in to continue</Text>
+            <Text style={authStyles.appTagline}>{t('auth.tagline')}</Text>
           </View>
 
           <View style={authStyles.card}>
@@ -354,7 +351,9 @@ export function AuthScreen() {
                   onPress={() => void handleBiometricLogin()}
                   disabled={isBiometricLoading}
                   accessibilityRole="button"
-                  accessibilityLabel={`Sign in with ${biometricLabel}`}
+                  accessibilityLabel={t('auth.a11y.signInWithBiometric', {
+                    biometric: biometricLabel,
+                  })}
                   style={({ pressed }) => [
                     authStyles.biometricSquare,
                     pressed && authStyles.biometricSquarePressed,
@@ -383,9 +382,10 @@ export function AuthScreen() {
 
             {biometricReady && (
               <Text style={authStyles.biometricHint} numberOfLines={1}>
-                Or continue as{' '}
-                {savedBiometricUser.name || savedBiometricUser.email} with{' '}
-                {biometricLabel}
+                {t('auth.biometricHint', {
+                  name: savedBiometricUser.name || savedBiometricUser.email,
+                  biometric: biometricLabel,
+                })}
               </Text>
             )}
 
@@ -393,7 +393,7 @@ export function AuthScreen() {
               <>
                 <View style={authStyles.dividerRow}>
                   <View style={authStyles.dividerLine} />
-                  <Text style={authStyles.dividerText}>or</Text>
+                  <Text style={authStyles.dividerText}>{t('auth.or')}</Text>
                   <View style={authStyles.dividerLine} />
                 </View>
 
@@ -405,27 +405,22 @@ export function AuthScreen() {
                   }
                 />
 
-                <Text style={authStyles.guestHint}>
-                  Explore with a temporary account. No Google sign-in needed.
-                </Text>
+                <Text style={authStyles.guestHint}>{t('auth.guestHint')}</Text>
               </>
             )}
 
-            <Text style={authStyles.signInHint}>
-              New here? Your account is created automatically, no password
-              needed.
-            </Text>
+            <Text style={authStyles.signInHint}>{t('auth.signInHint')}</Text>
           </View>
 
           <View style={authStyles.legalFooter}>
             <Text style={authStyles.legalText} numberOfLines={1}>
-              You agree to our{' '}
+              {t('auth.legal.agreePrefix')}
               <Text
                 style={authStyles.legalLink}
                 onPress={() => void handleOpenLegalPage('terms')}
                 accessibilityRole="link"
               >
-                Terms
+                {t('auth.legal.terms')}
               </Text>
               {' · '}
               <Text
@@ -433,7 +428,7 @@ export function AuthScreen() {
                 onPress={() => void handleOpenLegalPage('privacy')}
                 accessibilityRole="link"
               >
-                Privacy Policy
+                {t('auth.legal.privacy')}
               </Text>
               {' · '}
               <Text
@@ -441,7 +436,7 @@ export function AuthScreen() {
                 onPress={() => void handleOpenLegalPage('account-deletion')}
                 accessibilityRole="link"
               >
-                Delete account
+                {t('auth.legal.deleteAccount')}
               </Text>
             </Text>
           </View>

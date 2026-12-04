@@ -1,3 +1,4 @@
+import { t } from '@/i18n/core';
 import { create } from 'zustand';
 import { apiClient } from '@/services/api/client';
 import { Category } from './category.store';
@@ -88,7 +89,7 @@ export const useBudgetStore = create<BudgetState>((set, get) => ({
     } catch (err: unknown) {
       set({
         isLoading: false,
-        error: err instanceof Error ? err.message : 'Failed to load budgets',
+        error: err instanceof Error ? err.message : t('errors.loadBudgets'),
       });
     }
   },

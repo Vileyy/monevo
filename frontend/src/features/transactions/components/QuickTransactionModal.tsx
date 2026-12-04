@@ -23,6 +23,7 @@ import {
 } from '@/components/ui';
 import { parseVndInput } from '@/lib/format';
 import { apiErrorMessage } from '@/lib/api-error';
+import { useTranslation } from '@/i18n';
 import {
   amountLimitMessage,
   insufficientFundsMessage,
@@ -55,6 +56,7 @@ export function QuickTransactionModal({
   onSaved,
 }: QuickTransactionModalProps) {
   const router = useRouter();
+  const { t } = useTranslation();
   const { wallets, fetchWallets } = useWalletStore();
   const { categories, fetchCategories } = useCategoryStore();
   const { createTransaction, fetchTransactions } = useTransactionStore();
@@ -135,8 +137,8 @@ export function QuickTransactionModal({
     } catch (error) {
       hapticFeedback.error();
       Alert.alert(
-        'Error',
-        apiErrorMessage(error, 'Could not save transaction.'),
+        t('transactions.error.title'),
+        apiErrorMessage(error, t('transactions.error.save')),
       );
     } finally {
       setIsSubmitting(false);
@@ -148,22 +150,22 @@ export function QuickTransactionModal({
     const amountError = validateQuickAmount(validAmount);
     if (amountError) {
       hapticFeedback.warning();
-      Alert.alert('Invalid Amount', amountError);
+      Alert.alert(t('transactions.error.invalidAmountTitle'), amountError);
       return;
     }
 
     const limitError = amountLimitMessage(validAmount);
     if (limitError) {
       hapticFeedback.warning();
-      Alert.alert('Invalid Amount', limitError);
+      Alert.alert(t('transactions.error.invalidAmountTitle'), limitError);
       return;
     }
 
     if (!isReady) {
       hapticFeedback.warning();
       Alert.alert(
-        'Missing Details',
-        'Select an account and category before saving.',
+        t('transactions.quick.missingDetailsTitle'),
+        t('transactions.quick.missingDetailsMessage'),
       );
       return;
     }
@@ -175,19 +177,21 @@ export function QuickTransactionModal({
     );
     if (fundsError) {
       hapticFeedback.warning();
-      Alert.alert('Not Enough Balance', fundsError);
+      Alert.alert(t('transactions.error.insufficientTitle'), fundsError);
       return;
     }
 
     if (budgetWarning?.status === 'EXCEEDED') {
       hapticFeedback.warning();
       Alert.alert(
-        'Budget Limit Exceeded',
-        `${budgetWarning.message}\n\nDo you still want to proceed?`,
+        t('transactions.error.budgetTitle'),
+        t('transactions.quick.proceedConfirm', {
+          message: budgetWarning.message,
+        }),
         [
-          { text: 'Cancel', style: 'cancel' },
+          { text: t('common.cancel'), style: 'cancel' },
           {
-            text: 'Proceed',
+            text: t('transactions.action.proceed'),
             style: 'destructive',
             onPress: () => {
               void persist(validAmount);
@@ -221,15 +225,15 @@ export function QuickTransactionModal({
       onClose={creatingCategory ? () => setCreatingCategory(false) : onClose}
       title={
         creatingCategory
-          ? 'New Category'
+          ? t('transactions.quick.newCategoryTitle')
           : isIncome
-            ? 'Add income'
-            : 'Add expense'
+            ? t('transactions.quick.incomeTitle')
+            : t('transactions.quick.expenseTitle')
       }
       subtitle={
         creatingCategory
-          ? 'Create a custom spending or income category'
-          : 'Saved to your records instantly'
+          ? t('transactions.quick.newCategorySubtitle')
+          : t('transactions.quick.subtitle')
       }
       scrollViewRef={scrollRef}
     >
@@ -245,13 +249,13 @@ export function QuickTransactionModal({
             options={[
               {
                 value: 'INCOME',
-                label: 'Money in',
+                label: t('transactions.quick.moneyIn'),
                 activeColor: colors.income,
                 activeBgColor: colors.incomeBg,
               },
               {
                 value: 'EXPENSE',
-                label: 'Money out',
+                label: t('transactions.quick.moneyOut'),
                 activeColor: colors.expense,
                 activeBgColor: colors.expenseBg,
               },
@@ -273,12 +277,14 @@ export function QuickTransactionModal({
 
           {wallets.length === 0 ? (
             <View style={styles.setupCard}>
-              <Text style={styles.setupTitle}>No account yet</Text>
+              <Text style={styles.setupTitle}>
+                {t('transactions.quick.noAccountTitle')}
+              </Text>
               <Text style={styles.setupText}>
-                Open the full form to set up your account first.
+                {t('transactions.quick.noAccountMessage')}
               </Text>
               <Button
-                title="Open full form"
+                title={t('transactions.quick.openFullForm')}
                 variant="outline"
                 size="sm"
                 onPress={openFullForm}
@@ -287,10 +293,12 @@ export function QuickTransactionModal({
             </View>
           ) : (
             <>
-              <Text style={styles.fieldLabel}>Category</Text>
+              <Text style={styles.fieldLabel}>
+                {t('transactions.label.category')}
+              </Text>
               {visibleCategories.length === 0 && (
                 <Text style={styles.emptyHint}>
-                  No category yet. Tap New to name one and pick its icon.
+                  {t('transactions.quick.noCategoryHint')}
                 </Text>
               )}
               <ScrollView
@@ -345,7 +353,7 @@ export function QuickTransactionModal({
                     pressed && styles.chipPressed,
                   ]}
                   accessibilityRole="button"
-                  accessibilityLabel="New category"
+                  accessibilityLabel={t('transactions.quick.a11yNewCategory')}
                 >
                   <IconBadge
                     icon="add"
@@ -353,12 +361,16 @@ export function QuickTransactionModal({
                     backgroundColor={colors.surfaceSecondary}
                     size="sm"
                   />
-                  <Text style={styles.addChipText}>New</Text>
+                  <Text style={styles.addChipText}>
+                    {t('transactions.quick.new')}
+                  </Text>
                 </Pressable>
               </ScrollView>
 
               <Text style={styles.fieldLabel}>
-                {isIncome ? 'Add to' : 'Record from'}
+                {isIncome
+                  ? t('transactions.label.addTo')
+                  : t('transactions.label.recordFrom')}
               </Text>
               <ScrollView
                 horizontal
@@ -398,12 +410,14 @@ export function QuickTransactionModal({
                 })}
               </ScrollView>
 
-              <Text style={styles.fieldLabel}>Note (optional)</Text>
+              <Text style={styles.fieldLabel}>
+                {t('transactions.quick.noteLabel')}
+              </Text>
               <Input
                 placeholder={
                   isIncome
-                    ? 'e.g. October salary, Freelance project'
-                    : 'e.g. Lunch with team, Taxi ride'
+                    ? t('transactions.quick.notePlaceholderIncome')
+                    : t('transactions.quick.notePlaceholderExpense')
                 }
                 value={note}
                 onChangeText={setNote}
@@ -462,7 +476,11 @@ export function QuickTransactionModal({
                 )}
 
               <Button
-                title={isIncome ? 'Add income' : 'Add expense'}
+                title={
+                  isIncome
+                    ? t('transactions.quick.incomeTitle')
+                    : t('transactions.quick.expenseTitle')
+                }
                 onPress={handleSave}
                 isLoading={isSubmitting}
                 disabled={!isReady}
@@ -477,7 +495,7 @@ export function QuickTransactionModal({
                 accessibilityRole="button"
               >
                 <Text style={styles.moreLinkText}>
-                  Add a date or more details
+                  {t('transactions.quick.moreDetails')}
                 </Text>
               </Pressable>
             </>

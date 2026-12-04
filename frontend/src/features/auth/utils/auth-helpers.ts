@@ -1,6 +1,8 @@
+import { t } from '@/i18n/core';
+
 export function extractClerkErrorMessage(
   err: unknown,
-  fallback = 'An unexpected authentication error occurred.',
+  fallback = t('auth.errors.unexpected'),
 ): string {
   const clerkError = (
     err as {

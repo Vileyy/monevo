@@ -5,6 +5,7 @@ import { colors, radius, shadows, spacing, typography } from '@/theme';
 import { ReminderItem } from '@/store/reminder.store';
 import { ReminderCard } from './ReminderCard';
 import { ReminderModal } from './ReminderModal';
+import { useTranslation } from '@/i18n';
 
 export interface ReminderSectionProps {
   reminders: ReminderItem[];
@@ -15,20 +16,21 @@ export function ReminderSection({
   reminders,
   onChanged,
 }: ReminderSectionProps) {
+  const { t } = useTranslation();
   const [showModal, setShowModal] = useState(false);
 
   return (
     <View style={styles.section}>
       <View style={styles.sectionHeader}>
-        <Text style={styles.sectionTitle}>Bills & Reminders</Text>
+        <Text style={styles.sectionTitle}>{t('reminders.sectionTitle')}</Text>
 
         <Pressable
           onPress={() => setShowModal(true)}
           hitSlop={8}
           accessibilityRole="button"
-          accessibilityLabel="Add new bill reminder"
+          accessibilityLabel={t('reminders.addA11y')}
         >
-          <Text style={styles.sectionLink}>+ Add</Text>
+          <Text style={styles.sectionLink}>{t('reminders.add')}</Text>
         </Pressable>
       </View>
 
@@ -40,7 +42,7 @@ export function ReminderSection({
             pressed && styles.emptyCardPressed,
           ]}
           accessibilityRole="button"
-          accessibilityLabel="Add your first bill reminder"
+          accessibilityLabel={t('reminders.addFirstA11y')}
         >
           <View style={styles.emptyIconBox}>
             <Ionicons
@@ -50,9 +52,9 @@ export function ReminderSection({
             />
           </View>
           <View style={styles.emptyTextCol}>
-            <Text style={styles.emptyTitle}>No bills yet</Text>
+            <Text style={styles.emptyTitle}>{t('reminders.emptyTitle')}</Text>
             <Text style={styles.emptyDescription} numberOfLines={1}>
-              Tap to track a recurring payment
+              {t('reminders.emptyDescription')}
             </Text>
           </View>
           <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />

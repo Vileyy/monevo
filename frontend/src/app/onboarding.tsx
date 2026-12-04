@@ -15,40 +15,38 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, shadows, spacing, typography } from '@/theme';
 import { IconBadge } from '@/components/ui';
 import { Button } from '@/components/ui';
+import { useTranslation } from '@/i18n';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 interface OnboardingSlide {
   id: string;
-  badge: string;
-  title: string;
-  subtitle: string;
+  badgeKey: string;
+  titleKey: string;
+  subtitleKey: string;
   illustration: 'wallets' | 'transactions' | 'analytics';
 }
 
 const SLIDES: OnboardingSlide[] = [
   {
     id: '1',
-    badge: 'WALLET MANAGEMENT',
-    title: 'All Your Accounts\nIn One Place',
-    subtitle:
-      'Track cash, bank and card balances you enter manually. Balances update automatically as you record transactions.',
+    badgeKey: 'onboarding.wallets.badge',
+    titleKey: 'onboarding.wallets.title',
+    subtitleKey: 'onboarding.wallets.subtitle',
     illustration: 'wallets',
   },
   {
     id: '2',
-    badge: 'EXPENSE TRACKING',
-    title: 'Log Spending\nIn Just a Few Seconds',
-    subtitle:
-      'Categorize daily expenses effortlessly with smart presets, custom notes, and quick amount shortcuts.',
+    badgeKey: 'onboarding.transactions.badge',
+    titleKey: 'onboarding.transactions.title',
+    subtitleKey: 'onboarding.transactions.subtitle',
     illustration: 'transactions',
   },
   {
     id: '3',
-    badge: 'SMART INSIGHTS',
-    title: 'See Where Your Money Goes\nAnd Plan Your Savings',
-    subtitle:
-      'Review your cashflow, category breakdowns and savings progress from the records you enter.',
+    badgeKey: 'onboarding.insights.badge',
+    titleKey: 'onboarding.insights.title',
+    subtitleKey: 'onboarding.insights.subtitle',
     illustration: 'analytics',
   },
 ];
@@ -58,6 +56,8 @@ function SlideIllustration({
 }: {
   type: OnboardingSlide['illustration'];
 }) {
+  const { t } = useTranslation();
+
   if (type === 'wallets') {
     return (
       <View style={styles.illustrationWrapper}>
@@ -65,9 +65,11 @@ function SlideIllustration({
         <View style={[styles.mockCard, styles.mockBankCard]}>
           <View style={styles.mockCardHeader}>
             <Ionicons name="business-outline" size={20} color="#93C5FD" />
-            <Text style={styles.mockCardType}>BANK</Text>
+            <Text style={styles.mockCardType}>{t('onboarding.mock.bank')}</Text>
           </View>
-          <Text style={styles.mockCardName}>Everyday Bank</Text>
+          <Text style={styles.mockCardName}>
+            {t('onboarding.mock.everydayBank')}
+          </Text>
           <Text style={styles.mockCardBalance}>24.500.000 ₫</Text>
         </View>
 
@@ -75,9 +77,11 @@ function SlideIllustration({
         <View style={[styles.mockCard, styles.mockCashCard]}>
           <View style={styles.mockCardHeader}>
             <Ionicons name="cash-outline" size={20} color="#A7F3D0" />
-            <Text style={styles.mockCardType}>CASH</Text>
+            <Text style={styles.mockCardType}>{t('onboarding.mock.cash')}</Text>
           </View>
-          <Text style={styles.mockCardName}>Daily Cash</Text>
+          <Text style={styles.mockCardName}>
+            {t('onboarding.mock.dailyCash')}
+          </Text>
           <Text style={styles.mockCardBalance}>3.200.000 ₫</Text>
         </View>
       </View>
@@ -97,8 +101,12 @@ function SlideIllustration({
               size="sm"
             />
             <View style={{ flex: 1, marginLeft: 10 }}>
-              <Text style={styles.mockTxTitle}>Dinner with Friends</Text>
-              <Text style={styles.mockTxSub}>Food · Cash</Text>
+              <Text style={styles.mockTxTitle}>
+                {t('onboarding.mock.dinnerWithFriends')}
+              </Text>
+              <Text style={styles.mockTxSub}>
+                {t('onboarding.mock.foodCash')}
+              </Text>
             </View>
             <Text style={[styles.mockTxAmount, { color: colors.expense }]}>
               −150.000 ₫
@@ -114,8 +122,12 @@ function SlideIllustration({
               size="sm"
             />
             <View style={{ flex: 1, marginLeft: 10 }}>
-              <Text style={styles.mockTxTitle}>Monthly Salary</Text>
-              <Text style={styles.mockTxSub}>Salary · Bank</Text>
+              <Text style={styles.mockTxTitle}>
+                {t('onboarding.mock.monthlySalary')}
+              </Text>
+              <Text style={styles.mockTxSub}>
+                {t('onboarding.mock.salaryBank')}
+              </Text>
             </View>
             <Text style={[styles.mockTxAmount, { color: colors.income }]}>
               +25.000.000 ₫
@@ -131,8 +143,12 @@ function SlideIllustration({
               size="sm"
             />
             <View style={{ flex: 1, marginLeft: 10 }}>
-              <Text style={styles.mockTxTitle}>City Transport</Text>
-              <Text style={styles.mockTxSub}>Transport · Card</Text>
+              <Text style={styles.mockTxTitle}>
+                {t('onboarding.mock.cityTransport')}
+              </Text>
+              <Text style={styles.mockTxSub}>
+                {t('onboarding.mock.transportCard')}
+              </Text>
             </View>
             <Text style={[styles.mockTxAmount, { color: colors.expense }]}>
               −45.000 ₫
@@ -149,18 +165,24 @@ function SlideIllustration({
       <View style={styles.mockAnalyticsCard}>
         <View style={styles.mockAnalyticsHeader}>
           <View>
-            <Text style={styles.mockAnalyticsLabel}>NET SAVINGS</Text>
+            <Text style={styles.mockAnalyticsLabel}>
+              {t('onboarding.mock.netSavings')}
+            </Text>
             <Text style={styles.mockAnalyticsValue}>+18.450.000 ₫</Text>
           </View>
           <View style={styles.mockSavingsBadge}>
-            <Text style={styles.mockSavingsText}>68% Saved</Text>
+            <Text style={styles.mockSavingsText}>
+              {t('onboarding.mock.savedPercent', { percent: 68 })}
+            </Text>
           </View>
         </View>
 
         {/* Progress Bar 1 */}
         <View style={styles.mockBarItem}>
           <View style={styles.mockBarLabelRow}>
-            <Text style={styles.mockBarLabel}>Food & Dining</Text>
+            <Text style={styles.mockBarLabel}>
+              {t('onboarding.mock.foodDining')}
+            </Text>
             <Text style={styles.mockBarVal}>35%</Text>
           </View>
           <View style={styles.mockBarBg}>
@@ -176,7 +198,9 @@ function SlideIllustration({
         {/* Progress Bar 2 */}
         <View style={styles.mockBarItem}>
           <View style={styles.mockBarLabelRow}>
-            <Text style={styles.mockBarLabel}>Shopping & Bills</Text>
+            <Text style={styles.mockBarLabel}>
+              {t('onboarding.mock.shoppingBills')}
+            </Text>
             <Text style={styles.mockBarVal}>22%</Text>
           </View>
           <View style={styles.mockBarBg}>
@@ -195,6 +219,7 @@ function SlideIllustration({
 
 export default function OnboardingScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
   const scrollRef = useRef<ScrollView>(null);
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -237,9 +262,9 @@ export default function OnboardingScreen() {
           style={styles.skipBtn}
           hitSlop={8}
           accessibilityRole="button"
-          accessibilityLabel="Skip onboarding"
+          accessibilityLabel={t('onboarding.skipA11y')}
         >
-          <Text style={styles.skipText}>Skip</Text>
+          <Text style={styles.skipText}>{t('common.skip')}</Text>
         </Pressable>
       </View>
 
@@ -261,10 +286,10 @@ export default function OnboardingScreen() {
 
             <View style={styles.textContainer}>
               <View style={styles.badgeContainer}>
-                <Text style={styles.badgeText}>{slide.badge}</Text>
+                <Text style={styles.badgeText}>{t(slide.badgeKey)}</Text>
               </View>
-              <Text style={styles.title}>{slide.title}</Text>
-              <Text style={styles.subtitle}>{slide.subtitle}</Text>
+              <Text style={styles.title}>{t(slide.titleKey)}</Text>
+              <Text style={styles.subtitle}>{t(slide.subtitleKey)}</Text>
             </View>
           </View>
         ))}
@@ -287,7 +312,7 @@ export default function OnboardingScreen() {
           {activeIndex === SLIDES.length - 1 ? (
             <View style={styles.finalActionGroup}>
               <Button
-                title="Get Started"
+                title={t('onboarding.getStarted')}
                 onPress={() => router.replace('/register')}
                 size="lg"
                 rightIcon={
@@ -301,18 +326,20 @@ export default function OnboardingScreen() {
                 hitSlop={8}
               >
                 <Text style={styles.loginLinkText}>
-                  Already have an account?{' '}
-                  <Text style={styles.loginLinkHighlight}>Sign in</Text>
+                  {t('onboarding.alreadyHaveAccount')}
+                  <Text style={styles.loginLinkHighlight}>
+                    {t('onboarding.signIn')}
+                  </Text>
                 </Text>
               </Pressable>
 
               <Text style={styles.disclaimerText}>
-                Monevo does not connect to your bank or move money.
+                {t('onboarding.disclaimer')}
               </Text>
             </View>
           ) : (
             <Button
-              title="Next"
+              title={t('common.next')}
               onPress={handleNext}
               size="lg"
               rightIcon={

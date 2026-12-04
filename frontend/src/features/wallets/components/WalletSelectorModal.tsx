@@ -7,6 +7,7 @@ import { Wallet } from '@/store/wallet.store';
 import { formatCurrency } from '@/lib/format';
 import { getWalletMeta } from '@/lib/categories';
 import { useSettingsStore } from '@/store/settings.store';
+import { useTranslation } from '@/i18n';
 
 export interface WalletSelectorModalProps {
   visible: boolean;
@@ -25,6 +26,7 @@ export function WalletSelectorModal({
   onSelectWallet,
   allowAllAccounts = true,
 }: WalletSelectorModalProps) {
+  const { t } = useTranslation();
   const hideBalance = useSettingsStore((state) => state.hideBalance);
   const totalBalance = wallets.reduce((sum, w) => sum + w.balance, 0);
 
@@ -36,15 +38,12 @@ export function WalletSelectorModal({
   const isAllSelected = selectedWalletId === null;
 
   return (
-    <Modal visible={visible} onClose={onClose} title="Select Wallet">
+    <Modal visible={visible} onClose={onClose} title={t('wallets.selectTitle')}>
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.list}
       >
-        <Text style={styles.description}>
-          Choose a wallet to view its individual balance, cashflow, and recent
-          activity.
-        </Text>
+        <Text style={styles.description}>{t('wallets.selectDescription')}</Text>
 
         {/* All Wallets Option */}
         {allowAllAccounts && (
@@ -57,7 +56,9 @@ export function WalletSelectorModal({
             ]}
             accessibilityRole="radio"
             accessibilityState={{ selected: isAllSelected }}
-            accessibilityLabel={`All Wallets, balance ${formatCurrency(totalBalance)}`}
+            accessibilityLabel={t('wallets.allWalletsBalanceA11y', {
+              amount: formatCurrency(totalBalance),
+            })}
           >
             <IconBadge
               icon="grid"
@@ -66,9 +67,14 @@ export function WalletSelectorModal({
             />
 
             <View style={styles.infoContainer}>
-              <Text style={styles.nameText}>All Wallets</Text>
+              <Text style={styles.nameText}>{t('wallets.allWallets')}</Text>
               <Text style={styles.subText}>
-                {wallets.length} {wallets.length === 1 ? 'Wallet' : 'Wallets'}
+                {t(
+                  wallets.length === 1
+                    ? 'wallets.walletCountOne'
+                    : 'wallets.walletCountOther',
+                  { count: wallets.length },
+                )}
               </Text>
             </View>
 
@@ -109,7 +115,11 @@ export function WalletSelectorModal({
               ]}
               accessibilityRole="radio"
               accessibilityState={{ selected: isSelected }}
-              accessibilityLabel={`${wallet.name}, ${meta.label}, balance ${formatCurrency(wallet.balance)}`}
+              accessibilityLabel={t('wallets.walletRowA11y', {
+                name: wallet.name,
+                type: meta.label,
+                amount: formatCurrency(wallet.balance),
+              })}
             >
               <WalletIcon type={wallet.type} size="md" />
 

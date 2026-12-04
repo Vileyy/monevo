@@ -1,3 +1,5 @@
+import { t } from '@/i18n/core';
+
 export const BIOMETRIC_FINGERPRINT = 1;
 export const BIOMETRIC_FACIAL_RECOGNITION = 2;
 export const BIOMETRIC_IRIS = 3;
@@ -10,15 +12,18 @@ export function resolveBiometricLabel(
   supportedTypes: number[],
 ): string {
   if (platform === 'ios') {
-    if (supportedTypes.includes(BIOMETRIC_FACIAL_RECOGNITION)) return 'Face ID';
-    if (supportedTypes.includes(BIOMETRIC_FINGERPRINT)) return 'Touch ID';
-    return 'Biometrics';
+    if (supportedTypes.includes(BIOMETRIC_FACIAL_RECOGNITION))
+      return t('biometrics.faceId');
+    if (supportedTypes.includes(BIOMETRIC_FINGERPRINT))
+      return t('biometrics.touchId');
+    return t('biometrics.biometrics');
   }
 
-  if (supportedTypes.includes(BIOMETRIC_FINGERPRINT)) return 'Fingerprint';
+  if (supportedTypes.includes(BIOMETRIC_FINGERPRINT))
+    return t('biometrics.fingerprint');
   if (supportedTypes.includes(BIOMETRIC_FACIAL_RECOGNITION))
-    return 'Face Unlock';
-  return 'Biometrics';
+    return t('biometrics.faceUnlock');
+  return t('biometrics.biometrics');
 }
 
 export function resolveBiometricIcon(

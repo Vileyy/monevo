@@ -35,6 +35,7 @@ import {
   Input,
   WalletIcon,
 } from '@/components/ui';
+import { useTranslation } from '@/i18n';
 import { CategorySelectorModal } from '@/features/categories/components/CategorySelectorModal';
 import { WalletSelectorModal } from '@/features/wallets/components/WalletSelectorModal';
 import { BudgetWarningBanner } from '@/features/budgets/components/BudgetWarningBanner';
@@ -45,6 +46,7 @@ import {
 
 export default function AddTransactionScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
   const {
     wallets,
     hasFetched: walletsFetched,
@@ -87,7 +89,7 @@ export default function AddTransactionScreen() {
     if (didSeed.current || !walletsFetched || wallets.length > 0) return;
 
     didSeed.current = true;
-    void createWallet('Cash', 'CASH', 0).catch(() => {
+    void createWallet(t('wallets.defaultCashName'), 'CASH', 0).catch(() => {
       didSeed.current = false;
     });
   }, [createWallet, wallets.length, walletsFetched]);
@@ -109,8 +111,10 @@ export default function AddTransactionScreen() {
   );
 
   const selectedCategoryName = useMemo(() => {
-    return selectedCategory ? selectedCategory.name : 'Select Category';
-  }, [selectedCategory]);
+    return selectedCategory
+      ? selectedCategory.name
+      : t('transactions.add.selectCategory');
+  }, [selectedCategory, t]);
 
   const matchingBudget = useMemo(() => {
     if (type !== 'EXPENSE' || !selectedCategoryId) return undefined;
@@ -158,8 +162,8 @@ export default function AddTransactionScreen() {
     } catch (error) {
       hapticFeedback.error();
       Alert.alert(
-        'Error',
-        apiErrorMessage(error, 'Could not save transaction.'),
+        t('transactions.error.title'),
+        apiErrorMessage(error, t('transactions.error.save')),
       );
     } finally {
       setIsSubmitting(false);
@@ -170,22 +174,25 @@ export default function AddTransactionScreen() {
     const validAmount = parseVndInput(amount);
     if (!validAmount || validAmount <= 0) {
       hapticFeedback.warning();
-      Alert.alert('Invalid Amount', 'Please enter an amount greater than 0.');
+      Alert.alert(
+        t('transactions.error.invalidAmountTitle'),
+        t('transactions.error.amountPositive'),
+      );
       return;
     }
 
     const limitError = amountLimitMessage(validAmount);
     if (limitError) {
       hapticFeedback.warning();
-      Alert.alert('Invalid Amount', limitError);
+      Alert.alert(t('transactions.error.invalidAmountTitle'), limitError);
       return;
     }
 
     if (!selectedWalletId) {
       hapticFeedback.warning();
       Alert.alert(
-        'No Wallet Selected',
-        'Please select a wallet or wait a moment for the default wallet to initialize.',
+        t('transactions.error.noWalletTitle'),
+        t('transactions.error.noWalletMessage'),
       );
       return;
     }
@@ -193,8 +200,8 @@ export default function AddTransactionScreen() {
     if (!selectedCategoryId || selectedCategory?.type !== type) {
       hapticFeedback.warning();
       Alert.alert(
-        'No Category Selected',
-        'Please select a category for this transaction.',
+        t('transactions.error.noCategoryTitle'),
+        t('transactions.error.noCategoryMessage'),
       );
       return;
     }
@@ -206,7 +213,7 @@ export default function AddTransactionScreen() {
     );
     if (fundsError) {
       hapticFeedback.warning();
-      Alert.alert('Not Enough Balance', fundsError);
+      Alert.alert(t('transactions.error.insufficientTitle'), fundsError);
       return;
     }
 
@@ -215,14 +222,17 @@ export default function AddTransactionScreen() {
       hapticFeedback.warning();
       const catDisplayName = selectedCategory
         ? selectedCategory.name
-        : 'this category';
+        : t('transactions.add.thisCategory');
       Alert.alert(
-        'Budget Limit Exceeded',
-        `This expense will exceed your monthly budget for "${catDisplayName}" by ${formatCurrency(budgetWarning.overAmount)}.\n\nDo you still want to proceed?`,
+        t('transactions.error.budgetTitle'),
+        t('transactions.error.budgetMessage', {
+          name: catDisplayName,
+          amount: formatCurrency(budgetWarning.overAmount),
+        }),
         [
-          { text: 'Cancel', style: 'cancel' },
+          { text: t('common.cancel'), style: 'cancel' },
           {
-            text: 'Proceed',
+            text: t('transactions.action.proceed'),
             style: 'destructive',
             onPress: () => {
               void executeSave(validAmount);
@@ -239,7 +249,7 @@ export default function AddTransactionScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <Header
-        title="Add Transaction"
+        title={t('transactions.add.title')}
         showBack
         onBack={() => {
           hapticFeedback.light();
@@ -293,7 +303,9 @@ export default function AddTransactionScreen() {
                 pressed && styles.formRowPressed,
               ]}
               accessibilityRole="button"
-              accessibilityLabel={`Category: ${selectedCategoryName}`}
+              accessibilityLabel={t('transactions.add.a11yCategory', {
+                name: selectedCategoryName,
+              })}
             >
               <View style={styles.rowLeft}>
                 <CategoryIcon
@@ -302,7 +314,9 @@ export default function AddTransactionScreen() {
                   size="md"
                 />
                 <View style={styles.rowTextCol}>
-                  <Text style={styles.rowLabel}>Category</Text>
+                  <Text style={styles.rowLabel}>
+                    {t('transactions.label.category')}
+                  </Text>
                   <Text style={styles.rowValue} numberOfLines={1}>
                     {selectedCategoryName}
                   </Text>
@@ -326,7 +340,9 @@ export default function AddTransactionScreen() {
                         : styles.typeBadgeTextExpense,
                     ]}
                   >
-                    {type === 'INCOME' ? 'Income' : 'Expense'}
+                    {type === 'INCOME'
+                      ? t('transactions.type.income')
+                      : t('transactions.type.expense')}
                   </Text>
                 </View>
                 <Ionicons
@@ -350,16 +366,20 @@ export default function AddTransactionScreen() {
                 pressed && styles.formRowPressed,
               ]}
               accessibilityRole="button"
-              accessibilityLabel={`Wallet: ${selectedWallet?.name || 'Wallet'}`}
+              accessibilityLabel={t('transactions.add.a11yWallet', {
+                name: selectedWallet?.name || t('transactions.add.wallet'),
+              })}
             >
               <View style={styles.rowLeft}>
                 <WalletIcon type={selectedWallet?.type ?? 'CASH'} size="sm" />
                 <View style={styles.rowTextCol}>
                   <Text style={styles.rowLabel}>
-                    {type === 'INCOME' ? 'Add To' : 'Record From'}
+                    {type === 'INCOME'
+                      ? t('transactions.add.addTo')
+                      : t('transactions.add.recordFrom')}
                   </Text>
                   <Text style={styles.rowValue} numberOfLines={1}>
-                    {selectedWallet?.name || 'Select Wallet'}
+                    {selectedWallet?.name || t('transactions.add.selectWallet')}
                   </Text>
                 </View>
               </View>
@@ -380,8 +400,8 @@ export default function AddTransactionScreen() {
           {/* 4. Note Input */}
           <View style={styles.noteSection}>
             <Input
-              label="Note (Optional)"
-              placeholder="e.g. Lunch with team, Groceries..."
+              label={t('transactions.add.noteLabel')}
+              placeholder={t('transactions.add.notePlaceholder')}
               value={note}
               onChangeText={setNote}
               onFocus={() => {
@@ -402,7 +422,7 @@ export default function AddTransactionScreen() {
 
           {/* 5. Save Button */}
           <Button
-            title="Save Transaction"
+            title={t('transactions.add.save')}
             onPress={handleSave}
             isLoading={isSubmitting}
             size="lg"

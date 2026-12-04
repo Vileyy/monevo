@@ -7,6 +7,7 @@ import { formatCurrency } from '@/lib/format';
 import { apiErrorMessage } from '@/lib/api-error';
 import { Transaction, useTransactionStore } from '@/store/transaction.store';
 import { useWalletStore } from '@/store/wallet.store';
+import { useTranslation } from '@/i18n';
 
 export interface TransactionDetailModalProps {
   visible: boolean;
@@ -19,6 +20,7 @@ export function TransactionDetailModal({
   onClose,
   transaction,
 }: TransactionDetailModalProps) {
+  const { locale, t: translate } = useTranslation();
   const { deleteTransaction } = useTransactionStore();
   const { fetchWallets } = useWalletStore();
   const [isDeleting, setIsDeleting] = useState(false);
@@ -26,26 +28,33 @@ export function TransactionDetailModal({
   if (!transaction) return null;
 
   const isIncome = transaction.type === 'INCOME';
-  const categoryName = transaction.category?.name || 'Other';
+  const categoryName =
+    transaction.category?.name || translate('transactions.other');
   const amountColor = isIncome ? colors.income : colors.expense;
   const sign = isIncome ? '+' : '−';
 
   const txDate = new Date(transaction.date);
-  const fullFormattedDate = `${txDate.toLocaleDateString(undefined, {
-    weekday: 'long',
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  })} at ${txDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+  const fullFormattedDate = translate('transactions.detail.dateAt', {
+    date: txDate.toLocaleDateString(locale, {
+      weekday: 'long',
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    }),
+    time: txDate.toLocaleTimeString(locale, {
+      hour: '2-digit',
+      minute: '2-digit',
+    }),
+  });
 
   const handleDelete = () => {
     Alert.alert(
-      'Delete Transaction',
-      'Are you sure you want to delete this record? Your wallet balance will be adjusted accordingly.',
+      translate('transactions.detail.deleteTitle'),
+      translate('transactions.detail.deleteMessage'),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: translate('common.cancel'), style: 'cancel' },
         {
-          text: 'Delete',
+          text: translate('common.delete'),
           style: 'destructive',
           onPress: async () => {
             setIsDeleting(true);
@@ -55,8 +64,8 @@ export function TransactionDetailModal({
               onClose();
             } catch (error) {
               Alert.alert(
-                'Error',
-                apiErrorMessage(error, 'Could not delete transaction.'),
+                translate('transactions.error.title'),
+                apiErrorMessage(error, translate('transactions.error.delete')),
               );
             } finally {
               setIsDeleting(false);
@@ -68,7 +77,11 @@ export function TransactionDetailModal({
   };
 
   return (
-    <Modal visible={visible} onClose={onClose} title="Transaction Details">
+    <Modal
+      visible={visible}
+      onClose={onClose}
+      title={translate('transactions.detail.title')}
+    >
       <View style={styles.content}>
         {/* Hero Amount Section */}
         <View style={styles.heroSection}>
@@ -87,7 +100,11 @@ export function TransactionDetailModal({
             {formatCurrency(transaction.amount)}
           </Text>
           <Badge
-            label={isIncome ? 'Income' : 'Expense'}
+            label={
+              isIncome
+                ? translate('transactions.type.income')
+                : translate('transactions.type.expense')
+            }
             variant={isIncome ? 'success' : 'danger'}
             size="md"
             style={{ marginTop: spacing.xs }}
@@ -97,23 +114,30 @@ export function TransactionDetailModal({
         {/* Details Card */}
         <View style={styles.detailCard}>
           <View style={styles.detailRow}>
-            <Text style={styles.detailLabel}>Category</Text>
+            <Text style={styles.detailLabel}>
+              {translate('transactions.label.category')}
+            </Text>
             <Text style={styles.detailValue}>{categoryName}</Text>
           </View>
 
           <View style={styles.divider} />
 
           <View style={styles.detailRow}>
-            <Text style={styles.detailLabel}>Account</Text>
+            <Text style={styles.detailLabel}>
+              {translate('transactions.label.account')}
+            </Text>
             <Text style={styles.detailValue}>
-              {transaction.wallet?.name || 'Account'}
+              {transaction.wallet?.name ||
+                translate('transactions.label.account')}
             </Text>
           </View>
 
           <View style={styles.divider} />
 
           <View style={styles.detailRow}>
-            <Text style={styles.detailLabel}>Date & Time</Text>
+            <Text style={styles.detailLabel}>
+              {translate('transactions.label.dateTime')}
+            </Text>
             <Text style={styles.detailValue}>{fullFormattedDate}</Text>
           </View>
 
@@ -121,7 +145,9 @@ export function TransactionDetailModal({
             <>
               <View style={styles.divider} />
               <View style={styles.detailRow}>
-                <Text style={styles.detailLabel}>Note</Text>
+                <Text style={styles.detailLabel}>
+                  {translate('transactions.label.note')}
+                </Text>
                 <Text style={styles.detailValue}>{transaction.note}</Text>
               </View>
             </>
@@ -130,7 +156,7 @@ export function TransactionDetailModal({
 
         {/* Delete Action */}
         <Button
-          title="Delete Transaction"
+          title={translate('transactions.detail.deleteButton')}
           onPress={handleDelete}
           variant="danger"
           size="lg"

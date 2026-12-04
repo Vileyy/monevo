@@ -1,0 +1,28 @@
+import { home } from './home';
+import { wallets } from './wallets';
+import { budgets } from './budgets';
+import { reminders } from './reminders';
+import { transactions } from './transactions';
+import { insights } from './insights';
+import { auth } from './auth';
+import { categories } from './categories';
+import { bankSync } from './bankSync';
+import { common } from './common';
+import { tabs } from './tabs';
+import { profile } from './profile';
+
+/** English dictionary, merged from one file per feature. */
+export const en: Record<string, string> = {
+  ...common,
+  ...tabs,
+  ...profile,
+  ...home,
+  ...wallets,
+  ...budgets,
+  ...reminders,
+  ...transactions,
+  ...insights,
+  ...auth,
+  ...categories,
+  ...bankSync,
+};
