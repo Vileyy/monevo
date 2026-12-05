@@ -58,6 +58,12 @@ ssh -i /Users/viley/Viley/Project/monevo-ec2.pem ec2-user@<PUBLIC_IP>
 
 The `.pem` sits next to the `Project/` folder. Do not commit it. Do not copy it into `monevo/`.
 
+## 4b. Branch policy
+
+**Never write or commit code directly on `main`.** All work happens on `dev-hieu`;
+`main` only receives changes through a PR/merge from `dev-hieu`. Check
+`git branch --show-current` before editing anything.
+
 ## 5. Request path
 
 ```
