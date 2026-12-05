@@ -83,4 +83,7 @@ export const profile: Record<string, string> = {
   'profile.legalTermsSubtitle': 'Rules for using Monevo',
   'profile.legalDeletionTitle': 'Account deletion',
   'profile.legalDeletionSubtitle': 'What we remove and what we keep',
+
+  'profile.aboutSection': 'About',
+  'profile.aboutApp': 'Monevo',
 };

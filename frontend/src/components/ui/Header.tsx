@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, spacing, typography } from '@/theme';
 import { useTranslation } from '@/i18n';
+import { formatDateLabel } from '@/lib/date-label';
 
 export interface HeaderProps {
   title?: string;
@@ -11,6 +12,8 @@ export interface HeaderProps {
   showBack?: boolean;
   onBack?: () => void;
   rightAction?: React.ReactNode;
+  /** Shows the current date in small type next to the title. */
+  showDate?: boolean;
   style?: ViewStyle;
 }
 
@@ -20,10 +23,11 @@ export function Header({
   showBack = false,
   onBack,
   rightAction,
+  showDate = false,
   style,
 }: HeaderProps) {
   const router = useRouter();
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
 
   const handleBack = () => {
     if (onBack) {
@@ -49,7 +53,21 @@ export function Header({
         )}
 
         <View style={styles.titleContainer}>
-          {title && <Text style={styles.title}>{title}</Text>}
+          <View style={styles.titleRow}>
+            {title && (
+              <Text
+                style={styles.title}
+                numberOfLines={showDate ? 1 : undefined}
+              >
+                {title}
+              </Text>
+            )}
+            {showDate && (
+              <Text style={styles.dateLabel} numberOfLines={1}>
+                {formatDateLabel(new Date(), locale)}
+              </Text>
+            )}
+          </View>
           {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
         </View>
       </View>
@@ -86,9 +104,21 @@ const styles = StyleSheet.create({
   titleContainer: {
     flex: 1,
   },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: spacing.sm,
+  },
   title: {
     ...typography.title2,
     color: colors.text,
+    flexShrink: 1,
+  },
+  dateLabel: {
+    ...typography.caption,
+    ...typography.tabular,
+    fontWeight: '600',
+    color: colors.textMuted,
   },
   subtitle: {
     ...typography.footnote,

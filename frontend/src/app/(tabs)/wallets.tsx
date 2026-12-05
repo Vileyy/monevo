@@ -99,6 +99,7 @@ export default function WalletsScreen() {
     <SafeAreaView style={styles.container} edges={['top']}>
       <Header
         title={t('wallets.title')}
+        showDate
         subtitle={t(
           wallets.length === 1
             ? 'wallets.subtitleOne'

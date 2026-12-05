@@ -335,6 +335,7 @@ export default function TransactionsScreen() {
     <SafeAreaView style={styles.container} edges={['top']}>
       <Header
         title={t('transactions.title')}
+        showDate
         subtitle={t('transactions.recordsFound', {
           count: pageMeta?.total ?? 0,
         })}

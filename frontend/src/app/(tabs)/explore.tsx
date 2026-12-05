@@ -198,7 +198,11 @@ export default function ExploreScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      <Header title={t('insights.title')} subtitle={t('insights.subtitle')} />
+      <Header
+        title={t('insights.title')}
+        subtitle={t('insights.subtitle')}
+        showDate
+      />
 
       <ScrollView
         contentContainerStyle={[

@@ -84,4 +84,7 @@ export const profile: Record<string, string> = {
   'profile.legalTermsSubtitle': 'Quy định khi sử dụng Monevo',
   'profile.legalDeletionTitle': 'Xóa tài khoản',
   'profile.legalDeletionSubtitle': 'Những gì được xóa và những gì được giữ lại',
+
+  'profile.aboutSection': 'Giới thiệu',
+  'profile.aboutApp': 'Monevo',
 };

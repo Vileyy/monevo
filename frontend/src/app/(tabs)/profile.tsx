@@ -12,6 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTabBarSpace } from '@/components/FloatingTabBar';
 import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';
+import Constants from 'expo-constants';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuthStore } from '@/store/auth.store';
 import { useClerk } from '@clerk/expo';
@@ -22,6 +23,7 @@ import { useSettingsStore } from '@/store/settings.store';
 import { getCurrencyConfig } from '@/lib/currencies';
 import { formatCurrency } from '@/lib/format';
 import { displayableEmail, getInitials } from '@/lib/user-profile';
+import { formatAppVersion } from '@/lib/app-version';
 import { colors, radius, shadows, spacing, typography } from '@/theme';
 import { Card, Header } from '@/components/ui';
 import { SettingsRow } from '@/features/profile/components/SettingsRow';
@@ -73,6 +75,16 @@ export default function ProfileScreen() {
   const [isDeletingAccount, setIsDeletingAccount] = useState(false);
 
   const bankSyncEnabled = useBankSyncStore((state) => state.isEnabled);
+  const appVersion = useMemo(
+    () =>
+      formatAppVersion({
+        version: Constants.expoConfig?.version ?? Constants.nativeAppVersion,
+        build:
+          Constants.expoConfig?.android?.versionCode ??
+          Constants.nativeBuildVersion,
+      }),
+    [],
+  );
   const languageOption = useMemo(
     () => SUPPORTED_LANGUAGES.find((option) => option.code === language),
     [language],
@@ -196,7 +208,11 @@ export default function ProfileScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
-      <Header title={t('profile.title')} subtitle={t('profile.subtitle')} />
+      <Header
+        title={t('profile.title')}
+        subtitle={t('profile.subtitle')}
+        showDate
+      />
 
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -404,6 +420,19 @@ export default function ProfileScreen() {
             title={t('profile.legalPrivacy')}
             subtitle={t('profile.legalPrivacySubtitle')}
             onPress={() => setShowLegalModal(true)}
+          />
+        </Card>
+
+        {/* About Section */}
+        <Text style={styles.sectionHeader}>{t('profile.aboutSection')}</Text>
+        <Card style={styles.sectionCard}>
+          <SettingsRow
+            icon="information-circle-outline"
+            iconColor={colors.info}
+            iconBgColor={colors.infoBg}
+            title={t('profile.aboutApp')}
+            value={appVersion}
+            showChevron={false}
           />
         </Card>
 
