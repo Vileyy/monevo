@@ -60,6 +60,18 @@ jest.mock('react-native', () => ({
     OS: 'ios',
     select: jest.fn((dict) => dict.ios || dict.default),
   },
+  StyleSheet: {
+    create: (styles) => styles,
+    flatten: (style) => style,
+    compose: (first, second) => [first, second],
+    hairlineWidth: 1,
+    absoluteFill: {},
+  },
+  View: 'View',
+  Text: 'Text',
+  Pressable: 'Pressable',
+  ScrollView: 'ScrollView',
+  ActivityIndicator: 'ActivityIndicator',
 }));
 
 jest.mock('@clerk/expo', () => ({

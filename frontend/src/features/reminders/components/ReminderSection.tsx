@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { colors, radius, shadows, spacing, typography } from '@/theme';
+import { colors, spacing, typography } from '@/theme';
+import { EmptyState } from '@/components/ui';
 import { ReminderItem } from '@/store/reminder.store';
 import { ReminderCard } from './ReminderCard';
 import { ReminderModal } from './ReminderModal';
@@ -35,30 +35,15 @@ export function ReminderSection({
       </View>
 
       {reminders.length === 0 ? (
-        <Pressable
-          onPress={() => setShowModal(true)}
-          style={({ pressed }) => [
-            styles.emptyCard,
-            pressed && styles.emptyCardPressed,
-          ]}
-          accessibilityRole="button"
+        <EmptyState
+          variant="compact"
+          icon="notifications-outline"
+          title={t('reminders.emptyTitle')}
+          description={t('reminders.emptyDescription')}
           accessibilityLabel={t('reminders.addFirstA11y')}
-        >
-          <View style={styles.emptyIconBox}>
-            <Ionicons
-              name="notifications-outline"
-              size={18}
-              color={colors.primary}
-            />
-          </View>
-          <View style={styles.emptyTextCol}>
-            <Text style={styles.emptyTitle}>{t('reminders.emptyTitle')}</Text>
-            <Text style={styles.emptyDescription} numberOfLines={1}>
-              {t('reminders.emptyDescription')}
-            </Text>
-          </View>
-          <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
-        </Pressable>
+          onAction={() => setShowModal(true)}
+          style={styles.emptyState}
+        />
       ) : (
         reminders.map((reminder) => (
           <ReminderCard
@@ -95,41 +80,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: colors.primary,
   },
-  emptyCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.base,
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: colors.border,
+  emptyState: {
     marginBottom: spacing.sm,
-    ...shadows.sm,
-  },
-  emptyCardPressed: {
-    backgroundColor: colors.surfaceSecondary,
-  },
-  emptyIconBox: {
-    width: 36,
-    height: 36,
-    borderRadius: radius.full,
-    backgroundColor: colors.primaryLight,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  emptyTextCol: {
-    flex: 1,
-    marginLeft: spacing.md,
-  },
-  emptyTitle: {
-    ...typography.subhead,
-    color: colors.text,
-    fontWeight: '700',
-  },
-  emptyDescription: {
-    ...typography.caption,
-    color: colors.textMuted,
-    marginTop: 2,
   },
 });
