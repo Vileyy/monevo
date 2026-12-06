@@ -17,12 +17,15 @@ import { useSettingsStore } from '@/store/settings.store';
 import { colors, radius, shadows, spacing, typography } from '@/theme';
 import { formatCurrency } from '@/lib/format';
 import {
+  AnalyticsSkeleton,
+  BudgetsSkeleton,
   CategoryIcon,
   EmptyState,
   Header,
   SegmentedControl,
   StatCard,
 } from '@/components/ui';
+import { resolveContentState } from '@/lib/view-state';
 import { BudgetSummaryHero } from '@/features/budgets/components/BudgetSummaryHero';
 import { BudgetCard } from '@/features/budgets/components/BudgetCard';
 import { BudgetModal } from '@/features/budgets/components/BudgetModal';
@@ -40,7 +43,11 @@ export default function ExploreScreen() {
   const tabBarSpace = useTabBarSpace();
   const hideBalance = useSettingsStore((state) => state.hideBalance);
   useDisplayCurrency();
-  const { transactions, fetchTransactions } = useTransactionStore();
+  const {
+    transactions,
+    fetchTransactions,
+    isLoading: isTransactionsLoading,
+  } = useTransactionStore();
   const {
     budgets,
     summary: budgetSummary,
@@ -49,12 +56,14 @@ export default function ExploreScreen() {
     fetchBudgets,
     deleteBudget,
     setSelectedDate,
+    isLoading: isBudgetsLoading,
   } = useBudgetStore();
 
   const [activeTab, setActiveTab] = useState<'ANALYTICS' | 'BUDGETS'>(
     'ANALYTICS',
   );
   const [refreshing, setRefreshing] = useState(false);
+  const [hasLoaded, setHasLoaded] = useState(false);
   const [customRange, setCustomRange] = useState<DateRange>(() => {
     const now = new Date();
     return {
@@ -76,10 +85,14 @@ export default function ExploreScreen() {
   const [budgetToEdit, setBudgetToEdit] = useState<BudgetItem | null>(null);
 
   const loadData = useCallback(async () => {
-    await Promise.all([
-      fetchTransactions(),
-      fetchBudgets(budgetMonth, budgetYear),
-    ]);
+    try {
+      await Promise.all([
+        fetchTransactions(),
+        fetchBudgets(budgetMonth, budgetYear),
+      ]);
+    } finally {
+      setHasLoaded(true);
+    }
   }, [fetchTransactions, fetchBudgets, budgetMonth, budgetYear]);
 
   useEffect(() => {
@@ -196,6 +209,18 @@ export default function ExploreScreen() {
     });
   };
 
+  const analyticsState = resolveContentState({
+    hasLoaded,
+    isLoading: isTransactionsLoading,
+    itemCount: transactions.length,
+  });
+
+  const budgetState = resolveContentState({
+    hasLoaded,
+    isLoading: isBudgetsLoading,
+    itemCount: budgets.length,
+  });
+
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <Header
@@ -233,50 +258,54 @@ export default function ExploreScreen() {
 
         {activeTab === 'BUDGETS' ? (
           /* ================= BUDGETS TAB ================= */
-          <View>
-            <BudgetSummaryHero
-              summary={budgetSummary}
-              month={budgetMonth}
-              year={budgetYear}
-              onPrevMonth={handlePrevMonth}
-              onNextMonth={handleNextMonth}
-              onAddBudget={() => {
-                setBudgetToEdit(null);
-                setShowBudgetModal(true);
-              }}
-            />
+          budgetState === 'loading' ? (
+            <BudgetsSkeleton />
+          ) : (
+            <View>
+              <BudgetSummaryHero
+                summary={budgetSummary}
+                month={budgetMonth}
+                year={budgetYear}
+                onPrevMonth={handlePrevMonth}
+                onNextMonth={handleNextMonth}
+                onAddBudget={() => {
+                  setBudgetToEdit(null);
+                  setShowBudgetModal(true);
+                }}
+              />
 
-            <View style={styles.section}>
-              <Text style={styles.sectionTitle}>
-                {t('insights.categoryBudgets')}
-              </Text>
+              <View style={styles.section}>
+                <Text style={styles.sectionTitle}>
+                  {t('insights.categoryBudgets')}
+                </Text>
 
-              {budgets.length === 0 ? (
-                <EmptyState
-                  icon="pie-chart-outline"
-                  title={t('insights.noBudgetsTitle')}
-                  description={t('insights.noBudgetsDescription')}
-                  actionTitle={t('insights.setCategoryBudget')}
-                  onAction={() => {
-                    setBudgetToEdit(null);
-                    setShowBudgetModal(true);
-                  }}
-                />
-              ) : (
-                budgets.map((item) => (
-                  <BudgetCard
-                    key={item.id}
-                    budget={item}
-                    onEdit={() => {
-                      setBudgetToEdit(item);
+                {budgets.length === 0 ? (
+                  <EmptyState
+                    icon="pie-chart-outline"
+                    title={t('insights.noBudgetsTitle')}
+                    description={t('insights.noBudgetsDescription')}
+                    actionTitle={t('insights.setCategoryBudget')}
+                    onAction={() => {
+                      setBudgetToEdit(null);
                       setShowBudgetModal(true);
                     }}
-                    onDelete={() => void deleteBudget(item.id)}
                   />
-                ))
-              )}
+                ) : (
+                  budgets.map((item) => (
+                    <BudgetCard
+                      key={item.id}
+                      budget={item}
+                      onEdit={() => {
+                        setBudgetToEdit(item);
+                        setShowBudgetModal(true);
+                      }}
+                      onDelete={() => void deleteBudget(item.id)}
+                    />
+                  ))
+                )}
+              </View>
             </View>
-          </View>
+          )
         ) : (
           /* ================= ANALYTICS TAB ================= */
           <View>
@@ -308,86 +337,97 @@ export default function ExploreScreen() {
               />
             </Pressable>
 
-            {/* Income & Expense Stat Cards */}
-            <View style={styles.statsRow}>
-              <StatCard
-                label={t('insights.income')}
-                amount={analytics.totalIncome}
-                type="income"
-              />
-              <StatCard
-                label={t('insights.expenses')}
-                amount={analytics.totalExpense}
-                type="expense"
-              />
-            </View>
-
-            {/* Animated Donut Chart for Category Spending */}
-            {analytics.expenseBreakdown.length > 0 ? (
-              <CategoryPieChart
-                items={analytics.expenseBreakdown}
-                totalAmount={analytics.totalExpense}
-                hideBalance={hideBalance}
-              />
+            {analyticsState === 'loading' ? (
+              <AnalyticsSkeleton />
             ) : (
-              <EmptyState
-                icon="pie-chart-outline"
-                title={t('insights.noExpenseTitle')}
-                description={t('insights.noExpenseDescription')}
-                actionTitle={t('insights.addExpense')}
-                onAction={() => router.push('/add-transaction')}
-              />
-            )}
+              <>
+                {/* Income & Expense Stat Cards */}
+                <View style={styles.statsRow}>
+                  <StatCard
+                    label={t('insights.income')}
+                    amount={analytics.totalIncome}
+                    type="income"
+                  />
+                  <StatCard
+                    label={t('insights.expenses')}
+                    amount={analytics.totalExpense}
+                    type="expense"
+                  />
+                </View>
 
-            {/* Income Sources List */}
-            {analytics.incomeBreakdown.length > 0 && (
-              <View style={styles.section}>
-                <Text style={styles.sectionTitle}>
-                  {t('insights.incomeSources')}
-                </Text>
-                {analytics.incomeBreakdown.map((item) => {
-                  const percent =
-                    analytics.totalIncome > 0
-                      ? Math.round((item.amount / analytics.totalIncome) * 100)
-                      : 0;
+                {/* Animated Donut Chart for Category Spending */}
+                {analytics.expenseBreakdown.length > 0 ? (
+                  <CategoryPieChart
+                    items={analytics.expenseBreakdown}
+                    totalAmount={analytics.totalExpense}
+                    hideBalance={hideBalance}
+                  />
+                ) : (
+                  <EmptyState
+                    icon="pie-chart-outline"
+                    title={t('insights.noExpenseTitle')}
+                    description={t('insights.noExpenseDescription')}
+                    actionTitle={t('insights.addExpense')}
+                    onAction={() => router.push('/add-transaction')}
+                  />
+                )}
 
-                  return (
-                    <View key={item.name} style={styles.breakdownCard}>
-                      <View style={styles.breakdownHeader}>
-                        <View style={styles.catInfoRow}>
-                          <CategoryIcon
-                            icon={item.icon}
-                            type="INCOME"
-                            size="sm"
-                          />
-                          <View style={{ marginLeft: spacing.sm }}>
-                            <Text style={styles.catName}>{item.name}</Text>
-                            <Text style={styles.catTxCount}>
-                              {t(
-                                item.count === 1
-                                  ? 'insights.recordCountOne'
-                                  : 'insights.recordCountMany',
-                                { count: item.count },
-                              )}
-                            </Text>
+                {/* Income Sources List */}
+                {analytics.incomeBreakdown.length > 0 && (
+                  <View style={styles.section}>
+                    <Text style={styles.sectionTitle}>
+                      {t('insights.incomeSources')}
+                    </Text>
+                    {analytics.incomeBreakdown.map((item) => {
+                      const percent =
+                        analytics.totalIncome > 0
+                          ? Math.round(
+                              (item.amount / analytics.totalIncome) * 100,
+                            )
+                          : 0;
+
+                      return (
+                        <View key={item.name} style={styles.breakdownCard}>
+                          <View style={styles.breakdownHeader}>
+                            <View style={styles.catInfoRow}>
+                              <CategoryIcon
+                                icon={item.icon}
+                                type="INCOME"
+                                size="sm"
+                              />
+                              <View style={{ marginLeft: spacing.sm }}>
+                                <Text style={styles.catName}>{item.name}</Text>
+                                <Text style={styles.catTxCount}>
+                                  {t(
+                                    item.count === 1
+                                      ? 'insights.recordCountOne'
+                                      : 'insights.recordCountMany',
+                                    { count: item.count },
+                                  )}
+                                </Text>
+                              </View>
+                            </View>
+
+                            <View style={{ alignItems: 'flex-end' }}>
+                              <Text
+                                style={[
+                                  styles.catAmount,
+                                  { color: colors.income },
+                                ]}
+                              >
+                                +{formatCurrency(item.amount)}
+                              </Text>
+                              <Text style={styles.catPercent}>
+                                {t('insights.percentOfIncome', { percent })}
+                              </Text>
+                            </View>
                           </View>
                         </View>
-
-                        <View style={{ alignItems: 'flex-end' }}>
-                          <Text
-                            style={[styles.catAmount, { color: colors.income }]}
-                          >
-                            +{formatCurrency(item.amount)}
-                          </Text>
-                          <Text style={styles.catPercent}>
-                            {t('insights.percentOfIncome', { percent })}
-                          </Text>
-                        </View>
-                      </View>
-                    </View>
-                  );
-                })}
-              </View>
+                      );
+                    })}
+                  </View>
+                )}
+              </>
             )}
           </View>
         )}
