@@ -312,3 +312,9 @@ Rules:
 - `--git` also commits the roadmap files as `chore(todo): …`; it refuses to run on
   `main`/`master` (see §4b).
 - The tooling has unit tests: `bun run test:roadmap` (part of `bun run test`).
+
+**Capture flow with the user (mandatory):** after creating one or more
+`tasks/TODO-NNN.md` files, summarize what was just captured in chat (short recap —
+id, title, priority, bucket, the gist of the acceptance criteria). Then **stop** and wait:
+only after the user explicitly approves/confirms do you move the roadmap files to `main`
+and push (see §4b — `main` is reached by merging `dev-hieu`, never by committing on it).
