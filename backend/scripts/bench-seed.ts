@@ -10,7 +10,7 @@ import { Prisma, PrismaClient } from '../generated/prisma/client';
  * production: transactions for the bench user are deleted first.
  *
  *   DATABASE_URL=postgresql://... BENCH_PASSWORD=secret \
- *     pnpm --filter backend bench:seed
+ *     bun run --filter backend bench:seed
  */
 const BENCH_EMAIL = (
   process.env.BENCH_EMAIL ?? 'bench@monevo.app'

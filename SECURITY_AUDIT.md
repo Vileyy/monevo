@@ -3,7 +3,7 @@
 - **Date:** 2026-11-26
 - **Commit:** `e4ba960` (working tree clean)
 - **Scope:** API (`backend/`), Expo app (`frontend/`), deployment config (`deploy/`), git history, dependency tree, privacy/legal content.
-- **Method:** Static review, `pnpm audit --prod`, `gitleaks detect` over all 89 commits, manual auth/IDOR tracing, config and policy review.
+- **Method:** Static review, `bun audit`, `gitleaks detect` over all 89 commits, manual auth/IDOR tracing, config and policy review.
 - **Not covered:** Live pen-testing, EC2 host inspection, Play Console declarations, Clerk dashboard settings, on-device testing. See [Limitations](#limitations).
 
 ## 1. Executive summary
@@ -142,13 +142,13 @@ Access tokens live 7 days by default (`JWT_EXPIRES_IN=7d`), there is no refresh/
 
 ### L-5 — No secret scanning or dependency updates in CI
 
-`.github/workflows/ci.yml` runs lint/typecheck/test/build/format/audit, but there is no `gitleaks` job and no `.github/dependabot.yml`. `actions/checkout@v6` is not pinned by SHA (only `pnpm/setup` is).
+`.github/workflows/ci.yml` runs lint/typecheck/test/build/format/audit, but there is no `gitleaks` job and no `.github/dependabot.yml`. `actions/checkout@v6` is not pinned by SHA (only the Bun setup action is).
 
 **Fix:** add a gitleaks job, a Dependabot config for npm and GitHub Actions, and SHA-pin third-party actions.
 
 ### L-6 — One high dependency advisory is suppressed
 
-`pnpm-workspace.yaml:30-40` ignores five advisories. `pnpm audit --prod` currently reports **1 high, 15 moderate, 2 low**; the high is in the ignore list. Known entries are denial-of-service issues in build/dev tooling (`image-size` via Metro, `deepmerge-ts` via Prisma tooling, `decode-uri-component` via Expo Router, `braces`, `qs`). The runtime `qs` advisory only affects `arrayFormat: 'comma'`, which Express does not use by default.
+`package.json` `overrides` ignores five advisories (moved from `pnpm-workspace.yaml` in the Bun migration). `bun audit --audit-level=high` reports **1 high**, the accepted `decode-uri-component` advisory, which the CI audit step filters by GHSA id (Bun has no ignore list). Known entries are denial-of-service issues in build/dev tooling (`image-size` via Metro, `deepmerge-ts` via Prisma tooling, `decode-uri-component` via Expo Router, `braces`, `qs`). The runtime `qs` advisory only affects `arrayFormat: 'comma'`, which Express does not use by default.
 
 **Fix:** record an owner and review date for each ignored advisory, and re-check them on every Expo/Prisma upgrade. Do not let the ignore list grow silently.
 
@@ -276,7 +276,7 @@ There is no `expo-updates`/OTA setup, so hiding the Profile entry requires a new
 
 1. **Now / no review:** deploy API changes for H-1 and M-2; rebuild the API container. Current app versions keep working because they only call `/auth/clerk`.
 2. **When building the release:** include M-1, M-5, M-3 and R-1 in one AAB; verify the EAS `production` environment has the live Clerk key and HTTPS API URL.
-3. **Before submitting:** regenerate legal pages if the policy changes (`pnpm --filter backend legal:build`), update `PLAY_STORE_CHECKLIST.md`, seed the demo account if R-1 uses it, and re-run the reviewer smoke test on the actual release build.
+3. **Before submitting:** regenerate legal pages if the policy changes (`bun run --filter backend legal:build`), update `PLAY_STORE_CHECKLIST.md`, seed the demo account if R-1 uses it, and re-run the reviewer smoke test on the actual release build.
 4. **Then:** closed test → production, per checklist section 7.
 
 Two existing checklist items are also stale: the Clerk key note (line 16) and the demo credentials (line 47). Verify the EAS `production` environment rather than trusting the file. The live API and privacy URL were reachable over HTTPS on 2026-11-26.
@@ -288,8 +288,8 @@ This was a code and configuration review. It did not include: runtime exploitati
 Re-run before each release:
 
 ```bash
-pnpm audit --prod
+bun audit --audit-level=high
 gitleaks detect --redact
-pnpm --filter backend test
-pnpm --filter frontend test
+bun run --filter backend test
+bun run --filter frontend test
 ```

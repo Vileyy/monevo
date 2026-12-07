@@ -10,19 +10,17 @@ const formatAll = (files) => `prettier --write ${files.map(quote).join(' ')}`;
 module.exports = {
   'backend/{src,test,prisma,scripts}/**/*.ts': (files) => {
     const commands = [
-      `pnpm --filter backend exec eslint --fix ${relativeTo('backend', files)}`,
+      `cd backend && bunx eslint --fix ${relativeTo('backend', files)}`,
     ];
     if (files.some((file) => file.endsWith('.ts'))) {
-      commands.push(
-        'pnpm --filter backend exec tsc --noEmit -p tsconfig.build.json',
-      );
+      commands.push(`cd backend && bunx tsc --noEmit -p tsconfig.build.json`);
     }
     return commands;
   },
   'frontend/{src,test,scripts}/**/*.{ts,tsx}': (files) => {
     const commands = [
-      `pnpm --filter frontend exec eslint --fix ${relativeTo('frontend', files)}`,
-      'pnpm --filter frontend exec tsc --noEmit',
+      `cd frontend && bunx eslint --fix ${relativeTo('frontend', files)}`,
+      `cd frontend && bunx tsc --noEmit`,
     ];
     return commands;
   },
