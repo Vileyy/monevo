@@ -16,7 +16,7 @@ RUN bun install --frozen-lockfile --filter backend --filter monevo
 COPY backend backend
 WORKDIR /app/backend
 ENV DATABASE_URL=postgresql://build:build@127.0.0.1:5432/build
-RUN bunx prisma generate && bun run build
+RUN bun x prisma generate && bun run build
 
 FROM base AS runtime
 ENV NODE_ENV=production

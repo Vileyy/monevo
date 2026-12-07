@@ -161,7 +161,7 @@ Nest emits `dist/src/main.js` (`prisma.config.ts` widens `rootDir`). Entrypoint 
 ```
 schema.prisma  →  prisma migrate dev --name ...   # Mac, backend/
                →  copy migrations to EC2
-               →  docker compose exec api bunx prisma migrate deploy
+               →  docker compose exec api bun x prisma migrate deploy
                →  if Nest code changed: compose up -d --build
 ```
 
