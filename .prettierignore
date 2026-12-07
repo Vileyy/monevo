@@ -25,6 +25,7 @@ frontend/assets
 
 # agent tooling
 .agents
+.opencode
 .claude
 .windsurf
 .vscode

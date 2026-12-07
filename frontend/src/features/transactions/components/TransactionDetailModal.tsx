@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, radius, spacing, typography } from '@/theme';
 import { Badge, Button, CategoryIcon, Modal } from '@/components/ui';
 import { formatCurrency } from '@/lib/format';
@@ -8,6 +9,10 @@ import { apiErrorMessage } from '@/lib/api-error';
 import { Transaction, useTransactionStore } from '@/store/transaction.store';
 import { useWalletStore } from '@/store/wallet.store';
 import { useTranslation } from '@/i18n';
+import {
+  buildTransactionDetailRows,
+  detailAmountSign,
+} from '../utils/transaction-detail';
 
 export interface TransactionDetailModalProps {
   visible: boolean;
@@ -23,29 +28,14 @@ export function TransactionDetailModal({
   const { locale, t: translate } = useTranslation();
   const { deleteTransaction } = useTransactionStore();
   const { fetchWallets } = useWalletStore();
+  const insets = useSafeAreaInsets();
   const [isDeleting, setIsDeleting] = useState(false);
 
   if (!transaction) return null;
 
   const isIncome = transaction.type === 'INCOME';
-  const categoryName =
-    transaction.category?.name || translate('transactions.other');
   const amountColor = isIncome ? colors.income : colors.expense;
-  const sign = isIncome ? '+' : '−';
-
-  const txDate = new Date(transaction.date);
-  const fullFormattedDate = translate('transactions.detail.dateAt', {
-    date: txDate.toLocaleDateString(locale, {
-      weekday: 'long',
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    }),
-    time: txDate.toLocaleTimeString(locale, {
-      hour: '2-digit',
-      minute: '2-digit',
-    }),
-  });
+  const rows = buildTransactionDetailRows(transaction, { locale, translate });
 
   const handleDelete = () => {
     Alert.alert(
@@ -83,12 +73,12 @@ export function TransactionDetailModal({
       title={translate('transactions.detail.title')}
     >
       <View style={styles.content}>
-        {/* Hero Amount Section */}
-        <View style={styles.heroSection}>
+        {/* Hero: icon, amount and type share one centred axis */}
+        <View style={styles.hero}>
           <CategoryIcon
             type={isIncome ? 'INCOME' : 'EXPENSE'}
             icon={transaction.category?.icon}
-            size="lg"
+            size="md"
           />
           <Text
             style={[styles.heroAmount, { color: amountColor }]}
@@ -96,7 +86,7 @@ export function TransactionDetailModal({
             adjustsFontSizeToFit
             minimumFontScale={0.6}
           >
-            {sign}
+            {detailAmountSign(isIncome)}
             {formatCurrency(transaction.amount)}
           </Text>
           <Badge
@@ -107,109 +97,123 @@ export function TransactionDetailModal({
             }
             variant={isIncome ? 'success' : 'danger'}
             size="md"
-            style={{ marginTop: spacing.xs }}
+            style={styles.heroBadge}
           />
         </View>
 
-        {/* Details Card */}
+        {/* Details: one compact horizontal row per field */}
         <View style={styles.detailCard}>
-          <View style={styles.detailRow}>
-            <Text style={styles.detailLabel}>
-              {translate('transactions.label.category')}
-            </Text>
-            <Text style={styles.detailValue}>{categoryName}</Text>
-          </View>
+          {rows.map((row, index) => {
+            const isNote = row.key === 'note';
 
-          <View style={styles.divider} />
-
-          <View style={styles.detailRow}>
-            <Text style={styles.detailLabel}>
-              {translate('transactions.label.account')}
-            </Text>
-            <Text style={styles.detailValue}>
-              {transaction.wallet?.name ||
-                translate('transactions.label.account')}
-            </Text>
-          </View>
-
-          <View style={styles.divider} />
-
-          <View style={styles.detailRow}>
-            <Text style={styles.detailLabel}>
-              {translate('transactions.label.dateTime')}
-            </Text>
-            <Text style={styles.detailValue}>{fullFormattedDate}</Text>
-          </View>
-
-          {transaction.note ? (
-            <>
-              <View style={styles.divider} />
-              <View style={styles.detailRow}>
-                <Text style={styles.detailLabel}>
-                  {translate('transactions.label.note')}
-                </Text>
-                <Text style={styles.detailValue}>{transaction.note}</Text>
+            return (
+              <View key={row.key}>
+                {index > 0 ? <View style={styles.divider} /> : null}
+                <View style={[styles.detailRow, isNote && styles.detailRowTop]}>
+                  <Text style={styles.detailLabel}>{row.label}</Text>
+                  <Text
+                    style={[
+                      styles.detailValue,
+                      isNote && styles.detailValueNote,
+                    ]}
+                    numberOfLines={isNote ? 4 : 1}
+                    adjustsFontSizeToFit={row.key === 'date'}
+                    minimumFontScale={0.8}
+                  >
+                    {row.value}
+                  </Text>
+                </View>
               </View>
-            </>
-          ) : null}
+            );
+          })}
         </View>
 
-        {/* Delete Action */}
-        <Button
-          title={translate('transactions.detail.deleteButton')}
-          onPress={handleDelete}
-          variant="danger"
-          size="lg"
-          isLoading={isDeleting}
-          leftIcon={<Ionicons name="trash-outline" size={18} color="#FFFFFF" />}
-          style={styles.deleteBtn}
-        />
+        {/* Destructive action: quiet ghost button, still a full-width target */}
+        <View
+          style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 0) }]}
+        >
+          <Button
+            title={translate('transactions.detail.deleteButton')}
+            onPress={handleDelete}
+            variant="ghost"
+            size="md"
+            isLoading={isDeleting}
+            leftIcon={
+              <Ionicons name="trash-outline" size={18} color={colors.danger} />
+            }
+            textStyle={styles.deleteText}
+          />
+        </View>
       </View>
     </Modal>
   );
 }
 
+/** Fixed label column so every value starts on the same vertical line. */
+const DETAIL_LABEL_WIDTH = 82;
+
 const styles = StyleSheet.create({
   content: {
     paddingTop: spacing.xs,
   },
-  heroSection: {
+  hero: {
     alignItems: 'center',
-    paddingVertical: spacing.md,
+    paddingBottom: spacing.base,
   },
   heroAmount: {
-    fontSize: 32,
+    fontSize: 28,
+    lineHeight: 34,
     fontWeight: '800',
     marginTop: spacing.sm,
     flexShrink: 1,
     ...typography.tabular,
   },
+  heroBadge: {
+    alignSelf: 'center',
+    marginTop: spacing.sm,
+  },
   detailCard: {
     backgroundColor: colors.surfaceSecondary,
     borderRadius: radius.xl,
-    padding: spacing.base,
-    marginTop: spacing.md,
+    paddingHorizontal: spacing.base,
+    paddingVertical: spacing.xs,
   },
   detailRow: {
-    paddingVertical: spacing.xs + 2,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: spacing.sm,
+  },
+  detailRowTop: {
+    alignItems: 'flex-start',
   },
   detailLabel: {
-    ...typography.caption,
+    ...typography.subhead,
     color: colors.textSecondary,
-    fontWeight: '600',
-    textTransform: 'uppercase',
+    width: DETAIL_LABEL_WIDTH,
   },
   detailValue: {
-    ...typography.headline,
+    ...typography.bodyMedium,
+    fontWeight: '600',
     color: colors.text,
-    marginTop: 2,
+    flex: 1,
+    marginLeft: spacing.sm,
+  },
+  detailValueNote: {
+    ...typography.body,
+    fontWeight: '500',
   },
   divider: {
     height: 1,
     backgroundColor: colors.border,
-    marginVertical: spacing.xs,
   },
-  deleteBtn: {
+  footer: {
     marginTop: spacing.lg,
+    paddingTop: spacing.md,
+    borderTopWidth: 1,
+    borderTopColor: colors.borderLight,
+  },
+  deleteText: {
+    color: colors.danger,
+    ...typography.bodyBold,
   },
 });
