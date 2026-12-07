@@ -1,23 +1,26 @@
+FROM oven/bun:1.4.0 AS bun
+
 FROM node:22-bookworm-slim AS base
 RUN apt-get update \
   && apt-get install -y --no-install-recommends openssl ca-certificates \
   && rm -rf /var/lib/apt/lists/*
-RUN corepack enable && corepack prepare pnpm@11.17.0 --activate
+COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
 WORKDIR /app
 
 FROM base AS build
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+ENV HUSKY=0
+COPY package.json bun.lock bunfig.toml ./
 COPY backend/package.json backend/package.json
 COPY frontend/package.json frontend/package.json
-RUN pnpm install --frozen-lockfile --filter backend...
+RUN bun install --frozen-lockfile --filter backend --filter monevo
 COPY backend backend
 WORKDIR /app/backend
 ENV DATABASE_URL=postgresql://build:build@127.0.0.1:5432/build
-RUN pnpm exec prisma generate && pnpm run build
+RUN bunx prisma generate && bun run build
 
 FROM base AS runtime
 ENV NODE_ENV=production
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY package.json bun.lock bunfig.toml ./
 COPY backend/package.json backend/package.json
 COPY frontend/package.json frontend/package.json
 COPY --from=build /app/node_modules /app/node_modules

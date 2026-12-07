@@ -4,7 +4,7 @@ import 'dotenv/config';
  * Measures real API latency per endpoint and splits it into application time
  * and database time using the `Server-Timing` header.
  *
- *   pnpm --filter backend bench:api
+ *   bun run --filter backend bench:api
  *
  * Env: API_BASE_URL, BENCH_EMAIL, BENCH_PASSWORD, REQUESTS, WARMUP.
  */

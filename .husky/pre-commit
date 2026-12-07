@@ -1,11 +1,11 @@
-export PATH="$PATH:$HOME/.nvm/versions/node/$(ls $HOME/.nvm/versions/node 2>/dev/null | tail -n 1)/bin:$HOME/.local/share/pnpm:$HOME/.proto/bin:/opt/homebrew/bin:/usr/local/bin"
+export PATH="$PATH:$HOME/.bun/bin:$HOME/.nvm/versions/node/$(ls $HOME/.nvm/versions/node 2>/dev/null | tail -n 1)/bin:$HOME/.proto/bin:/opt/homebrew/bin:/usr/local/bin"
 
 echo "⏳ [1/2] Running Unit Tests..."
-pnpm test || { echo "❌ Unit tests failed!"; exit 1; }
+bun run test || { echo "❌ Unit tests failed!"; exit 1; }
 echo "✔ Unit tests passed"
 
 echo "⏳ [2/2] Checking Code Quality & Format..."
-pnpm lint-staged || { echo "❌ Code quality checks failed!"; exit 1; }
+bunx lint-staged || { echo "❌ Code quality checks failed!"; exit 1; }
 echo "✔ Code quality & format checks passed"
 
 echo "✨ Pre-commit completed successfully!"

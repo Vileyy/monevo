@@ -18,6 +18,22 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  roadmap:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - name: Roadmap tooling tests
+        run: bun run test:roadmap
+
+      - name: Roadmap is fresh and valid
+        run: bun run todo check
+
   backend:
     runs-on: ubuntu-24.04
     env:
@@ -25,33 +41,35 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - name: Install pnpm and Node.js
-        uses: pnpm/setup@c9883cc79df532ad1a7b81bf9ab944ceb090d65c # v2.0.0
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
         with:
-          runtime: node@22
-          cache: true
+          bun-version-file: package.json
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
 
       - name: Generate Prisma client
         working-directory: backend
-        run: pnpm exec prisma generate
+        run: bunx prisma generate
 
       - name: Lint
-        run: pnpm --filter backend lint:check
+        run: bun run --filter backend lint:check
 
       - name: Type check
-        run: pnpm --filter backend exec tsc --noEmit -p tsconfig.build.json
+        run: cd backend && bunx tsc --noEmit -p tsconfig.build.json
 
       - name: Test
-        run: pnpm --filter backend test
+        run: bun run --filter backend test
 
       - name: Build
-        run: pnpm --filter backend build
+        run: bun run --filter backend build
 
       - name: Legal pages match content templates
         run: |
-          pnpm --filter backend legal:build
+          bun run --filter backend legal:build
           test -z "$(git status --porcelain docs)" || {
-            echo "docs/ is stale. Run 'pnpm --filter backend legal:build' and commit the result.";
+            echo "docs/ is stale. Run 'bun run --filter backend legal:build' and commit the result.";
             git status --porcelain docs;
             exit 1;
           }
@@ -61,34 +79,38 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - name: Install pnpm and Node.js
-        uses: pnpm/setup@c9883cc79df532ad1a7b81bf9ab944ceb090d65c # v2.0.0
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
         with:
-          runtime: node@22
-          cache: true
+          bun-version-file: package.json
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
 
       - name: Lint
-        run: pnpm --filter frontend lint
+        run: bun run --filter frontend lint
 
       - name: Type check
-        run: pnpm --filter frontend typecheck
+        run: bun run --filter frontend typecheck
 
       - name: Test
-        run: pnpm --filter frontend exec jest --ci
+        run: cd frontend && bunx jest --ci
 
   format:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
 
-      - name: Install pnpm and Node.js
-        uses: pnpm/setup@c9883cc79df532ad1a7b81bf9ab944ceb090d65c # v2.0.0
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
         with:
-          runtime: node@22
-          cache: true
+          bun-version-file: package.json
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
 
       - name: Check formatting
-        run: pnpm format:check
+        run: bun run format:check
 
   commits:
     if: github.event_name == 'pull_request'
@@ -98,15 +120,17 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Install pnpm and Node.js
-        uses: pnpm/setup@c9883cc79df532ad1a7b81bf9ab944ceb090d65c # v2.0.0
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
         with:
-          runtime: node@22
-          cache: true
+          bun-version-file: package.json
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
 
       - name: Lint commit messages
         run: |
-          pnpm exec commitlint \
+          bunx commitlint \
             --from "${{ github.event.pull_request.base.sha }}" \
             --to "${{ github.event.pull_request.head.sha }}" \
             --verbose
@@ -116,11 +140,24 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - name: Install pnpm and Node.js
-        uses: pnpm/setup@c9883cc79df532ad1a7b81bf9ab944ceb090d65c # v2.0.0
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
         with:
-          runtime: node@22
-          cache: true
+          bun-version-file: package.json
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
 
       - name: Security audit
-        run: pnpm audit --audit-level=high
+        # Bun has no ignore list, so known/accepted advisories are filtered here.
+        # Keep this list in sync with SECURITY_AUDIT.md.
+        run: |
+          set -o pipefail
+          output=$(bun audit --audit-level=high || true)
+          echo "$output"
+          unknown=$(echo "$output" | grep -oE 'GHSA-[a-z0-9-]+' | sort -u \
+            | grep -vE '^GHSA-qr28-fpjm-wq7f$' || true)
+          if [ -n "$unknown" ]; then
+            echo "Unaccepted advisories: $unknown"
+            exit 1
+          fi

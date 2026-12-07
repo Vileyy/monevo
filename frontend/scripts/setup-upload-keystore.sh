@@ -2,7 +2,7 @@
 #
 # Create the Play upload keystore for Monevo (one time only).
 #
-#   pnpm --filter frontend keystore:setup
+#   bun run --filter frontend keystore:setup
 #
 # Writes (both gitignored, never commit them):
 #   credentials/monevo-upload.jks
@@ -13,7 +13,7 @@
 # Play App Signing the app can never be updated again.
 #
 # Non-interactive use (CI / scripted setup):
-#   MONEVO_KEYSTORE_PASSWORD=... MONEVO_KEY_PASSWORD=... pnpm keystore:setup
+#   MONEVO_KEYSTORE_PASSWORD=... MONEVO_KEY_PASSWORD=... bun run --filter frontend keystore:setup
 
 set -euo pipefail
 
@@ -118,4 +118,4 @@ say ''
 say 'Next:'
 say '  1. Back both files up (password manager + offline copy). Losing them blocks all future updates.'
 say '  2. Enable Play App Signing when you upload the first AAB (default for new apps).'
-say '  3. Build the release bundle:  pnpm --filter frontend android:aab'
+say '  3. Build the release bundle:  bun run --filter frontend android:aab'

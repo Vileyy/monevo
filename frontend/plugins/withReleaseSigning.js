@@ -8,7 +8,7 @@
  *   credentials/monevo-upload.jks
  *   credentials/keystore.properties
  *
- * Create them with `pnpm --filter frontend keystore:setup`.
+ * Create them with `bun run --filter frontend keystore:setup`.
  * Without them the plugin is a no-op, which keeps CI / EAS Build working.
  */
 const { withAppBuildGradle } = require('expo/config-plugins');

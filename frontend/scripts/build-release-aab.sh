@@ -2,7 +2,7 @@
 #
 # Build the Play-ready Android App Bundle (AAB).
 #
-#   pnpm --filter frontend android:aab
+#   bun run --filter frontend android:aab
 #
 # Steps: sanity-check the release env, regenerate android/ (so the release
 # signing plugin applies), run `bundleRelease`, print the artifact path/hash.
@@ -42,7 +42,7 @@ done
 
 cd "${PROJECT_DIR}"
 
-[ -f "${CREDENTIALS_FILE}" ] || fail "missing credentials/keystore.properties — run: pnpm keystore:setup"
+[ -f "${CREDENTIALS_FILE}" ] || fail "missing credentials/keystore.properties — run: bun run --filter frontend keystore:setup"
 
 if [ -f .env ]; then
   set -a
