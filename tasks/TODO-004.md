@@ -1,12 +1,12 @@
 +++
 id = "TODO-004"
 title = "Polish Transaction Details sheet UI"
-status = "wip"
+status = "done"
 prio = "P5"
 bucket = "Cleanup"
 area = "Transactions"
 agent = "Vileyy"
-commit = "WIP"
+commit = "cb833af"
 created = "2026-12-07"
 updated = "2026-12-07"
 +++
