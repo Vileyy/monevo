@@ -2,7 +2,7 @@
   "expo": {
     "name": "Monevo",
     "slug": "monevo",
-    "version": "1.0.6",
+    "version": "1.0.8",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "monevo",
@@ -35,8 +35,8 @@
         "android.permission.USE_BIOMETRIC",
         "android.permission.USE_FINGERPRINT"
       ],
-      "versionCode": 8,
-      "versionName": "1.0.6"
+      "versionCode": 10,
+      "versionName": "1.0.8"
     },
     "web": {
       "output": "static",
