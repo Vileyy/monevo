@@ -30,6 +30,7 @@ export const reminders: Record<string, string> = {
 
   'reminders.deleteTitle': 'Xóa nhắc nhở',
   'reminders.deleteMessage': 'Bạn có chắc muốn xóa "{title}"?',
+  'reminders.deleteError': 'Không thể xóa nhắc hóa đơn này. Vui lòng thử lại.',
   'reminders.deleteA11y': 'Xóa nhắc nhở {title}',
 
   'reminders.paidThisMonth': 'Đã trả trong tháng này',

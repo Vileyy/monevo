@@ -55,6 +55,27 @@ jest.mock('expo-notifications', () => ({
   },
 }));
 
+jest.mock('react-native-safe-area-context', () => ({
+  useSafeAreaInsets: jest.fn(() => ({ top: 0, bottom: 0, left: 0, right: 0 })),
+  SafeAreaView: 'SafeAreaView',
+  SafeAreaProvider: ({ children }) => children,
+}));
+
+global.IS_REACT_ACT_ENVIRONMENT = true;
+
+// react-test-renderer is deprecated in React 19 but remains the only renderer
+// available to this Jest setup; keep the warning out of the test output.
+const originalConsoleError = console.error.bind(console);
+console.error = (...args) => {
+  if (
+    typeof args[0] === 'string' &&
+    args[0].includes('react-test-renderer is deprecated')
+  ) {
+    return;
+  }
+  originalConsoleError(...args);
+};
+
 jest.mock('react-native', () => ({
   Platform: {
     OS: 'ios',
@@ -69,6 +90,9 @@ jest.mock('react-native', () => ({
   },
   View: 'View',
   Text: 'Text',
+  TextInput: 'TextInput',
+  Modal: 'Modal',
+  KeyboardAvoidingView: 'KeyboardAvoidingView',
   Pressable: 'Pressable',
   ScrollView: 'ScrollView',
   ActivityIndicator: 'ActivityIndicator',

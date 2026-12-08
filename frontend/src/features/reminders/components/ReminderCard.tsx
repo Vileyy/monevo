@@ -9,6 +9,7 @@ import { getReminderCategoryMeta } from '@/lib/reminders';
 import { Button, IconBadge } from '@/components/ui';
 import { hapticFeedback } from '@/lib/haptics';
 import { useDisplayCurrency } from '@/hooks/use-display-currency';
+import { useConfirm } from '@/hooks/use-confirm';
 import { useTranslation } from '@/i18n';
 
 export interface ReminderCardProps {
@@ -23,55 +24,57 @@ export const ReminderCard = memo(function ReminderCard({
   const { t } = useTranslation();
   useDisplayCurrency();
   const { payReminder, deleteReminder } = useReminderStore();
+  const { confirm, confirmDialog } = useConfirm();
   const meta = getReminderCategoryMeta(reminder.category);
 
   const handlePayPress = () => {
     hapticFeedback.light();
-    Alert.alert(
-      t('reminders.recordPaidTitle'),
-      t('reminders.recordPaidMessage', {
+    void confirm({
+      title: t('reminders.recordPaidTitle'),
+      message: t('reminders.recordPaidMessage', {
         amount: formatCurrency(reminder.amount),
         title: reminder.title,
       }),
-      [
-        { text: t('common.cancel'), style: 'cancel' },
-        {
-          text: t('reminders.markPaid'),
-          onPress: async () => {
-            try {
-              hapticFeedback.success();
-              await payReminder(reminder.id);
-              if (onPaySuccess) onPaySuccess();
-            } catch (error) {
-              hapticFeedback.error();
-              Alert.alert(
-                t('common.error'),
-                apiErrorMessage(error, t('reminders.recordPaymentError')),
-              );
-            }
-          },
-        },
-      ],
-    );
+      confirmLabel: t('reminders.markPaid'),
+      cancelLabel: t('common.cancel'),
+      icon: 'checkmark-circle-outline',
+      onConfirm: async () => {
+        try {
+          hapticFeedback.success();
+          await payReminder(reminder.id);
+          if (onPaySuccess) onPaySuccess();
+        } catch (error) {
+          hapticFeedback.error();
+          Alert.alert(
+            t('common.error'),
+            apiErrorMessage(error, t('reminders.recordPaymentError')),
+          );
+        }
+      },
+    });
   };
 
   const handleDeletePress = () => {
     hapticFeedback.light();
-    Alert.alert(
-      t('reminders.deleteTitle'),
-      t('reminders.deleteMessage', { title: reminder.title }),
-      [
-        { text: t('common.cancel'), style: 'cancel' },
-        {
-          text: t('common.delete'),
-          style: 'destructive',
-          onPress: () => {
-            hapticFeedback.warning();
-            void deleteReminder(reminder.id);
-          },
-        },
-      ],
-    );
+    void confirm({
+      title: t('reminders.deleteTitle'),
+      message: t('reminders.deleteMessage', { title: reminder.title }),
+      confirmLabel: t('common.delete'),
+      cancelLabel: t('common.cancel'),
+      destructive: true,
+      icon: 'trash-outline',
+      onConfirm: async () => {
+        try {
+          hapticFeedback.warning();
+          await deleteReminder(reminder.id);
+        } catch (error) {
+          Alert.alert(
+            t('common.error'),
+            apiErrorMessage(error, t('reminders.deleteError')),
+          );
+        }
+      },
+    });
   };
 
   // Human readable due date text in English
@@ -181,6 +184,7 @@ export const ReminderCard = memo(function ReminderCard({
           />
         </View>
       )}
+      {confirmDialog}
     </View>
   );
 });

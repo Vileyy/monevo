@@ -1,5 +1,5 @@
 import React, { memo } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, shadows, spacing, typography } from '@/theme';
 import { BudgetItem } from '@/store/budget.store';
@@ -8,6 +8,7 @@ import { CategoryIcon } from '@/components/ui';
 import { BudgetProgressBar } from './BudgetProgressBar';
 import { hapticFeedback } from '@/lib/haptics';
 import { useDisplayCurrency } from '@/hooks/use-display-currency';
+import { useConfirm } from '@/hooks/use-confirm';
 import { useTranslation } from '@/i18n';
 
 export interface BudgetCardProps {
@@ -23,6 +24,7 @@ export const BudgetCard = memo(function BudgetCard({
 }: BudgetCardProps) {
   const { t } = useTranslation();
   useDisplayCurrency();
+  const { confirm, confirmDialog } = useConfirm();
   const displayName = budget.category.name;
 
   const isOverBudget = budget.spent > budget.amount;
@@ -35,21 +37,18 @@ export const BudgetCard = memo(function BudgetCard({
 
   const handleDeletePress = () => {
     hapticFeedback.light();
-    Alert.alert(
-      t('budgets.deleteTitle'),
-      t('budgets.deleteMessage', { name: displayName }),
-      [
-        { text: t('common.cancel'), style: 'cancel' },
-        {
-          text: t('common.delete'),
-          style: 'destructive',
-          onPress: () => {
-            hapticFeedback.warning();
-            onDelete();
-          },
-        },
-      ],
-    );
+    void confirm({
+      title: t('budgets.deleteTitle'),
+      message: t('budgets.deleteMessage', { name: displayName }),
+      confirmLabel: t('common.delete'),
+      cancelLabel: t('common.cancel'),
+      destructive: true,
+      icon: 'trash-outline',
+      onConfirm: () => {
+        hapticFeedback.warning();
+        onDelete();
+      },
+    });
   };
 
   return (
@@ -122,6 +121,7 @@ export const BudgetCard = memo(function BudgetCard({
           </Text>
         </View>
       </View>
+      {confirmDialog}
     </View>
   );
 });

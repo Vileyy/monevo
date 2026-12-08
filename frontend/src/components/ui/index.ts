@@ -9,6 +9,7 @@ export * from './CategoryGlyph';
 export * from './CategoryIcon';
 export * from './WalletIcon';
 export * from './Modal';
+export * from './ConfirmDialog';
 export * from './Skeleton';
 export * from './EmptyState';
 export * from './StatCard';

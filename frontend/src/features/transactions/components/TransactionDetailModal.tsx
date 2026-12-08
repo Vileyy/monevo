@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,6 +9,7 @@ import { apiErrorMessage } from '@/lib/api-error';
 import { Transaction, useTransactionStore } from '@/store/transaction.store';
 import { useWalletStore } from '@/store/wallet.store';
 import { useTranslation } from '@/i18n';
+import { useConfirm } from '@/hooks/use-confirm';
 import {
   buildTransactionDetailRows,
   detailAmountSign,
@@ -29,7 +30,7 @@ export function TransactionDetailModal({
   const { deleteTransaction } = useTransactionStore();
   const { fetchWallets } = useWalletStore();
   const insets = useSafeAreaInsets();
-  const [isDeleting, setIsDeleting] = useState(false);
+  const { confirm, confirmDialog } = useConfirm();
 
   if (!transaction) return null;
 
@@ -38,32 +39,26 @@ export function TransactionDetailModal({
   const rows = buildTransactionDetailRows(transaction, { locale, translate });
 
   const handleDelete = () => {
-    Alert.alert(
-      translate('transactions.detail.deleteTitle'),
-      translate('transactions.detail.deleteMessage'),
-      [
-        { text: translate('common.cancel'), style: 'cancel' },
-        {
-          text: translate('common.delete'),
-          style: 'destructive',
-          onPress: async () => {
-            setIsDeleting(true);
-            try {
-              await deleteTransaction(transaction.id);
-              await fetchWallets();
-              onClose();
-            } catch (error) {
-              Alert.alert(
-                translate('transactions.error.title'),
-                apiErrorMessage(error, translate('transactions.error.delete')),
-              );
-            } finally {
-              setIsDeleting(false);
-            }
-          },
-        },
-      ],
-    );
+    void confirm({
+      title: translate('transactions.detail.deleteTitle'),
+      message: translate('transactions.detail.deleteMessage'),
+      confirmLabel: translate('common.delete'),
+      cancelLabel: translate('common.cancel'),
+      destructive: true,
+      icon: 'trash-outline',
+      onConfirm: async () => {
+        try {
+          await deleteTransaction(transaction.id);
+          await fetchWallets();
+          onClose();
+        } catch (error) {
+          Alert.alert(
+            translate('transactions.error.title'),
+            apiErrorMessage(error, translate('transactions.error.delete')),
+          );
+        }
+      },
+    });
   };
 
   return (
@@ -137,7 +132,6 @@ export function TransactionDetailModal({
             onPress={handleDelete}
             variant="ghost"
             size="md"
-            isLoading={isDeleting}
             leftIcon={
               <Ionicons name="trash-outline" size={18} color={colors.danger} />
             }
@@ -145,6 +139,7 @@ export function TransactionDetailModal({
           />
         </View>
       </View>
+      {confirmDialog}
     </Modal>
   );
 }
