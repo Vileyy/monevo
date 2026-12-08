@@ -1,14 +1,14 @@
 +++
 id = "TODO-005"
 title = "Replace native Alert dialogs with a themed confirm dialog"
-status = "wip"
+status = "done"
 prio = "P5"
 bucket = "Cleanup"
 area = "Mobile"
 agent = "Vileyy"
-commit = "WIP"
+commit = "74e3207"
 created = "2026-12-07"
-updated = "2026-12-07"
+updated = "2026-12-08"
 +++
 # TODO-005 · Replace native Alert dialogs with a themed confirm dialog
 

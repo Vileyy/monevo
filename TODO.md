@@ -2,13 +2,7 @@
 
 # Monevo roadmap
 
-_Generated 2026-12-08 · 5 tasks: 1 in progress · 3 open · 1 done_
-
-## In progress (1)
-
-| ID       | Prio | Bucket  | Title                                                     | Agent  | Since      |
-| -------- | ---- | ------- | --------------------------------------------------------- | ------ | ---------- |
-| TODO-005 | P5   | Cleanup | Replace native Alert dialogs with a themed confirm dialog | Vileyy | 2026-12-07 |
+_Generated 2026-12-08 · 5 tasks: 3 open · 2 done_
 
 ## Open (3)
 
@@ -18,8 +12,9 @@ _Generated 2026-12-08 · 5 tasks: 1 in progress · 3 open · 1 done_
 | TODO-002 | P5   | Architecture | Transactions | Receipt photo attachments for transactions |
 | TODO-003 | P4   | Hardening    | Mobile       | Offline caching and sync                   |
 
-## Done (1)
+## Done (2)
 
-| ID       | Prio | Bucket  | Title                               | Commit  |
-| -------- | ---- | ------- | ----------------------------------- | ------- |
-| TODO-004 | P5   | Cleanup | Polish Transaction Details sheet UI | cb833af |
+| ID       | Prio | Bucket  | Title                                                     | Commit  |
+| -------- | ---- | ------- | --------------------------------------------------------- | ------- |
+| TODO-004 | P5   | Cleanup | Polish Transaction Details sheet UI                       | cb833af |
+| TODO-005 | P5   | Cleanup | Replace native Alert dialogs with a themed confirm dialog | 74e3207 |
