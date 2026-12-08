@@ -42,6 +42,7 @@ import { deleteUserAccount } from '@/lib/account';
 import { resetSessionStores } from '@/lib/reset-session';
 import { apiErrorMessage } from '@/lib/api-error';
 import { useDisplayCurrency } from '@/hooks/use-display-currency';
+import { useConfirm } from '@/hooks/use-confirm';
 import { SUPPORTED_LANGUAGES, useTranslation } from '@/i18n';
 import { LanguagePickerModal } from '@/features/profile/components/LanguagePickerModal';
 
@@ -49,6 +50,7 @@ export default function ProfileScreen() {
   const router = useRouter();
   const tabBarSpace = useTabBarSpace();
   const { t, language } = useTranslation();
+  const { confirm, confirmDialog } = useConfirm();
   const { signOut } = useClerk();
   useDisplayCurrency();
   const user = useAuthStore((state) => state.user);
@@ -133,23 +135,24 @@ export default function ProfileScreen() {
   }, [currency]);
 
   const handleLogout = () => {
-    Alert.alert(t('profile.signOutTitle'), t('profile.signOutMessage'), [
-      { text: t('common.cancel'), style: 'cancel' },
-      {
-        text: t('profile.signOutConfirm'),
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await signOut();
-          } catch (e) {
-            console.warn('Clerk signOut error:', e);
-          }
-          resetSessionStores();
-          logout();
-          router.replace('/login');
-        },
+    void confirm({
+      title: t('profile.signOutTitle'),
+      message: t('profile.signOutMessage'),
+      confirmLabel: t('profile.signOutConfirm'),
+      cancelLabel: t('common.cancel'),
+      destructive: true,
+      icon: 'log-out-outline',
+      onConfirm: async () => {
+        try {
+          await signOut();
+        } catch (e) {
+          console.warn('Clerk signOut error:', e);
+        }
+        resetSessionStores();
+        logout();
+        router.replace('/login');
       },
-    ]);
+    });
   };
 
   const performAccountDeletion = async () => {
@@ -182,18 +185,15 @@ export default function ProfileScreen() {
   const handleDeleteAccount = () => {
     if (isDeletingAccount) return;
 
-    Alert.alert(
-      t('profile.deleteAccountTitle'),
-      t('profile.deleteAccountMessage'),
-      [
-        { text: t('common.cancel'), style: 'cancel' },
-        {
-          text: t('profile.deleteAccountConfirm'),
-          style: 'destructive',
-          onPress: () => void performAccountDeletion(),
-        },
-      ],
-    );
+    void confirm({
+      title: t('profile.deleteAccountTitle'),
+      message: t('profile.deleteAccountMessage'),
+      confirmLabel: t('profile.deleteAccountConfirm'),
+      cancelLabel: t('common.cancel'),
+      destructive: true,
+      icon: 'trash-outline',
+      onConfirm: () => performAccountDeletion(),
+    });
   };
 
   const displayEmail = useMemo(
@@ -467,6 +467,7 @@ export default function ProfileScreen() {
         visible={showBankSyncModal}
         onClose={() => setShowBankSyncModal(false)}
       />
+      {confirmDialog}
     </SafeAreaView>
   );
 }

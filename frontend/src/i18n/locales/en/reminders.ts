@@ -29,6 +29,7 @@ export const reminders: Record<string, string> = {
 
   'reminders.deleteTitle': 'Delete Reminder',
   'reminders.deleteMessage': 'Are you sure you want to delete "{title}"?',
+  'reminders.deleteError': 'Could not delete this reminder. Please try again.',
   'reminders.deleteA11y': 'Delete reminder {title}',
 
   'reminders.paidThisMonth': 'Paid this month',

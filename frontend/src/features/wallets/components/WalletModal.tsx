@@ -8,6 +8,7 @@ import { getCurrencyConfig } from '@/lib/currencies';
 import { apiErrorMessage } from '@/lib/api-error';
 import { useWalletStore, Wallet } from '@/store/wallet.store';
 import { useSettingsStore } from '@/store/settings.store';
+import { useConfirm } from '@/hooks/use-confirm';
 import { useTranslation } from '@/i18n';
 
 export interface WalletModalProps {
@@ -35,6 +36,7 @@ function WalletForm({
 }) {
   const { t } = useTranslation();
   const { createWallet, updateWallet, deleteWallet } = useWalletStore();
+  const { confirm, confirmDialog } = useConfirm();
   const currency = useSettingsStore((state) => state.currency);
   const currencySymbol = getCurrencyConfig(currency).symbol;
 
@@ -44,7 +46,6 @@ function WalletForm({
     walletToEdit ? formatAmountInput(walletToEdit.balance) : '',
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
 
   const handleSubmit = async () => {
     if (!name.trim()) {
@@ -78,33 +79,27 @@ function WalletForm({
   const handleDelete = () => {
     if (!walletToEdit) return;
 
-    Alert.alert(
-      t('wallets.deleteWallet'),
-      `${t('wallets.deleteConfirm', {
+    void confirm({
+      title: t('wallets.deleteWallet'),
+      message: `${t('wallets.deleteConfirm', {
         name: walletToEdit.name,
       })} ${t('wallets.deleteConfirmWarning')}`,
-      [
-        { text: t('common.cancel'), style: 'cancel' },
-        {
-          text: t('common.delete'),
-          style: 'destructive',
-          onPress: async () => {
-            setIsDeleting(true);
-            try {
-              await deleteWallet(walletToEdit.id);
-              onClose();
-            } catch (error) {
-              Alert.alert(
-                t('common.error'),
-                apiErrorMessage(error, t('wallets.deleteError')),
-              );
-            } finally {
-              setIsDeleting(false);
-            }
-          },
-        },
-      ],
-    );
+      confirmLabel: t('common.delete'),
+      cancelLabel: t('common.cancel'),
+      destructive: true,
+      icon: 'trash-outline',
+      onConfirm: async () => {
+        try {
+          await deleteWallet(walletToEdit.id);
+          onClose();
+        } catch (error) {
+          Alert.alert(
+            t('common.error'),
+            apiErrorMessage(error, t('wallets.deleteError')),
+          );
+        }
+      },
+    });
   };
 
   return (
@@ -183,10 +178,11 @@ function WalletForm({
           onPress={handleDelete}
           variant="danger"
           size="md"
-          isLoading={isDeleting}
           style={styles.deleteBtn}
         />
       )}
+
+      {confirmDialog}
     </View>
   );
 }
