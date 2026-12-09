@@ -1,0 +1,7 @@
+{
+  "name": "@monevo/bank-notification",
+  "version": "1.0.0",
+  "description": "Android notification listener that forwards bank app notifications to the Monevo JS layer.",
+  "main": "index.ts",
+  "private": true
+}

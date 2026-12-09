@@ -96,6 +96,11 @@ jest.mock('react-native', () => ({
   Pressable: 'Pressable',
   ScrollView: 'ScrollView',
   ActivityIndicator: 'ActivityIndicator',
+  Linking: {
+    openSettings: jest.fn().mockResolvedValue(undefined),
+    sendIntent: jest.fn().mockResolvedValue(undefined),
+    openURL: jest.fn().mockResolvedValue(true),
+  },
 }));
 
 jest.mock('@clerk/expo', () => ({

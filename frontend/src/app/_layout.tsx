@@ -25,6 +25,7 @@ import { useBankSyncStore } from '@/store/bank-sync.store';
 import {
   setupBankSyncNotificationHandler,
   setupNativeBankNotificationListener,
+  syncAllowedBankPackages,
 } from '@/features/bank-sync/services/notificationListener';
 import {
   analytics,
@@ -110,6 +111,9 @@ export default function RootLayout() {
 
   useEffect(() => {
     try {
+      // Android only: persist the bank allowlist before the user opens the
+      // notification-access screen, even when they are not signed in yet.
+      syncAllowedBankPackages();
       void initNotifications();
       void Promise.all([
         restoreSession(),
