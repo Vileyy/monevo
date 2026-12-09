@@ -19,6 +19,8 @@ frontend/android
 frontend/ios
 frontend/.expo
 frontend/expo-env.d.ts
+# local Expo module build output
+frontend/modules/*/android/build
 
 # binary / design assets
 frontend/assets

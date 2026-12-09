@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+  <!--
+    Declares the notification listener that lets Monevo read balance-change
+    notifications posted by banking apps the user explicitly allows.
+
+    The service must be declared with BIND_NOTIFICATION_LISTENER_SERVICE and the
+    NotificationListenerService intent filter, otherwise Android never lists the
+    app under Settings > Notification access (users cannot grant the permission).
+  -->
+  <application>
+    <service
+      android:name=".BankNotificationListenerService"
+      android:label="Monevo"
+      android:exported="false"
+      android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+      <intent-filter>
+        <action android:name="android.service.notification.NotificationListenerService" />
+      </intent-filter>
+    </service>
+  </application>
+</manifest>

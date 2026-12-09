@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import {
   Alert,
+  Platform,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -357,19 +358,21 @@ export default function ProfileScreen() {
             onPress={() => setShowCategoryModal(true)}
           />
           <View style={styles.rowDivider} />
-          <SettingsRow
-            icon="notifications-circle-outline"
-            iconColor={colors.primary}
-            iconBgColor={colors.primaryMuted}
-            title={t('profile.bankSync')}
-            subtitle={t('profile.bankSyncSubtitle')}
-            value={
-              bankSyncEnabled
-                ? t('profile.bankSyncActive')
-                : t('profile.bankSyncOff')
-            }
-            onPress={() => setShowBankSyncModal(true)}
-          />
+          {Platform.OS === 'android' && (
+            <SettingsRow
+              icon="notifications-circle-outline"
+              iconColor={colors.primary}
+              iconBgColor={colors.primaryMuted}
+              title={t('profile.bankSync')}
+              subtitle={t('profile.bankSyncSubtitle')}
+              value={
+                bankSyncEnabled
+                  ? t('profile.bankSyncActive')
+                  : t('profile.bankSyncOff')
+              }
+              onPress={() => setShowBankSyncModal(true)}
+            />
+          )}
         </Card>
 
         {/* Session Section */}

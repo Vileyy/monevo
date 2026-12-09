@@ -914,6 +914,28 @@ export function renderPrivacyPolicy(options: LegalPageOptions): string {
           card numbers, and we do not move money.
         </p>
 
+        <h3>Bank notifications (optional, Android only)</h3>
+        <p>
+          Bank notification sync is off until you turn it on and grant the
+          Android "Notification access" permission. With that permission,
+          ${appName} reads only notifications posted by the banking apps listed
+          in the app, and only after you select them. From those notifications
+          we read the banking app's name, the title, the message text and the
+          time it was posted.
+        </p>
+        <p>
+          This text is processed on your device to detect the amount, direction
+          (money in or out) and note of a bank transaction. Depending on your
+          settings, the detected transaction is saved automatically or shown to
+          you for confirmation first. Only the resulting transaction you save
+          — amount, direction, note, date and bank name — is stored with your
+          account; the raw notification text stays on your device, is never sent
+          to our servers, and is discarded once it is processed or you dismiss
+          the pending transaction. We do not read notifications from apps you
+          did not select, and notification content is never used for advertising
+          or sold.
+        </p>
+
         <h3>Usage and analytics data</h3>
         <p>
           We use PostHog to understand how the app is used and to fix what is
@@ -970,6 +992,10 @@ export function renderPrivacyPolicy(options: LegalPageOptions): string {
           <li>To create and secure your account and sign you in.</li>
           <li>To store and display the financial records you enter.</li>
           <li>To schedule bill reminder notifications you enable.</li>
+          <li>
+            To detect transactions from the bank notifications you choose to
+            sync, on your device.
+          </li>
           <li>To understand which features are used and improve the Service.</li>
           <li>To detect, diagnose and fix errors and abuse.</li>
           <li>To respond to support and privacy requests.</li>
@@ -992,8 +1018,8 @@ export function renderPrivacyPolicy(options: LegalPageOptions): string {
             you signed up for.
           </li>
           <li>
-            <strong>Consent</strong> — for notifications, which you can withdraw
-            at any time.
+            <strong>Consent</strong> — for notifications and, separately, for
+            bank notification access, which you can withdraw at any time.
           </li>
           <li>
             <strong>Legitimate interests</strong> — to keep the Service secure,
@@ -1072,6 +1098,14 @@ export function renderPrivacyPolicy(options: LegalPageOptions): string {
                 <td>While your account exists. Deleted when you delete your account.</td>
               </tr>
               <tr>
+                <td>Raw bank notification text</td>
+                <td>
+                  Stays on your device and is discarded once processed, or when
+                  you dismiss the pending transaction or turn off bank
+                  notification sync.
+                </td>
+              </tr>
+              <tr>
                 <td>Guest (temporary) accounts</td>
                 <td>Deleted automatically 14 days after the account is created.</td>
               </tr>
@@ -1109,6 +1143,10 @@ export function renderPrivacyPolicy(options: LegalPageOptions): string {
           <li>Correct inaccurate account information.</li>
           <li>Delete your account and associated data.</li>
           <li>Withdraw consent, for example by disabling notifications.</li>
+          <li>
+            Stop bank notification sync at any time in the app, or revoke
+            "Notification access" for ${appName} in Android settings.
+          </li>
           <li>Opt out of product analytics.</li>
           <li>Object to or restrict certain processing.</li>
           <li>Complain to your local data protection authority.</li>

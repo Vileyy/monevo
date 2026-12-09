@@ -2,7 +2,7 @@
 
 # Monevo roadmap
 
-_Generated 2026-12-08 · 5 tasks: 3 open · 2 done_
+_Generated 2026-12-09 · 5 tasks: 3 open · 2 done_
 
 ## Open (3)
 
