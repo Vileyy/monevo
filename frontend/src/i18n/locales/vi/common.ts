@@ -68,6 +68,18 @@ export const common: Record<string, string> = {
   'common.amount': 'Số tiền',
   'app.tagline': 'TÀI CHÍNH CÁ NHÂN',
 
+  // In-app update prompt
+  'update.title': 'Có bản cập nhật',
+  'update.requiredTitle': 'Cần cập nhật',
+  'update.message':
+    'Đã có phiên bản mới của Monevo trên CH Play. Cập nhật để nhận các bản sửa lỗi mới nhất.',
+  'update.requiredMessage':
+    'Phiên bản này không còn được hỗ trợ. Hãy cập nhật để tiếp tục dùng Monevo.',
+  'update.installed': 'Đang dùng',
+  'update.latest': 'Bản trên CH Play',
+  'update.action': 'Cập nhật ngay',
+  'update.later': 'Để sau',
+
   // Currency names
   'currency.VND.name': 'Đồng Việt Nam',
   'currency.USD.name': 'Đô la Mỹ',

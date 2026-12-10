@@ -1,12 +1,12 @@
 +++
 id = "TODO-006"
 title = "Add in-app update prompt driven by an API version endpoint"
-status = "open"
+status = "wip"
 prio = "P5"
 bucket = "Architecture"
 area = "Mobile"
-agent = ""
-commit = ""
+agent = "Vileyy"
+commit = "WIP"
 created = "2026-12-10"
 updated = "2026-12-10"
 +++

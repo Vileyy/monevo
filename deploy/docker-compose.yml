@@ -41,6 +41,12 @@ services:
       PASSWORD_AUTH_ENABLED: ${PASSWORD_AUTH_ENABLED:-false}
       GUEST_ACCESS_ENABLED: ${GUEST_ACCESS_ENABLED:-true}
       GUEST_RETENTION_DAYS: ${GUEST_RETENTION_DAYS:-14}
+      # In-app update prompt: versionCode of the newest AAB on the Play Store
+      # and the oldest build still allowed to run (0 = no floor / not configured).
+      LATEST_BUILD: ${LATEST_BUILD:-0}
+      LATEST_VERSION: ${LATEST_VERSION:-}
+      MIN_BUILD: ${MIN_BUILD:-0}
+      PLAY_STORE_URL: ${PLAY_STORE_URL:-}
       LEGAL_APP_NAME: ${LEGAL_APP_NAME:-Monevo}
       LEGAL_CONTACT_EMAIL: ${LEGAL_CONTACT_EMAIL:-doanquochieu2104@gmail.com}
       LEGAL_LAST_UPDATED: ${LEGAL_LAST_UPDATED:-2026-10-25}

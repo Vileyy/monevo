@@ -37,6 +37,8 @@ import { tokenCache } from '@/lib/token-cache';
 import { initNotifications } from '@/lib/notifications';
 import { CLERK_LOAD_TIMEOUT_MS, shouldWaitForClerk } from '@/lib/startup';
 import { buildClerkProfileUpdates } from '@/features/auth/utils/clerk-profile';
+import { UpdateDialog } from '@/components/ui';
+import { useAppUpdate } from '@/hooks/use-app-update';
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -90,6 +92,29 @@ function StartupGate({ children }: { children: React.ReactNode }) {
       <AnimatedSplashOverlay clerkReady={clerkReady} />
       {clerkReady ? children : null}
     </>
+  );
+}
+
+/**
+ * Checks the API once per launch for a newer build on the Play Store. Mounted
+ * inside the themed tree so the dialog inherits the app's styling.
+ */
+function AppUpdatePrompt() {
+  const isHydrated = useAuthStore((state) => state.isHydrated);
+  const { visible, decision, installedLabel, latestLabel, openStore, dismiss } =
+    useAppUpdate(isHydrated);
+
+  if (!decision) return null;
+
+  return (
+    <UpdateDialog
+      visible={visible}
+      required={decision.required}
+      installedLabel={installedLabel}
+      latestLabel={latestLabel}
+      onUpdate={openStore}
+      onDismiss={dismiss}
+    />
   );
 }
 
@@ -218,6 +243,7 @@ export default function RootLayout() {
             options={{ presentation: 'modal' }}
           />
         </Stack>
+        <AppUpdatePrompt />
       </ErrorBoundary>
     </ThemeProvider>
   );
