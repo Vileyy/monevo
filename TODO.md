@@ -2,15 +2,16 @@
 
 # Monevo roadmap
 
-_Generated 2026-12-09 · 5 tasks: 3 open · 2 done_
+_Generated 2026-12-10 · 6 tasks: 4 open · 2 done_
 
-## Open (3)
+## Open (4)
 
-| ID       | Prio | Bucket       | Area         | Title                                      |
-| -------- | ---- | ------------ | ------------ | ------------------------------------------ |
-| TODO-001 | P6   | Architecture | Insights     | Export transactions to CSV                 |
-| TODO-002 | P5   | Architecture | Transactions | Receipt photo attachments for transactions |
-| TODO-003 | P4   | Hardening    | Mobile       | Offline caching and sync                   |
+| ID       | Prio | Bucket       | Area         | Title                                                      |
+| -------- | ---- | ------------ | ------------ | ---------------------------------------------------------- |
+| TODO-001 | P6   | Architecture | Insights     | Export transactions to CSV                                 |
+| TODO-002 | P5   | Architecture | Transactions | Receipt photo attachments for transactions                 |
+| TODO-006 | P5   | Architecture | Mobile       | Add in-app update prompt driven by an API version endpoint |
+| TODO-003 | P4   | Hardening    | Mobile       | Offline caching and sync                                   |
 
 ## Done (2)
 
