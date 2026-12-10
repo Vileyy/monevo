@@ -15,6 +15,7 @@ import { BudgetsModule } from './budgets/budgets.module';
 import { RemindersModule } from './reminders/reminders.module';
 import { LegalModule } from './legal/legal.module';
 import { CurrencyModule } from './currency/currency.module';
+import { AppVersionModule } from './app-version/app-version.module';
 
 @Module({
   imports: [
@@ -43,6 +44,7 @@ import { CurrencyModule } from './currency/currency.module';
     RemindersModule,
     LegalModule,
     CurrencyModule,
+    AppVersionModule,
   ],
   controllers: [AppController],
   providers: [

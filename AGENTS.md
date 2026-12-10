@@ -71,7 +71,7 @@ The `.pem` sits next to the `Project/` folder. Do not commit it. Do not copy it 
 Expo  →  Axios EXPO_PUBLIC_API_URL (https://<API_DOMAIN>)
       →  Caddy :443 (Let's Encrypt, HTTP→HTTPS redirect)
       →  api:3000 (Nest, bound to 127.0.0.1 on the host)
-      →  JWT guard (public: /auth/register, /auth/login, /auth/clerk, /auth/guest, /health, /currency/rates, /legal/*)
+      →  JWT guard (public: /auth/register, /auth/login, /auth/clerk, /auth/guest, /health, /app/version, /currency/rates, /legal/*)
       →  Prisma  →  postgres container (Docker hostname: postgres)
 ```
 
@@ -94,12 +94,12 @@ Login returns `{ user, accessToken }`. The token is persisted in SecureStore
 
 ## 6. Env files
 
-| File            | Where | Role                                                                                                                                                      |
-| --------------- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `frontend/.env` | Mac   | `EXPO_PUBLIC_API_URL=https://<API_DOMAIN>` — restart Expo after edits                                                                                     |
-| `deploy/.env`   | EC2   | `POSTGRES_*`, `JWT_SECRET`, `API_DOMAIN`, `ACME_EMAIL`, `SWAGGER_ENABLED`, `PASSWORD_AUTH_ENABLED`, `GUEST_ACCESS_ENABLED`, `DEMO_*` — Compose reads this |
-| Root `.env`     | Mac   | Local Prisma (`prisma+postgres://...`) — **not** for EC2                                                                                                  |
-| `backend/.env`  | Mac   | Local DB if used                                                                                                                                          |
+| File            | Where | Role                                                                                                                                                                                                     |
+| --------------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `frontend/.env` | Mac   | `EXPO_PUBLIC_API_URL=https://<API_DOMAIN>` — restart Expo after edits                                                                                                                                    |
+| `deploy/.env`   | EC2   | `POSTGRES_*`, `JWT_SECRET`, `API_DOMAIN`, `ACME_EMAIL`, `SWAGGER_ENABLED`, `PASSWORD_AUTH_ENABLED`, `GUEST_ACCESS_ENABLED`, `LATEST_BUILD`, `LATEST_VERSION`, `MIN_BUILD`, `DEMO_*` — Compose reads this |
+| Root `.env`     | Mac   | Local Prisma (`prisma+postgres://...`) — **not** for EC2                                                                                                                                                 |
+| `backend/.env`  | Mac   | Local DB if used                                                                                                                                                                                         |
 
 Compose **builds** `DATABASE_URL`. Do not copy the root `.env` to the server.
 
@@ -263,6 +263,13 @@ bun run --filter frontend keystore:setup        # once: credentials/monevo-uploa
 bun run --filter frontend android:aab           # prebuild + bundleRelease -> android/app/build/outputs/bundle/release/app-release.aab
 bun run --filter frontend android:aab --version-code 2 --version-name 1.0.1   # bump for every upload
 ```
+
+- **Release order for the in-app update prompt** (`GET /app/version`, TODO-006): upload the
+  AAB first, wait until Play shows it to the testing track (usually 15–60 min), and only then
+  raise `LATEST_BUILD` (and usually `LATEST_VERSION`) in `deploy/.env` and restart the `api`
+  container — `docker compose -f deploy/docker-compose.yml up -d api`. Bumping before Play
+  publishes sends testers to a listing that still offers the old build. Leave `LATEST_BUILD=0`
+  to switch the prompt off; set `MIN_BUILD` only for a build that must not keep running.
 
 - Signing is injected by `plugins/withReleaseSigning.js` (registered in `app.json`). It reads
   `credentials/keystore.properties`; if the file is absent the release falls back to the **debug**

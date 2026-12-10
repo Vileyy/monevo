@@ -69,6 +69,18 @@ export const common: Record<string, string> = {
   'common.amount': 'Amount',
   'app.tagline': 'PERSONAL FINANCE',
 
+  // In-app update prompt
+  'update.title': 'Update available',
+  'update.requiredTitle': 'Update required',
+  'update.message':
+    'A newer version of Monevo is on the Play Store. Update to pick up the latest fixes.',
+  'update.requiredMessage':
+    'This version is no longer supported. Update to keep using Monevo.',
+  'update.installed': 'Installed',
+  'update.latest': 'On the Play Store',
+  'update.action': 'Update now',
+  'update.later': 'Later',
+
   // Currency names
   'currency.VND.name': 'Vietnamese Dong',
   'currency.USD.name': 'US Dollar',
