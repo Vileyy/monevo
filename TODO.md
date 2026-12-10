@@ -2,13 +2,7 @@
 
 # Monevo roadmap
 
-_Generated 2026-12-10 · 6 tasks: 1 in progress · 3 open · 2 done_
-
-## In progress (1)
-
-| ID       | Prio | Bucket       | Title                                                      | Agent  | Since      |
-| -------- | ---- | ------------ | ---------------------------------------------------------- | ------ | ---------- |
-| TODO-006 | P5   | Architecture | Add in-app update prompt driven by an API version endpoint | Vileyy | 2026-12-10 |
+_Generated 2026-12-10 · 6 tasks: 3 open · 3 done_
 
 ## Open (3)
 
@@ -18,9 +12,10 @@ _Generated 2026-12-10 · 6 tasks: 1 in progress · 3 open · 2 done_
 | TODO-002 | P5   | Architecture | Transactions | Receipt photo attachments for transactions |
 | TODO-003 | P4   | Hardening    | Mobile       | Offline caching and sync                   |
 
-## Done (2)
+## Done (3)
 
-| ID       | Prio | Bucket  | Title                                                     | Commit  |
-| -------- | ---- | ------- | --------------------------------------------------------- | ------- |
-| TODO-004 | P5   | Cleanup | Polish Transaction Details sheet UI                       | cb833af |
-| TODO-005 | P5   | Cleanup | Replace native Alert dialogs with a themed confirm dialog | 74e3207 |
+| ID       | Prio | Bucket       | Title                                                      | Commit  |
+| -------- | ---- | ------------ | ---------------------------------------------------------- | ------- |
+| TODO-004 | P5   | Cleanup      | Polish Transaction Details sheet UI                        | cb833af |
+| TODO-005 | P5   | Cleanup      | Replace native Alert dialogs with a themed confirm dialog  | 74e3207 |
+| TODO-006 | P5   | Architecture | Add in-app update prompt driven by an API version endpoint | 2bdd672 |
