@@ -1,15 +1,71 @@
-import React, { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { ReactNode, useMemo, useState } from 'react';
+import {
+  LayoutChangeEvent,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, shadows, spacing, typography } from '@/theme';
 import { useTranslation } from '@/i18n';
 
 const BAR_HEIGHT = 62;
 
+/** Extra breathing room between the bar and the system home indicator. */
+const BAR_BOTTOM_GAP = spacing.sm;
+
+/** Vertical offsets that fake the bar's soft drop shadow inside the SVG. */
+const SHADOW_LAYERS = [1, 2, 3, 4, 5, 6];
+
+/** Extra canvas height so the fake shadow is not clipped at the bar's edge. */
+const BAR_SHADOW_SPREAD = 8;
+
+/**
+ * Rounded bar outline with a concave V notch scooped out of the top edge, so
+ * the floating centre button sits at the bottom of the dip. Values are in bar
+ * pixels.
+ */
+function buildBarPath(width: number, height: number) {
+  const radius = height / 2;
+  const centerX = width / 2;
+  const notchHalfWidth = Math.min(56, width * 0.17);
+  const notchDepth = height * 0.62;
+
+  const leftShoulderX = centerX - notchHalfWidth;
+  const rightShoulderX = centerX + notchHalfWidth;
+
+  return [
+    `M ${radius} 0`,
+    `H ${leftShoulderX}`,
+    `C ${leftShoulderX + notchHalfWidth * 0.43} 0 ${
+      centerX - notchHalfWidth * 0.39
+    } ${notchDepth} ${centerX} ${notchDepth}`,
+    `C ${centerX + notchHalfWidth * 0.39} ${notchDepth} ${
+      rightShoulderX - notchHalfWidth * 0.43
+    } 0 ${rightShoulderX} 0`,
+    `H ${width - radius}`,
+    `A ${radius} ${radius} 0 0 1 ${width} ${radius}`,
+    `V ${height - radius}`,
+    `A ${radius} ${radius} 0 0 1 ${width - radius} ${height}`,
+    `H ${radius}`,
+    `A ${radius} ${radius} 0 0 1 0 ${height - radius}`,
+    `V ${radius}`,
+    `A ${radius} ${radius} 0 0 1 ${radius} 0`,
+    'Z',
+  ].join(' ');
+}
+
 /** Space covered by the floating bar, so scroll content can clear it. */
 export function useTabBarSpace() {
   const insets = useSafeAreaInsets();
-  return BAR_HEIGHT + spacing.xl + Math.max(insets.bottom, spacing.sm);
+  return (
+    BAR_HEIGHT +
+    spacing.xl +
+    Math.max(insets.bottom, spacing.sm) +
+    BAR_BOTTOM_GAP
+  );
 }
 
 interface TabBarRoute {
@@ -50,12 +106,19 @@ export function FloatingTabBar({
   state,
   descriptors,
   navigation,
-  insets,
 }: FloatingTabBarProps) {
   const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
+  const [barWidth, setBarWidth] = useState(0);
+  const barPath = useMemo(() => buildBarPath(barWidth, BAR_HEIGHT), [barWidth]);
   const centerIndex = state.routes.findIndex(
     (route) => route.name === CENTER_ROUTE,
   );
+
+  const handleBarLayout = (event: LayoutChangeEvent) => {
+    const nextWidth = event.nativeEvent.layout.width;
+    setBarWidth((current) => (current === nextWidth ? current : nextWidth));
+  };
 
   const handlePress = (route: TabBarRoute, focused: boolean) => {
     const event = navigation.emit({
@@ -80,10 +143,38 @@ export function FloatingTabBar({
       pointerEvents="box-none"
       style={[
         styles.wrapper,
-        { paddingBottom: Math.max(insets.bottom, spacing.sm) },
+        {
+          paddingBottom: Math.max(insets.bottom, spacing.sm) + BAR_BOTTOM_GAP,
+        },
       ]}
     >
-      <View style={styles.bar}>
+      <View style={styles.bar} onLayout={handleBarLayout}>
+        {barWidth > 0 ? (
+          <Svg
+            width={barWidth}
+            height={BAR_HEIGHT + BAR_SHADOW_SPREAD}
+            style={styles.barCanvas}
+            pointerEvents="none"
+          >
+            {SHADOW_LAYERS.map((dy) => (
+              <Path
+                key={dy}
+                d={barPath}
+                fill={colors.text}
+                fillOpacity={0.012}
+                transform={`translate(0, ${dy})`}
+              />
+            ))}
+            <Path
+              d={barPath}
+              fill={colors.surface}
+              stroke={colors.borderLight}
+              strokeWidth={1}
+            />
+          </Svg>
+        ) : (
+          <View style={styles.barFallback} pointerEvents="none" />
+        )}
         {state.routes.map((route, index) => {
           const options = descriptors[route.key]?.options ?? {};
           const focused = state.index === index;
@@ -171,12 +262,23 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     height: BAR_HEIGHT,
-    borderRadius: 31,
+    paddingHorizontal: spacing.xl,
+  },
+  barFallback: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: BAR_HEIGHT,
+    borderRadius: BAR_HEIGHT / 2,
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.borderLight,
-    paddingHorizontal: spacing.xs,
-    ...shadows.md,
+  },
+  barCanvas: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
   },
   item: {
     flex: 1,
@@ -207,7 +309,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     right: 0,
-    top: 4,
+    top: 2,
     alignItems: 'center',
     pointerEvents: 'box-none',
   },
