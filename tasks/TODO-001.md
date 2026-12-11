@@ -1,12 +1,12 @@
 +++
 id = "TODO-001"
 title = "Export transactions to CSV"
-status = "wip"
+status = "done"
 prio = "P6"
 bucket = "Architecture"
 area = "Insights"
 agent = "Vileyy"
-commit = "WIP"
+commit = "e276616"
 created = "2026-12-06"
 updated = "2026-12-11"
 +++
