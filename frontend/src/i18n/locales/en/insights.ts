@@ -6,6 +6,15 @@ export const insights: Record<string, string> = {
 
   // Analytics
   'insights.changeDateRange': 'Change date range',
+  'insights.exportCsv': 'Export CSV',
+  'insights.exportCsvHint':
+    'Saves these transactions to a CSV file you can share or keep',
+  'insights.exportEmptyTitle': 'Nothing to export',
+  'insights.exportEmptyMessage':
+    'There are no transactions in the selected date range.',
+  'insights.exportFailedTitle': 'Export failed',
+  'insights.exportFailedMessage':
+    'The CSV file could not be created. Please try again.',
   'insights.income': 'Income',
   'insights.expenses': 'Expenses',
   'insights.noExpenseTitle': 'No Expense Records',

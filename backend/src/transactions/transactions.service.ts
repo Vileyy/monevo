@@ -3,6 +3,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { Readable } from 'stream';
 import { Prisma } from '../../generated/prisma/client';
 import {
   assertBalanceAfterChange,
@@ -12,6 +13,16 @@ import { PrismaService } from '../prisma/prisma.service';
 import { CreateTransactionDto } from './dto/create-transaction.dto';
 import { UpdateTransactionDto } from './dto/update-transaction.dto';
 import { QueryTransactionDto } from './dto/query-transaction.dto';
+import { ExportTransactionsDto } from './dto/export-transactions.dto';
+import {
+  createCsvRowFormatter,
+  csvMoneyFormat,
+  TRANSACTION_CSV_BOM,
+  TRANSACTION_CSV_HEADER,
+} from './transaction-csv';
+
+/** Rows fetched per round-trip while streaming the export. */
+export const TRANSACTION_EXPORT_BATCH_SIZE = 500;
 
 @Injectable()
 export class TransactionsService {
@@ -140,6 +151,55 @@ export class TransactionsService {
       totalExpense: expense._sum.amount ?? 0,
       count: income._count._all + expense._count._all,
     };
+  }
+
+  /**
+   * Streams the user's transactions as CSV so a large history never sits in
+   * memory at once. Same filters as the list endpoint; amounts are converted
+   * from the stored VND into the caller's display currency.
+   */
+  async *exportCsv(
+    userId: string,
+    queryDto: ExportTransactionsDto,
+  ): AsyncGenerator<string> {
+    const where = this.buildWhere(userId, queryDto);
+    const toCsvRow = createCsvRowFormatter({
+      money: csvMoneyFormat(queryDto.currency, queryDto.rate),
+      timeZone: queryDto.timeZone,
+    });
+
+    yield `${TRANSACTION_CSV_BOM}${TRANSACTION_CSV_HEADER}\n`;
+
+    let cursor: string | undefined;
+    for (;;) {
+      const batch = await this.prisma.transaction.findMany({
+        where,
+        // Deterministic order shared by the cursor, so no row repeats or skips.
+        orderBy: [{ date: 'asc' }, { id: 'asc' }],
+        take: TRANSACTION_EXPORT_BATCH_SIZE,
+        ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
+        select: {
+          id: true,
+          amount: true,
+          type: true,
+          note: true,
+          date: true,
+          wallet: { select: { name: true } },
+          category: { select: { name: true } },
+        },
+      });
+
+      if (batch.length === 0) return;
+      yield batch.map((row) => `${toCsvRow(row)}\n`).join('');
+
+      if (batch.length < TRANSACTION_EXPORT_BATCH_SIZE) return;
+      cursor = batch[batch.length - 1].id;
+    }
+  }
+
+  /** Readable wrapper the controller hands to `StreamableFile`. */
+  exportCsvStream(userId: string, queryDto: ExportTransactionsDto): Readable {
+    return Readable.from(this.exportCsv(userId, queryDto));
   }
 
   private buildWhere(

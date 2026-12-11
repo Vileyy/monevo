@@ -54,10 +54,12 @@ monevo/
 SSH:
 
 ```bash
-ssh -i /Users/viley/Viley/Project/monevo-ec2.pem ec2-user@<PUBLIC_IP>
+ssh -i /Users/viley/Viley/Project/Monevo-data/monevo-ec2.pem ec2-user@<PUBLIC_IP>
 ```
 
-The `.pem` sits next to the `Project/` folder. Do not commit it. Do not copy it into `monevo/`.
+The `.pem` lives in `/Users/viley/Viley/Project/Monevo-data/` (next to `env_be.txt`,
+`keystore.txt`), **not** inside `monevo/`. Do not commit it. The current instance answers on
+`3.24.68.57` (a stopped/started instance gets a new public IP).
 
 ## 4b. Branch policy
 

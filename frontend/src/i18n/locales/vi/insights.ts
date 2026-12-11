@@ -6,6 +6,14 @@ export const insights: Record<string, string> = {
 
   // Analytics
   'insights.changeDateRange': 'Đổi khoảng thời gian',
+  'insights.exportCsv': 'Xuất CSV',
+  'insights.exportCsvHint':
+    'Lưu các giao dịch này thành tệp CSV để chia sẻ hoặc cất giữ',
+  'insights.exportEmptyTitle': 'Không có gì để xuất',
+  'insights.exportEmptyMessage':
+    'Không có giao dịch nào trong khoảng thời gian đã chọn.',
+  'insights.exportFailedTitle': 'Xuất thất bại',
+  'insights.exportFailedMessage': 'Không thể tạo tệp CSV. Vui lòng thử lại.',
   'insights.income': 'Thu nhập',
   'insights.expenses': 'Chi tiêu',
   'insights.noExpenseTitle': 'Chưa có khoản chi',

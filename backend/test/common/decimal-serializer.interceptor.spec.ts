@@ -1,3 +1,4 @@
+import { StreamableFile } from '@nestjs/common';
 import { of } from 'rxjs';
 import { Prisma } from '../../generated/prisma/client';
 import { DecimalSerializerInterceptor } from '../../src/common/interceptors/decimal-serializer.interceptor';
@@ -32,5 +33,13 @@ describe('DecimalSerializerInterceptor', () => {
     await expect(
       run([new Prisma.Decimal('1.10'), new Prisma.Decimal('2.20')]),
     ).resolves.toEqual([1.1, 2.2]);
+  });
+
+  it('passes StreamableFile responses through untouched', async () => {
+    const file = new StreamableFile(Buffer.from('Date,Type\n'));
+
+    const result = await run(file);
+
+    expect(result).toBe(file);
   });
 });
