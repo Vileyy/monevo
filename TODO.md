@@ -2,13 +2,18 @@
 
 # Monevo roadmap
 
-_Generated 2026-12-10 · 6 tasks: 3 open · 3 done_
+_Generated 2026-12-11 · 6 tasks: 1 in progress · 2 open · 3 done_
 
-## Open (3)
+## In progress (1)
+
+| ID       | Prio | Bucket       | Title                      | Agent  | Since      |
+| -------- | ---- | ------------ | -------------------------- | ------ | ---------- |
+| TODO-001 | P6   | Architecture | Export transactions to CSV | Vileyy | 2026-12-11 |
+
+## Open (2)
 
 | ID       | Prio | Bucket       | Area         | Title                                      |
 | -------- | ---- | ------------ | ------------ | ------------------------------------------ |
-| TODO-001 | P6   | Architecture | Insights     | Export transactions to CSV                 |
 | TODO-002 | P5   | Architecture | Transactions | Receipt photo attachments for transactions |
 | TODO-003 | P4   | Hardening    | Mobile       | Offline caching and sync                   |
 

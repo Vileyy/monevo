@@ -194,6 +194,127 @@ describe('TransactionsService', () => {
     });
   });
 
+  describe('exportCsv', () => {
+    it('streams a UTF-8 BOM header and the scoped rows', async () => {
+      const findMany = jest
+        .spyOn(prismaService.transaction, 'findMany')
+        .mockResolvedValue([
+          {
+            id: 't1',
+            amount: '45000',
+            type: 'EXPENSE',
+            note: 'Phở sáng',
+            date: new Date('2026-12-01T03:00:00.000Z'),
+            wallet: { name: 'Cash' },
+            category: { name: 'Food' },
+          },
+        ] as any);
+
+      const chunks: string[] = [];
+      for await (const chunk of service.exportCsv('u1', {
+        type: 'EXPENSE',
+        startDate: '2026-12-01T00:00:00.000Z',
+        endDate: '2026-12-31T23:59:59.999Z',
+        currency: 'vnd',
+      })) {
+        chunks.push(chunk);
+      }
+      const csv = chunks.join('');
+
+      expect(findMany).toHaveBeenCalledTimes(1);
+      expect(findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: {
+            userId: 'u1',
+            type: 'EXPENSE',
+            date: {
+              gte: new Date('2026-12-01T00:00:00.000Z'),
+              lte: new Date('2026-12-31T23:59:59.999Z'),
+            },
+          },
+          orderBy: [{ date: 'asc' }, { id: 'asc' }],
+          take: 500,
+        }),
+      );
+      expect(csv).toBe(
+        '\uFEFFDate,Type,Amount,Currency,Wallet,Category,Note\n' +
+          '2026-12-01,EXPENSE,45000,VND,Cash,Food,Phở sáng\n',
+      );
+    });
+
+    it('converts to the requested currency with the supplied rate', async () => {
+      jest.spyOn(prismaService.transaction, 'findMany').mockResolvedValue([
+        {
+          id: 't1',
+          amount: '1000000',
+          type: 'INCOME',
+          note: null,
+          date: new Date('2026-11-30T17:30:00.000Z'),
+          wallet: { name: 'Bank' },
+          category: { name: 'Salary' },
+        },
+      ] as any);
+
+      const chunks: string[] = [];
+      for await (const chunk of service.exportCsv('u1', {
+        currency: 'USD',
+        rate: 0.0000391,
+        timeZone: 'Asia/Ho_Chi_Minh',
+      })) {
+        chunks.push(chunk);
+      }
+
+      // 17:30Z is already Dec 1 in Ho Chi Minh City.
+      expect(chunks.join('')).toContain(
+        '2026-12-01,INCOME,39.10,USD,Bank,Salary,\n',
+      );
+    });
+
+    it('defaults to VND and only emits the header when there is no data', async () => {
+      jest.spyOn(prismaService.transaction, 'findMany').mockResolvedValue([]);
+
+      const chunks: string[] = [];
+      for await (const chunk of service.exportCsv('u1', {})) {
+        chunks.push(chunk);
+      }
+
+      expect(chunks.join('')).toBe(
+        '\uFEFFDate,Type,Amount,Currency,Wallet,Category,Note\n',
+      );
+    });
+
+    it('pages with a cursor and stops on a short batch', async () => {
+      const fullBatch = Array.from({ length: 500 }, (_, index) => ({
+        id: `t${index}`,
+        amount: 1000,
+        type: 'EXPENSE',
+        note: null,
+        date: new Date('2026-12-01T00:00:00.000Z'),
+        wallet: { name: 'Cash' },
+        category: { name: 'Food' },
+      }));
+      const findMany = jest
+        .spyOn(prismaService.transaction, 'findMany')
+        .mockResolvedValueOnce(fullBatch as any)
+        .mockResolvedValueOnce([fullBatch[0]] as any);
+
+      const chunks: string[] = [];
+      for await (const chunk of service.exportCsv('u1', {})) {
+        chunks.push(chunk);
+      }
+      const csv = chunks.join('');
+
+      expect(findMany).toHaveBeenCalledTimes(2);
+      expect(findMany.mock.calls[0][0]).not.toHaveProperty('cursor');
+      expect(findMany).toHaveBeenNthCalledWith(
+        2,
+        expect.objectContaining({ cursor: { id: 't499' }, skip: 1 }),
+      );
+      // header + 500 rows from batch one + 1 row from batch two
+      expect(csv.trimEnd().split('\n')).toHaveLength(502);
+    });
+  });
+
   describe('create', () => {
     it('should throw NotFoundException if wallet is not found', async () => {
       const dto = {

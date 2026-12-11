@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  ActivityIndicator,
+  Alert,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -36,12 +38,22 @@ import {
 } from '@/features/insights/components/DateRangePickerModal';
 import { useDisplayCurrency } from '@/hooks/use-display-currency';
 import { useTranslation } from '@/i18n';
+import { apiClient } from '@/services/api/client';
+import {
+  buildExportFileName,
+  buildExportQueryParams,
+  withUtf8Bom,
+} from '@/features/transactions/utils/export-csv';
+import { saveAndShareCsv } from '@/features/transactions/utils/export-file';
+import { useCurrencyStore } from '@/store/currency.store';
 
 export default function ExploreScreen() {
   const router = useRouter();
   const { t, locale } = useTranslation();
   const tabBarSpace = useTabBarSpace();
   const hideBalance = useSettingsStore((state) => state.hideBalance);
+  const displayCurrency = useSettingsStore((state) => state.currency);
+  const currencyRates = useCurrencyStore((state) => state.rates);
   useDisplayCurrency();
   const {
     transactions,
@@ -83,6 +95,7 @@ export default function ExploreScreen() {
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [showBudgetModal, setShowBudgetModal] = useState(false);
   const [budgetToEdit, setBudgetToEdit] = useState<BudgetItem | null>(null);
+  const [isExporting, setIsExporting] = useState(false);
 
   const loadData = useCallback(async () => {
     try {
@@ -209,6 +222,52 @@ export default function ExploreScreen() {
     });
   };
 
+  const handleExportCsv = useCallback(async () => {
+    if (isExporting || isTransactionsLoading) return;
+    if (filteredTransactions.length === 0) {
+      Alert.alert(
+        t('insights.exportEmptyTitle'),
+        t('insights.exportEmptyMessage'),
+      );
+      return;
+    }
+
+    setIsExporting(true);
+    try {
+      const response = await apiClient.get<string>('/transactions/export', {
+        params: buildExportQueryParams(
+          customRange,
+          displayCurrency,
+          currencyRates,
+        ),
+        responseType: 'text',
+        transformResponse: [(data: string) => data],
+        // Streaming a long history can outlast the default 10s budget.
+        timeout: 60000,
+      });
+      await saveAndShareCsv(
+        buildExportFileName(customRange),
+        withUtf8Bom(String(response.data)),
+      );
+    } catch (error) {
+      console.error('Failed to export transactions:', error);
+      Alert.alert(
+        t('insights.exportFailedTitle'),
+        t('insights.exportFailedMessage'),
+      );
+    } finally {
+      setIsExporting(false);
+    }
+  }, [
+    currencyRates,
+    customRange,
+    displayCurrency,
+    filteredTransactions.length,
+    isExporting,
+    isTransactionsLoading,
+    t,
+  ]);
+
   const analyticsState = resolveContentState({
     hasLoaded,
     isLoading: isTransactionsLoading,
@@ -309,33 +368,59 @@ export default function ExploreScreen() {
         ) : (
           /* ================= ANALYTICS TAB ================= */
           <View>
-            {/* Date Range Selector Button */}
-            <Pressable
-              onPress={() => setShowDatePicker(true)}
-              style={({ pressed }) => [
-                styles.dateRangeBadge,
-                pressed && styles.dateRangeBadgePressed,
-              ]}
-              accessibilityRole="button"
-              accessibilityLabel={t('insights.changeDateRange')}
-            >
-              <Ionicons
-                name="calendar-outline"
-                size={16}
-                color={colors.primary}
-                style={{ marginRight: 8 }}
-              />
-              <Text style={styles.dateRangeText}>
-                {formatDateShort(customRange.startDate)} –{' '}
-                {formatDateShort(customRange.endDate)}
-              </Text>
-              <Ionicons
-                name="chevron-down"
-                size={14}
-                color={colors.textSecondary}
-                style={{ marginLeft: 6 }}
-              />
-            </Pressable>
+            {/* Date Range Selector + CSV export */}
+            <View style={styles.dateRangeRow}>
+              <Pressable
+                onPress={() => setShowDatePicker(true)}
+                style={({ pressed }) => [
+                  styles.dateRangeBadge,
+                  pressed && styles.dateRangeBadgePressed,
+                ]}
+                accessibilityRole="button"
+                accessibilityLabel={t('insights.changeDateRange')}
+              >
+                <Ionicons
+                  name="calendar-outline"
+                  size={16}
+                  color={colors.primary}
+                  style={{ marginRight: 8 }}
+                />
+                <Text style={styles.dateRangeText}>
+                  {formatDateShort(customRange.startDate)} –{' '}
+                  {formatDateShort(customRange.endDate)}
+                </Text>
+                <Ionicons
+                  name="chevron-down"
+                  size={14}
+                  color={colors.textSecondary}
+                  style={{ marginLeft: 6 }}
+                />
+              </Pressable>
+
+              <Pressable
+                onPress={() => void handleExportCsv()}
+                disabled={isExporting}
+                style={({ pressed }) => [
+                  styles.exportButton,
+                  pressed && styles.exportButtonPressed,
+                  isExporting && styles.exportButtonDisabled,
+                ]}
+                accessibilityRole="button"
+                accessibilityLabel={t('insights.exportCsv')}
+                accessibilityHint={t('insights.exportCsvHint')}
+                accessibilityState={{ busy: isExporting }}
+              >
+                {isExporting ? (
+                  <ActivityIndicator size="small" color={colors.primary} />
+                ) : (
+                  <Ionicons
+                    name="download-outline"
+                    size={18}
+                    color={colors.primary}
+                  />
+                )}
+              </Pressable>
+            </View>
 
             {analyticsState === 'loading' ? (
               <AnalyticsSkeleton />
@@ -466,7 +551,14 @@ const styles = StyleSheet.create({
   segmentContainer: {
     marginBottom: spacing.sm,
   },
+  dateRangeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    marginBottom: spacing.md,
+  },
   dateRangeBadge: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -474,9 +566,6 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.base,
     borderRadius: radius.xl,
-    alignSelf: 'center',
-    width: '100%',
-    marginBottom: spacing.md,
     borderWidth: 1,
     borderColor: colors.border,
     ...shadows.sm,
@@ -484,6 +573,24 @@ const styles = StyleSheet.create({
   dateRangeBadgePressed: {
     backgroundColor: colors.surfaceSecondary,
     transform: [{ scale: 0.99 }],
+  },
+  exportButton: {
+    width: 42,
+    height: 42,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.surface,
+    borderRadius: radius.xl,
+    borderWidth: 1,
+    borderColor: colors.border,
+    ...shadows.sm,
+  },
+  exportButtonPressed: {
+    backgroundColor: colors.surfaceSecondary,
+    transform: [{ scale: 0.97 }],
+  },
+  exportButtonDisabled: {
+    opacity: 0.6,
   },
   dateRangeText: {
     ...typography.subhead,

@@ -1,5 +1,7 @@
 /* eslint-disable @typescript-eslint/unbound-method */
 import { Test, TestingModule } from '@nestjs/testing';
+import { StreamableFile } from '@nestjs/common';
+import { Readable } from 'stream';
 jest.mock(
   '../../generated/prisma/client',
   () => ({
@@ -10,6 +12,8 @@ jest.mock(
 import { TransactionsController } from '../../src/transactions/transactions.controller';
 import { TransactionsService } from '../../src/transactions/transactions.service';
 import { QueryTransactionDto } from '../../src/transactions/dto/query-transaction.dto';
+import { ExportTransactionsDto } from '../../src/transactions/dto/export-transactions.dto';
+import type { Response } from 'express';
 
 describe('TransactionsController', () => {
   let controller: TransactionsController;
@@ -32,6 +36,9 @@ describe('TransactionsController', () => {
             findOne: jest.fn().mockResolvedValue({ id: 't1', amount: 100 }),
             update: jest.fn().mockResolvedValue({ id: 't1', amount: 120 }),
             remove: jest.fn().mockResolvedValue({ id: 't1' }),
+            exportCsvStream: jest
+              .fn()
+              .mockReturnValue(Readable.from(['Date,Type\n'])),
           },
         },
       ],
@@ -81,6 +88,33 @@ describe('TransactionsController', () => {
         totalExpense: 200,
         count: 5,
       });
+    });
+  });
+
+  describe('exportCsv', () => {
+    it('sets CSV headers and streams the service export', () => {
+      const setHeader = jest.fn();
+      const res = { setHeader } as unknown as Response;
+      const query: ExportTransactionsDto = {
+        type: 'EXPENSE',
+        currency: 'USD',
+      };
+
+      const result = controller.exportCsv('u1', query, res);
+
+      expect(service.exportCsvStream).toHaveBeenCalledWith('u1', query);
+      expect(setHeader).toHaveBeenCalledWith(
+        'Content-Type',
+        'text/csv; charset=utf-8',
+      );
+      expect(setHeader).toHaveBeenCalledWith(
+        'Content-Disposition',
+        expect.stringMatching(
+          /^attachment; filename="transactions-\d{4}-\d{2}-\d{2}\.csv"$/,
+        ),
+      );
+      expect(setHeader).toHaveBeenCalledWith('Cache-Control', 'no-store');
+      expect(result).toBeInstanceOf(StreamableFile);
     });
   });
 });
