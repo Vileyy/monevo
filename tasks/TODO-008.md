@@ -1,12 +1,12 @@
 +++
 id = "TODO-008"
 title = "Add category management screen with edit, delete and archive"
-status = "wip"
+status = "done"
 prio = "P5"
 bucket = "Architecture"
 area = "Transactions"
 agent = "Vileyy"
-commit = "WIP"
+commit = "58e8ff8"
 created = "2026-12-12"
 updated = "2026-12-12"
 +++

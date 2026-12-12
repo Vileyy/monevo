@@ -1,12 +1,12 @@
 +++
 id = "TODO-007"
 title = "Seed icons for starter categories and backfill icon-less rows"
-status = "wip"
+status = "done"
 prio = "P7"
 bucket = "Correctness"
 area = "Transactions"
 agent = "Vileyy"
-commit = "WIP"
+commit = "90c14e8"
 created = "2026-12-12"
 updated = "2026-12-12"
 +++

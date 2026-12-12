@@ -1,12 +1,12 @@
 +++
 id = "TODO-003"
 title = "Offline caching and sync"
-status = "wip"
+status = "done"
 prio = "P4"
 bucket = "Hardening"
 area = "Mobile"
 agent = "Vileyy"
-commit = "WIP"
+commit = "d54c4ff"
 created = "2026-12-06"
 updated = "2026-12-12"
 +++
