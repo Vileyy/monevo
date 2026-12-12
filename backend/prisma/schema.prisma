@@ -66,7 +66,8 @@ model Transaction {
   wallet     Wallet   @relation(fields: [walletId], references: [id], onDelete: Cascade)
   categoryId String
   // No cascade: a category delete must reassign these rows explicitly.
-  category   Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  // NO ACTION (not RESTRICT) so deleting a User can still cascade both sides.
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: NoAction)
   userId     String
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   // Idempotency key for offline-queued rows, so a replay can never duplicate.
@@ -90,7 +91,8 @@ model Budget {
   year       Int // e.g. 2026
   categoryId String
   // No cascade: a category delete must reassign these rows explicitly.
-  category   Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  // NO ACTION (not RESTRICT) so deleting a User can still cascade both sides.
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: NoAction)
   userId     String
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt  DateTime @default(now())
