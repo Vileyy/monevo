@@ -13,6 +13,10 @@ jest.mock(
   { virtual: true },
 );
 import { UsersService } from '../../src/users/users.service';
+import {
+  STARTER_CATEGORIES,
+  STARTER_WALLETS,
+} from '../../src/users/users.service';
 import { PrismaService } from '../../src/prisma/prisma.service';
 
 const mockedCreateClerkClient = createClerkClient as jest.Mock;
@@ -221,13 +225,18 @@ describe('UsersService', () => {
 
       await service.findOrCreateByClerk('user_abc', 'hieu@example.com');
 
-      expect(prisma.user.create).toHaveBeenCalledWith({
-        data: {
+      const [[createCall]] = prisma.user.create.mock.calls as Array<
+        [{ data: Record<string, unknown> }]
+      >;
+      expect(createCall.data).toEqual(
+        expect.objectContaining({
           clerkId: 'user_abc',
           email: 'hieu@example.com',
           name: 'Monevo Member',
-        },
-      });
+          wallets: { create: STARTER_WALLETS },
+          categories: { create: STARTER_CATEGORIES },
+        }),
+      );
     });
 
     it('refuses to attach a Clerk id to an existing email account', async () => {
@@ -253,6 +262,73 @@ describe('UsersService', () => {
       await expect(
         service.findOrCreateByClerk('user_abc', 'raced@example.com'),
       ).rejects.toThrow(ConflictException);
+    });
+  });
+
+  describe('starter data', () => {
+    const ALLOWED_ICONS = [
+      'restaurant',
+      'cart',
+      'car',
+      'receipt',
+      'cafe',
+      'home',
+      'fitness',
+      'film',
+      'medkit',
+      'school',
+      'game-controller',
+      'airplane',
+      'gift',
+      'cash',
+      'trending-up',
+      'wallet',
+    ];
+
+    it('gives every starter category a distinct, known icon', () => {
+      const icons = STARTER_CATEGORIES.map((category) => category.icon);
+
+      expect(new Set(icons).size).toBe(STARTER_CATEGORIES.length);
+      for (const icon of icons) {
+        expect(ALLOWED_ICONS).toContain(icon);
+      }
+    });
+
+    it('creates a guest with the starter wallet and icon-bearing categories', async () => {
+      prisma.user.create.mockResolvedValue({
+        id: 'guest-1',
+        email: 'guest-1@guest.monevo.app',
+        name: 'Guest',
+        password: null,
+      });
+
+      const guest: unknown = await service.createGuest();
+
+      const [[createCall]] = prisma.user.create.mock.calls as Array<
+        [{ data: Record<string, unknown> }]
+      >;
+      expect(createCall.data).toEqual(
+        expect.objectContaining({
+          name: 'Guest',
+          wallets: { create: STARTER_WALLETS },
+          categories: { create: STARTER_CATEGORIES },
+        }),
+      );
+      const categories = (
+        createCall.data.categories as {
+          create: Array<Record<string, unknown>>;
+        }
+      ).create;
+      expect(categories).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            name: 'Food & Dining',
+            icon: 'restaurant',
+          }),
+          expect.objectContaining({ name: 'Transport', icon: 'car' }),
+        ]),
+      );
+      expect(guest).not.toHaveProperty('password');
     });
   });
 

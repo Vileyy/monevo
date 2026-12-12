@@ -1,14 +1,14 @@
 +++
 id = "TODO-003"
 title = "Offline caching and sync"
-status = "open"
+status = "wip"
 prio = "P4"
 bucket = "Hardening"
 area = "Mobile"
-agent = ""
-commit = ""
+agent = "Vileyy"
+commit = "WIP"
 created = "2026-12-06"
-updated = "2026-12-06"
+updated = "2026-12-12"
 +++
 # TODO-003 · Offline caching and sync
 
