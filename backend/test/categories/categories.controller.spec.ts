@@ -53,8 +53,20 @@ describe('CategoriesController', () => {
   describe('findAll', () => {
     it('should call categoriesService.findAll', async () => {
       const result = await controller.findAll('u1');
-      expect(service.findAll).toHaveBeenCalledWith('u1');
+      expect(service.findAll).toHaveBeenCalledWith('u1', false);
       expect(result).toEqual([{ id: 'c1', name: 'Food' }]);
+    });
+
+    it('forwards includeArchived=true', async () => {
+      await controller.findAll('u1', 'true');
+      expect(service.findAll).toHaveBeenCalledWith('u1', true);
+    });
+  });
+
+  describe('remove', () => {
+    it('forwards reassignTo to the service', async () => {
+      await controller.remove('u1', 'c1', 'c2');
+      expect(service.remove).toHaveBeenCalledWith('u1', 'c1', 'c2');
     });
   });
 });

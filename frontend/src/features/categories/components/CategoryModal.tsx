@@ -12,6 +12,9 @@ export interface CategoryModalProps {
   onClose: () => void;
   initialType?: CategoryType;
   onCreated?: (category: Category) => void;
+  /** Edits an existing category instead of creating one. */
+  editing?: Category | null;
+  onUpdated?: (category: Category) => void;
 }
 
 export function CategoryModal({
@@ -19,28 +22,41 @@ export function CategoryModal({
   onClose,
   initialType = 'EXPENSE',
   onCreated,
+  editing = null,
+  onUpdated,
 }: CategoryModalProps) {
-  const [type, setType] = useState<CategoryType>(initialType);
+  const resolvedInitialType =
+    (editing?.type as CategoryType | undefined) ?? initialType;
+  const [type, setType] = useState<CategoryType>(resolvedInitialType);
   const [wasVisible, setWasVisible] = useState(visible);
   const { t } = useTranslation();
 
   if (wasVisible !== visible) {
     setWasVisible(visible);
-    if (visible) setType(initialType);
+    if (visible) setType(resolvedInitialType);
   }
 
   return (
     <Modal
       visible={visible}
       onClose={onClose}
-      title={t('categories.newTitle')}
-      subtitle={t('categories.newSubtitle')}
+      title={editing ? t('categories.editTitle') : t('categories.newTitle')}
+      subtitle={
+        editing ? t('categories.editSubtitle') : t('categories.newSubtitle')
+      }
     >
       <CategoryForm
+        // Remount when the target changes so the inputs pick up its values.
+        key={editing?.id ?? 'new'}
         type={type}
         onTypeChange={setType}
+        initial={editing}
         onCreated={(created) => {
           onCreated?.(created);
+          onClose();
+        }}
+        onUpdated={(updated) => {
+          onUpdated?.(updated);
           onClose();
         }}
       />

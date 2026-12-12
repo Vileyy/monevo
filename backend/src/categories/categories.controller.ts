@@ -6,6 +6,7 @@ import {
   Param,
   Patch,
   Post,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -31,8 +32,14 @@ export class CategoriesController {
   }
 
   @Get()
-  findAll(@GetUser('id') userId: string) {
-    return this.categoriesService.findAll(userId);
+  findAll(
+    @GetUser('id') userId: string,
+    @Query('includeArchived') includeArchived?: string,
+  ) {
+    return this.categoriesService.findAll(
+      userId,
+      includeArchived === 'true' || includeArchived === '1',
+    );
   }
 
   @Get(':id')
@@ -50,7 +57,11 @@ export class CategoriesController {
   }
 
   @Delete(':id')
-  remove(@GetUser('id') userId: string, @Param('id') id: string) {
-    return this.categoriesService.remove(userId, id);
+  remove(
+    @GetUser('id') userId: string,
+    @Param('id') id: string,
+    @Query('reassignTo') reassignTo?: string,
+  ) {
+    return this.categoriesService.remove(userId, id, reassignTo);
   }
 }

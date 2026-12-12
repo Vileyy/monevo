@@ -141,6 +141,8 @@ describe('budget.store', () => {
           name: 'Food',
           type: 'EXPENSE',
           icon: null,
+          isSystem: false,
+          isArchived: false,
           createdAt: '2026-01-01',
           updatedAt: '2026-01-01',
         },

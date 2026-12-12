@@ -30,6 +30,8 @@ describe('resetSessionStores', () => {
       name: 'Food',
       type: 'EXPENSE',
       icon: null,
+      isSystem: false,
+      isArchived: false,
       createdAt: '',
       updatedAt: '',
     };

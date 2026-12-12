@@ -1,5 +1,5 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsIn, IsOptional, IsString } from 'class-validator';
+import { IsBoolean, IsIn, IsOptional, IsString } from 'class-validator';
 
 export class UpdateCategoryDto {
   @ApiPropertyOptional({ example: 'Food' })
@@ -19,4 +19,10 @@ export class UpdateCategoryDto {
   @IsString()
   @IsOptional()
   icon?: string;
+
+  /** Hides the category from pickers without touching its history. */
+  @ApiPropertyOptional({ example: true })
+  @IsBoolean()
+  @IsOptional()
+  isArchived?: boolean;
 }

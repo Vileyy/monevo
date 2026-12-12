@@ -16,6 +16,8 @@ describe('budget-warning lib', () => {
       name: 'Food & Dining',
       type: 'EXPENSE',
       icon: 'fast-food',
+      isSystem: false,
+      isArchived: false,
       createdAt: '2026-01-01T00:00:00.000Z',
       updatedAt: '2026-01-01T00:00:00.000Z',
     },

@@ -106,6 +106,8 @@ export const CategoryScalarFieldEnum = {
   name: 'name',
   type: 'type',
   icon: 'icon',
+  isSystem: 'isSystem',
+  isArchived: 'isArchived',
   userId: 'userId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'

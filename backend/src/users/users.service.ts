@@ -21,12 +21,22 @@ export const GUEST_EMAIL_DOMAIN = 'guest.monevo.app';
  * so the chips row does not fall back to a single grey cart.
  */
 export const STARTER_CATEGORIES = [
-  { name: 'Salary', type: 'INCOME', icon: 'cash' },
-  { name: 'Other income', type: 'INCOME', icon: 'trending-up' },
-  { name: 'Food & Dining', type: 'EXPENSE', icon: 'restaurant' },
-  { name: 'Transport', type: 'EXPENSE', icon: 'car' },
-  { name: 'Shopping', type: 'EXPENSE', icon: 'cart' },
-  { name: 'Bills & Utilities', type: 'EXPENSE', icon: 'receipt' },
+  { name: 'Salary', type: 'INCOME', icon: 'cash', isSystem: true },
+  { name: 'Other income', type: 'INCOME', icon: 'trending-up', isSystem: true },
+  {
+    name: 'Food & Dining',
+    type: 'EXPENSE',
+    icon: 'restaurant',
+    isSystem: true,
+  },
+  { name: 'Transport', type: 'EXPENSE', icon: 'car', isSystem: true },
+  { name: 'Shopping', type: 'EXPENSE', icon: 'cart', isSystem: true },
+  {
+    name: 'Bills & Utilities',
+    type: 'EXPENSE',
+    icon: 'receipt',
+    isSystem: true,
+  },
 ];
 
 /** A wallet is needed before the first transaction can be recorded. */

@@ -19,19 +19,27 @@ export interface CategoryFormProps {
   type: CategoryType;
   onTypeChange: (type: CategoryType) => void;
   onCreated?: (category: Category) => void;
+  /** When set the form edits this category instead of creating a new one. */
+  initial?: Category | null;
+  onUpdated?: (category: Category) => void;
 }
 
 export function CategoryForm({
   type,
   onTypeChange,
   onCreated,
+  initial,
+  onUpdated,
 }: CategoryFormProps) {
-  const { createCategory } = useCategoryStore();
+  const { createCategory, updateCategory } = useCategoryStore();
   const { t } = useTranslation();
 
-  const [name, setName] = useState('');
-  const [pickedIcon, setPickedIcon] = useState<IconName | null>(null);
+  const [name, setName] = useState(initial?.name ?? '');
+  const [pickedIcon, setPickedIcon] = useState<IconName | null>(
+    (initial?.icon as IconName | null) ?? null,
+  );
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const isEditing = Boolean(initial);
 
   const selectedIcon =
     pickedIcon ?? (type === 'INCOME' ? 'cash' : 'restaurant');
@@ -49,14 +57,25 @@ export function CategoryForm({
 
     setIsSubmitting(true);
     try {
-      const created = await createCategory(name.trim(), type, selectedIcon);
-      setName('');
-      setPickedIcon(null);
-      onCreated?.(created);
+      if (initial) {
+        const updated = await updateCategory(initial.id, {
+          name: name.trim(),
+          icon: selectedIcon,
+        });
+        onUpdated?.(updated);
+      } else {
+        const created = await createCategory(name.trim(), type, selectedIcon);
+        setName('');
+        setPickedIcon(null);
+        onCreated?.(created);
+      }
     } catch (error) {
       Alert.alert(
         t('categories.errorTitle'),
-        apiErrorMessage(error, t('categories.createError')),
+        apiErrorMessage(
+          error,
+          isEditing ? t('categories.updateError') : t('categories.createError'),
+        ),
       );
     } finally {
       setIsSubmitting(false);
@@ -65,16 +84,18 @@ export function CategoryForm({
 
   return (
     <View style={styles.form}>
-      <View style={styles.segmentWrapper}>
-        <SegmentedControl
-          options={[
-            { value: 'EXPENSE', label: t('categories.expense') },
-            { value: 'INCOME', label: t('categories.income') },
-          ]}
-          value={type}
-          onChange={handleTypeChange}
-        />
-      </View>
+      {!isEditing && (
+        <View style={styles.segmentWrapper}>
+          <SegmentedControl
+            options={[
+              { value: 'EXPENSE', label: t('categories.expense') },
+              { value: 'INCOME', label: t('categories.income') },
+            ]}
+            value={type}
+            onChange={handleTypeChange}
+          />
+        </View>
+      )}
 
       <Input
         label={t('categories.nameLabel')}
@@ -109,7 +130,9 @@ export function CategoryForm({
       </View>
 
       <Button
-        title={t('categories.createButton')}
+        title={
+          isEditing ? t('categories.saveButton') : t('categories.createButton')
+        }
         onPress={handleSave}
         isLoading={isSubmitting}
         size="lg"

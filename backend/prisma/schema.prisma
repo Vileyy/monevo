@@ -42,6 +42,10 @@ model Category {
   name         String
   type         String // "INCOME" or "EXPENSE"
   icon         String?
+  // Seeded starter categories: they can be archived but never deleted.
+  isSystem     Boolean       @default(false)
+  // Archived categories disappear from pickers but keep their history.
+  isArchived   Boolean       @default(false)
   userId       String
   user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt    DateTime      @default(now())
@@ -61,7 +65,8 @@ model Transaction {
   walletId   String
   wallet     Wallet   @relation(fields: [walletId], references: [id], onDelete: Cascade)
   categoryId String
-  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  // No cascade: a category delete must reassign these rows explicitly.
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   userId     String
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt  DateTime @default(now())
@@ -81,7 +86,8 @@ model Budget {
   month      Int // 1 - 12
   year       Int // e.g. 2026
   categoryId String
-  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  // No cascade: a category delete must reassign these rows explicitly.
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   userId     String
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt  DateTime @default(now())
