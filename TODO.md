@@ -2,14 +2,21 @@
 
 # Monevo roadmap
 
-_Generated 2026-12-11 · 6 tasks: 2 open · 4 done_
+_Generated 2026-12-12 · 8 tasks: 3 in progress · 1 open · 4 done_
 
-## Open (2)
+## In progress (3)
+
+| ID       | Prio | Bucket       | Title                                                         | Agent  | Since      |
+| -------- | ---- | ------------ | ------------------------------------------------------------- | ------ | ---------- |
+| TODO-007 | P7   | Correctness  | Seed icons for starter categories and backfill icon-less rows | Vileyy | 2026-12-12 |
+| TODO-008 | P5   | Architecture | Add category management screen with edit, delete and archive  | Vileyy | 2026-12-12 |
+| TODO-003 | P4   | Hardening    | Offline caching and sync                                      | Vileyy | 2026-12-12 |
+
+## Open (1)
 
 | ID       | Prio | Bucket       | Area         | Title                                      |
 | -------- | ---- | ------------ | ------------ | ------------------------------------------ |
 | TODO-002 | P5   | Architecture | Transactions | Receipt photo attachments for transactions |
-| TODO-003 | P4   | Hardening    | Mobile       | Offline caching and sync                   |
 
 ## Done (4)
 

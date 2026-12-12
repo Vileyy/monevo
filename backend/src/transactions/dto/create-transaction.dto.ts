@@ -50,6 +50,15 @@ export class CreateTransactionDto {
 
   @ApiPropertyOptional({
     description:
+      'Client-generated idempotency key used by offline-queued rows, so a retried replay never duplicates a transaction.',
+    example: '8d0a3f04-1f7c-4b43-9d7b-offline00001',
+  })
+  @IsString()
+  @IsOptional()
+  clientId?: string;
+
+  @ApiPropertyOptional({
+    description:
       'Bank statement imports only: the wallet balance already reflects the imported rows, so do not reject them for a negative balance.',
     default: false,
   })

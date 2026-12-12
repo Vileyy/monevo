@@ -116,4 +116,5 @@ export const transactions: Record<string, string> = {
   'transactions.a11y.filterByAccount': 'Filter by account',
   'transactions.a11y.sortTransactions': 'Sort transactions',
   'transactions.a11y.closeMenu': 'Close menu',
+  'transactions.item.pendingSync': 'Syncing',
 };

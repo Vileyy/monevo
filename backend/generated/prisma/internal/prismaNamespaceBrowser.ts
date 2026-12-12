@@ -106,6 +106,8 @@ export const CategoryScalarFieldEnum = {
   name: 'name',
   type: 'type',
   icon: 'icon',
+  isSystem: 'isSystem',
+  isArchived: 'isArchived',
   userId: 'userId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -123,6 +125,7 @@ export const TransactionScalarFieldEnum = {
   walletId: 'walletId',
   categoryId: 'categoryId',
   userId: 'userId',
+  clientId: 'clientId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

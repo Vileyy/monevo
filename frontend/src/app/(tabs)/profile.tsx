@@ -31,7 +31,6 @@ import { SettingsRow } from '@/features/profile/components/SettingsRow';
 import { CurrencyPickerModal } from '@/features/profile/components/CurrencyPickerModal';
 import { LegalModal } from '@/features/profile/components/LegalModal';
 import { EditProfileModal } from '@/features/profile/components/EditProfileModal';
-import { CategoryModal } from '@/features/categories/components/CategoryModal';
 import { BankSyncModal } from '@/features/bank-sync';
 import { useBankSyncStore } from '@/store/bank-sync.store';
 import {
@@ -72,7 +71,6 @@ export default function ProfileScreen() {
   const [showCurrencyModal, setShowCurrencyModal] = useState(false);
   const [showLanguageModal, setShowLanguageModal] = useState(false);
   const [showEditProfileModal, setShowEditProfileModal] = useState(false);
-  const [showCategoryModal, setShowCategoryModal] = useState(false);
   const [showLegalModal, setShowLegalModal] = useState(false);
   const [showBankSyncModal, setShowBankSyncModal] = useState(false);
   const [isDeletingAccount, setIsDeletingAccount] = useState(false);
@@ -355,7 +353,7 @@ export default function ProfileScreen() {
             iconBgColor={colors.incomeBg}
             title={t('profile.manageCategories')}
             subtitle={t('profile.manageCategoriesSubtitle')}
-            onPress={() => setShowCategoryModal(true)}
+            onPress={() => router.push('/categories')}
           />
           <View style={styles.rowDivider} />
           {Platform.OS === 'android' && (
@@ -461,10 +459,6 @@ export default function ProfileScreen() {
       <LegalModal
         visible={showLegalModal}
         onClose={() => setShowLegalModal(false)}
-      />
-      <CategoryModal
-        visible={showCategoryModal}
-        onClose={() => setShowCategoryModal(false)}
       />
       <BankSyncModal
         visible={showBankSyncModal}

@@ -15,17 +15,44 @@ import { guestRetentionCutoff } from './guest-retention';
 export const GUEST_EMAIL_DOMAIN = 'guest.monevo.app';
 
 /**
- * Starter data for a guest so the app is usable on the very first screen:
- * a wallet to record into and a handful of categories to pick from.
+ * Starter data for a brand-new account so the app is usable on the very first
+ * screen: a wallet to record into and categories to pick from. Every category
+ * carries an icon id from `CATEGORY_ICON_OPTIONS` (frontend/src/lib/categories.ts)
+ * so the chips row does not fall back to a single grey cart.
  */
-const GUEST_STARTER_CATEGORIES = [
-  { name: 'Salary', type: 'INCOME' },
-  { name: 'Other income', type: 'INCOME' },
-  { name: 'Food & Dining', type: 'EXPENSE' },
-  { name: 'Transport', type: 'EXPENSE' },
-  { name: 'Shopping', type: 'EXPENSE' },
-  { name: 'Bills & Utilities', type: 'EXPENSE' },
+export const STARTER_CATEGORIES = [
+  { name: 'Salary', type: 'INCOME', icon: 'cash', isSystem: true },
+  { name: 'Other income', type: 'INCOME', icon: 'trending-up', isSystem: true },
+  {
+    name: 'Food & Dining',
+    type: 'EXPENSE',
+    icon: 'restaurant',
+    isSystem: true,
+  },
+  { name: 'Transport', type: 'EXPENSE', icon: 'car', isSystem: true },
+  { name: 'Shopping', type: 'EXPENSE', icon: 'cart', isSystem: true },
+  {
+    name: 'Bills & Utilities',
+    type: 'EXPENSE',
+    icon: 'receipt',
+    isSystem: true,
+  },
 ];
+
+/** A wallet is needed before the first transaction can be recorded. */
+export const STARTER_WALLETS = [
+  { name: 'Cash', type: 'CASH', balance: '0.00' },
+];
+
+/** Nested Prisma create payload shared by guests and first-time Clerk users. */
+export function starterFinanceData() {
+  return {
+    wallets: { create: STARTER_WALLETS.map((wallet) => ({ ...wallet })) },
+    categories: {
+      create: STARTER_CATEGORIES.map((category) => ({ ...category })),
+    },
+  };
+}
 
 function isClerkPlaceholderEmail(email: string | null | undefined): boolean {
   return Boolean(email?.endsWith('@clerk.user'));
@@ -104,15 +131,7 @@ export class UsersService {
       data: {
         email: `guest-${randomUUID()}@${GUEST_EMAIL_DOMAIN}`,
         name: 'Guest',
-        wallets: {
-          create: [{ name: 'Cash', type: 'CASH', balance: '0.00' }],
-        },
-        categories: {
-          create: GUEST_STARTER_CATEGORIES.map((category) => ({
-            name: category.name,
-            type: category.type,
-          })),
-        },
+        ...starterFinanceData(),
       },
     });
 
@@ -161,6 +180,7 @@ export class UsersService {
             clerkId,
             email: email || `${clerkId}@clerk.user`,
             name: name || 'Monevo Member',
+            ...starterFinanceData(),
           },
         });
       } catch (error: unknown) {

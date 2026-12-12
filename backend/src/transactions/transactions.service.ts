@@ -29,7 +29,20 @@ export class TransactionsService {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(userId: string, createDto: CreateTransactionDto) {
-    const { walletId, categoryId, amount, type, note, date } = createDto;
+    const { walletId, categoryId, amount, type, note, date, clientId } =
+      createDto;
+
+    // A replay of an offline row must return the row created the first time.
+    if (clientId) {
+      const existing = await this.prisma.transaction.findUnique({
+        where: { userId_clientId: { userId, clientId } },
+        include: {
+          wallet: { select: { id: true, name: true, type: true } },
+          category: { select: { id: true, name: true, icon: true } },
+        },
+      });
+      if (existing) return existing;
+    }
 
     // Verify wallet belongs to user
     const wallet = await this.prisma.wallet.findUnique({
@@ -75,6 +88,7 @@ export class TransactionsService {
           walletId,
           categoryId,
           userId,
+          clientId,
         },
       });
 

@@ -117,4 +117,5 @@ export const transactions: Record<string, string> = {
   'transactions.a11y.filterByAccount': 'Lọc theo tài khoản',
   'transactions.a11y.sortTransactions': 'Sắp xếp giao dịch',
   'transactions.a11y.closeMenu': 'Đóng menu',
+  'transactions.item.pendingSync': 'Chờ đồng bộ',
 };

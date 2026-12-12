@@ -7,6 +7,7 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, spacing, typography } from '@/theme';
 import { formatCurrency } from '@/lib/format';
 import { CategoryIcon } from '@/components/ui';
@@ -71,9 +72,23 @@ export const TransactionItem = memo(function TransactionItem({
       />
 
       <View style={styles.contentCol}>
-        <Text style={styles.title} numberOfLines={1}>
-          {categoryName}
-        </Text>
+        <View style={styles.titleRow}>
+          <Text style={styles.title} numberOfLines={1}>
+            {categoryName}
+          </Text>
+          {transaction.pending && (
+            <View style={styles.pendingChip}>
+              <Ionicons
+                name="cloud-upload-outline"
+                size={10}
+                color={colors.warning}
+              />
+              <Text style={styles.pendingText}>
+                {t('transactions.item.pendingSync')}
+              </Text>
+            </View>
+          )}
+        </View>
         {(transaction.wallet?.name || transaction.note) && (
           <View style={styles.metaRow}>
             {transaction.wallet?.name && (
@@ -139,9 +154,30 @@ const styles = StyleSheet.create({
     marginLeft: spacing.md,
     marginRight: spacing.sm,
   },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
   title: {
     ...typography.headline,
     color: colors.text,
+    flexShrink: 1,
+  },
+  pendingChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    paddingHorizontal: 6,
+    paddingVertical: 1,
+    borderRadius: radius.sm,
+    backgroundColor: colors.warningBg,
+  },
+  pendingText: {
+    ...typography.caption,
+    fontSize: 10,
+    fontWeight: '600',
+    color: colors.warning,
   },
   metaRow: {
     flexDirection: 'row',

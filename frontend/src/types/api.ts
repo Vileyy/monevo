@@ -40,7 +40,10 @@ export type CreateCategoryBody = {
   icon?: string;
 };
 
-export type UpdateCategoryBody = Partial<CreateCategoryBody>;
+export type UpdateCategoryBody = Partial<CreateCategoryBody> & {
+  /** Archive/unarchive a category without touching its history. */
+  isArchived?: boolean;
+};
 
 export type CreateTransactionBody = {
   amount: number;

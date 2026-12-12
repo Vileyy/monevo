@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { StatusBar } from 'react-native';
+import { AppState, StatusBar } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import {
   DefaultTheme,
@@ -36,6 +36,7 @@ import {
 import { tokenCache } from '@/lib/token-cache';
 import { initNotifications } from '@/lib/notifications';
 import { CLERK_LOAD_TIMEOUT_MS, shouldWaitForClerk } from '@/lib/startup';
+import { flushOfflineQueue } from '@/lib/offline/sync';
 import { buildClerkProfileUpdates } from '@/features/auth/utils/clerk-profile';
 import { UpdateDialog } from '@/components/ui';
 import { useAppUpdate } from '@/hooks/use-app-update';
@@ -179,6 +180,26 @@ export default function RootLayout() {
       fetchReminders(),
     ]);
   }, [isAuthenticated, fetchWallets, fetchTransactions, fetchReminders]);
+
+  // Offline-queued transactions replay as soon as the API answers, and again
+  // whenever the app returns to the foreground.
+  useEffect(() => {
+    if (!isAuthenticated) return;
+
+    const flush = () => {
+      void flushOfflineQueue().then((synced) => {
+        if (synced === 0) return;
+        void fetchWallets();
+        void fetchTransactions();
+      });
+    };
+
+    flush();
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') flush();
+    });
+    return () => subscription.remove();
+  }, [isAuthenticated, fetchWallets, fetchTransactions]);
 
   // Restore the cache first so a slow network never regresses known rates.
   useEffect(() => {
