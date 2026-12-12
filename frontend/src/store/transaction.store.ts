@@ -1,6 +1,15 @@
 import { create } from 'zustand';
 import { apiClient } from '@/services/api/client';
 import { useAuthStore } from '@/store/auth.store';
+import { useCategoryStore } from '@/store/category.store';
+import { useWalletStore } from '@/store/wallet.store';
+import { isRetryableFailure, pendingQueue } from '@/lib/offline/queue';
+import {
+  discardQueuedTransaction,
+  enqueueOfflineTransaction,
+  getQueuedTransactions,
+} from '@/lib/offline/sync';
+import { loadCachedList, saveCachedList } from '@/lib/offline/store-cache';
 import type {
   CreateTransactionBody,
   Paginated,
@@ -19,6 +28,10 @@ export type Transaction = {
   categoryId: string;
   wallet?: { id: string; name: string; type: string };
   category?: { id: string; name: string; icon: string | null };
+  /** True while the row only exists in the offline queue. */
+  pending?: boolean;
+  /** Idempotency key of the queued row (also the server's dedupe key). */
+  clientId?: string;
   createdAt?: string;
   updatedAt?: string;
 };
@@ -62,6 +75,40 @@ type TransactionState = {
 
 let transactionsRequest: Promise<void> | null = null;
 
+/** Optimistic rows for queued offline transactions, newest first. */
+function pendingRows(): Transaction[] {
+  const categories = useCategoryStore.getState().categories;
+  const wallets = useWalletStore.getState().wallets;
+
+  return pendingQueue(getQueuedTransactions()).map(
+    (item) =>
+      ({
+        id: `offline:${item.clientId}`,
+        amount: item.payload.amount,
+        type: item.payload.type,
+        note: item.payload.note ?? null,
+        date: item.payload.date ?? item.queuedAt,
+        walletId: item.payload.walletId,
+        categoryId: item.payload.categoryId,
+        wallet: wallets.find((wallet) => wallet.id === item.payload.walletId),
+        category: categories.find(
+          (category) => category.id === item.payload.categoryId,
+        ),
+        pending: true,
+        clientId: item.clientId,
+      }) as Transaction,
+  );
+}
+
+/** Server rows never contain pending ones, so merging is just a prepend. */
+function withPending(rows: Transaction[]): Transaction[] {
+  return [...pendingRows(), ...rows.filter((row) => !row.pending)];
+}
+
+function looksOffline(error: unknown): boolean {
+  return isRetryableFailure(error);
+}
+
 export const useTransactionStore = create<TransactionState>((set, get) => ({
   transactions: [],
   isLoading: false,
@@ -84,13 +131,25 @@ export const useTransactionStore = create<TransactionState>((set, get) => ({
         });
         // Ignore a late response from a session that already signed out.
         if (useAuthStore.getState().token === token) {
-          set({ transactions: response.data, hasFetched: true });
+          set({
+            transactions: withPending(response.data),
+            hasFetched: true,
+          });
+          void saveCachedList('transactions', response.data);
         }
       } catch (error: any) {
         if (error?.response?.status !== 401) {
           console.error('Failed to fetch transactions:', error);
         }
-        set({ hasFetched: true });
+        // Cold start without a network: show the last known list.
+        if (looksOffline(error) && get().transactions.length === 0) {
+          const cached = await loadCachedList<Transaction>('transactions');
+          if (cached) set({ transactions: cached });
+        }
+        set({
+          transactions: withPending(get().transactions),
+          hasFetched: true,
+        });
       } finally {
         set({ isLoading: false });
         transactionsRequest = null;
@@ -111,8 +170,11 @@ export const useTransactionStore = create<TransactionState>((set, get) => ({
         { params: { ...query, page, limit: TRANSACTION_PAGE_SIZE } },
       );
       const { data, meta } = response.data;
+      if (!append) void saveCachedList('transactions', data);
       set({
-        transactions: append ? [...get().transactions, ...data] : data,
+        transactions: append
+          ? [...get().transactions, ...data]
+          : withPending(data),
         pageMeta: meta,
         lastPageQuery: query,
         hasFetched: true,
@@ -150,12 +212,44 @@ export const useTransactionStore = create<TransactionState>((set, get) => ({
   },
 
   createTransaction: async (payload) => {
-    const response = await apiClient.post<Transaction>(
-      '/transactions',
-      payload,
-    );
-    set({ transactions: [response.data, ...get().transactions] });
-    return response.data;
+    try {
+      const response = await apiClient.post<Transaction>(
+        '/transactions',
+        payload,
+      );
+      set({
+        transactions: [
+          response.data,
+          ...get().transactions.filter((row) => !row.pending),
+          ...pendingRows(),
+        ],
+      });
+      return response.data;
+    } catch (error) {
+      // Only a network failure means "offline": a 4xx is a real rejection.
+      if (!looksOffline(error)) throw error;
+
+      const queued = await enqueueOfflineTransaction(payload);
+      const optimistic: Transaction = {
+        id: `offline:${queued.clientId}`,
+        amount: payload.amount,
+        type: payload.type,
+        note: payload.note ?? null,
+        date: payload.date ?? queued.queuedAt,
+        walletId: payload.walletId,
+        categoryId: payload.categoryId,
+        wallet: useWalletStore
+          .getState()
+          .wallets.find((wallet) => wallet.id === payload.walletId),
+        category: useCategoryStore
+          .getState()
+          .categories.find((category) => category.id === payload.categoryId),
+        pending: true,
+        clientId: queued.clientId,
+      };
+      set({ transactions: [optimistic, ...get().transactions] });
+      return optimistic;
+    }
   },
 
   updateTransaction: async (id, payload) => {
@@ -172,6 +266,15 @@ export const useTransactionStore = create<TransactionState>((set, get) => ({
   },
 
   deleteTransaction: async (id) => {
+    // A row that never reached the API is removed from the queue instead.
+    if (id.startsWith('offline:')) {
+      await discardQueuedTransaction(id.slice('offline:'.length));
+      set({
+        transactions: get().transactions.filter((t) => t.id !== id),
+      });
+      return;
+    }
+
     await apiClient.delete(`/transactions/${id}`);
     set({
       transactions: get().transactions.filter((t) => t.id !== id),

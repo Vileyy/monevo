@@ -125,6 +125,7 @@ export const TransactionScalarFieldEnum = {
   walletId: 'walletId',
   categoryId: 'categoryId',
   userId: 'userId',
+  clientId: 'clientId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

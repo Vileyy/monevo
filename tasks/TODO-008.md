@@ -41,27 +41,27 @@ Decisions already aligned:
 
 ## Acceptance criteria
 
-- [ ] **AC-1 —** A category management screen (Profile → "Quản lý danh mục")
+- [x] **AC-1 —** A category management screen (Profile → "Quản lý danh mục")
       lists expense and income categories, each row showing icon, name and, for
       system categories, a "Hệ thống/System" marker. Edit (pencil) and delete
       (trash) actions are visible per row, with swipe-to-delete as an optional
       shortcut.
-- [ ] **AC-2 —** Backend `DELETE /categories/:id` no longer cascades: a category
+- [x] **AC-2 —** Backend `DELETE /categories/:id` no longer cascades: a category
       with transactions or budgets returns **409** with the usage counts
       unless `reassignTo=<categoryId>` is supplied, in which case transactions
       and budgets move to the target category and the delete happens in one
       transaction. `Transaction.category` / `Budget.category` drop
       `onDelete: Cascade` in favour of an explicit service-level check.
-- [ ] **AC-3 —** System categories (seeded starter set) can only be hidden: a
+- [x] **AC-3 —** System categories (seeded starter set) can only be hidden: a
       new `isSystem` (and `isArchived`, or a single `archivedAt`) column on
       `Category`, a `PATCH /categories/:id` path to archive them, and hidden
       categories disappear from the add-transaction chips while keeping their
       history in insights and reports.
-- [ ] **AC-4 —** Deleting an unused category asks for confirmation and removes
+- [x] **AC-4 —** Deleting an unused category asks for confirmation and removes
       it; deleting a used category opens a sheet listing usage counts and a
       category picker ("Chuyển sang danh mục…"), plus an "Ẩn danh mục"
       alternative that archives instead of deleting.
-- [ ] **AC-5 —** Unit tests added: backend specs for the 409-without-reassign
+- [x] **AC-5 —** Unit tests added: backend specs for the 409-without-reassign
       path, the reassign-and-delete path, and archive-vs-delete rules; frontend
       tests for the delete-sheet decision logic (unused → confirm, used →
       reassign, system → archive only).
@@ -78,3 +78,17 @@ Decisions already aligned:
   budget stays visible in the budget screen (recommended) or is archived too.
 - Depends on nothing, but TODO-007 changes the seeded icons shown in the list;
   landing 007 first keeps the screenshots sane.
+
+## Implementation notes
+
+- `Category` gained `isSystem` and `isArchived` (migration
+  `20261212010000_category_system_and_archive`, which also flips the `Transaction`/`Budget`
+  FKs from CASCADE to RESTRICT and marks the seeded rows as system).
+- `DELETE /categories/:id?reassignTo=` answers 409 `{ code: 'CATEGORY_IN_USE',
+  transactionCount, budgetCount }`; reassignment moves transactions and budgets in one
+  transaction, dropping a budget only when the target already budgets that month.
+- `PATCH /categories/:id` archives; system categories reject name/type/icon edits.
+- New screen `frontend/src/app/categories.tsx`, reached from Profile, with edit (user rows),
+  hide/show (all rows) and delete (user rows) plus the reassign sheet.
+- Swipe-to-delete was left out: the row actions are always visible, which is more
+  discoverable than a gesture and needs no extra dependency.

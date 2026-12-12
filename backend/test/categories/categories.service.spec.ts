@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/unbound-method, @typescript-eslint/no-unsafe-argument */
 import { Test, TestingModule } from '@nestjs/testing';
 jest.mock(
   '../../generated/prisma/client',
@@ -65,8 +64,8 @@ describe('CategoriesService', () => {
         updateMany: jest.fn(),
         deleteMany: jest.fn(),
       },
-      $transaction: jest.fn(async (callback: (tx: unknown) => unknown) =>
-        callback(prisma),
+      $transaction: jest.fn((callback: (tx: unknown) => unknown) =>
+        Promise.resolve(callback(prisma)),
       ),
     };
 

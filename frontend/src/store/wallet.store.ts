@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { apiClient } from '@/services/api/client';
 import { useAuthStore } from '@/store/auth.store';
+import { loadCachedList, saveCachedList } from '@/lib/offline/store-cache';
 import { CreateWalletBody, UpdateWalletBody } from '@/types/api';
 
 export type Wallet = {
@@ -48,10 +49,16 @@ export const useWalletStore = create<WalletState>((set, get) => ({
         // Ignore a late response from a session that already signed out.
         if (useAuthStore.getState().token === token) {
           set({ wallets: response.data, hasFetched: true });
+          void saveCachedList('wallets', response.data);
         }
       } catch (error: any) {
         if (error?.response?.status !== 401) {
           console.error('Failed to fetch wallets:', error);
+        }
+        // Cold start without a network: balances from the last successful sync.
+        if (get().wallets.length === 0) {
+          const cached = await loadCachedList<Wallet>('wallets');
+          if (cached) set({ wallets: cached });
         }
         set({ hasFetched: true });
       } finally {

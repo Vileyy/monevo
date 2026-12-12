@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-return */
+/* eslint-disable @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-return, @typescript-eslint/unbound-method */
 import { Test, TestingModule } from '@nestjs/testing';
 jest.mock(
   '../../generated/prisma/client',
@@ -316,6 +316,35 @@ describe('TransactionsService', () => {
   });
 
   describe('create', () => {
+    it('returns the existing row when an offline replay repeats clientId', async () => {
+      const existing = { id: 't-existing', clientId: 'offline-1' };
+      jest
+        .spyOn(prismaService.transaction, 'findUnique')
+        .mockResolvedValue(existing as any);
+
+      const result = await service.create('u1', {
+        amount: 100,
+        type: 'EXPENSE',
+        walletId: 'w1',
+        categoryId: 'c1',
+        clientId: 'offline-1',
+      });
+
+      expect(result).toEqual(existing);
+      expect(
+        prismaService.transaction.findUnique as unknown as jest.Mock,
+      ).toHaveBeenCalledWith({
+        where: { userId_clientId: { userId: 'u1', clientId: 'offline-1' } },
+        include: {
+          wallet: { select: { id: true, name: true, type: true } },
+          category: { select: { id: true, name: true, icon: true } },
+        },
+      });
+      expect(
+        prismaService.wallet.findUnique as unknown as jest.Mock,
+      ).not.toHaveBeenCalled();
+    });
+
     it('should throw NotFoundException if wallet is not found', async () => {
       const dto = {
         amount: 100,

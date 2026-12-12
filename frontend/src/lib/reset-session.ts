@@ -4,6 +4,7 @@ import { useCategoryStore } from '@/store/category.store';
 import { useReminderStore } from '@/store/reminder.store';
 import { useTransactionStore } from '@/store/transaction.store';
 import { useWalletStore } from '@/store/wallet.store';
+import { resetOfflineQueue } from '@/lib/offline/sync';
 
 /**
  * Clears account-scoped caches when a session ends.
@@ -20,4 +21,7 @@ export function resetSessionStores(): void {
   useBudgetStore.getState().reset();
   useReminderStore.getState().reset();
   useBankSyncStore.getState().reset();
+  // Only the in-memory queue: the per-user file stays so the same account can
+  // resume its pending rows after signing back in.
+  resetOfflineQueue();
 }
