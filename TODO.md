@@ -2,13 +2,17 @@
 
 # Monevo roadmap
 
-_Generated 2026-12-12 · 8 tasks: 1 open · 7 done_
+_Generated 2026-12-13 · 12 tasks: 5 open · 7 done_
 
-## Open (1)
+## Open (5)
 
-| ID       | Prio | Bucket       | Area         | Title                                      |
-| -------- | ---- | ------------ | ------------ | ------------------------------------------ |
-| TODO-002 | P5   | Architecture | Transactions | Receipt photo attachments for transactions |
+| ID       | Prio | Bucket       | Area         | Title                                                                       |
+| -------- | ---- | ------------ | ------------ | --------------------------------------------------------------------------- |
+| TODO-012 | P8   | Security     | Bank sync    | Gate bank-notification sync behind a compliance review and explicit consent |
+| TODO-009 | P7   | Correctness  | API          | Localize backend API error messages shown in the app                        |
+| TODO-010 | P7   | Correctness  | Mobile       | Complete Vietnamese localization of remaining UI strings and legal pages    |
+| TODO-011 | P7   | Correctness  | Wallets      | Respect hide-balance on wallet cards in the wallets list                    |
+| TODO-002 | P5   | Architecture | Transactions | Receipt photo attachments for transactions                                  |
 
 ## Done (7)
 
