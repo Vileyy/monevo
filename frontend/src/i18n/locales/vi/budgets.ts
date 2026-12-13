@@ -3,6 +3,7 @@ export const budgets: Record<string, string> = {
   'budgets.setBudget': 'Đặt ngân sách',
   'budgets.updateBudget': 'Cập nhật ngân sách',
   'budgets.setBudgetA11y': 'Đặt hạn mức ngân sách',
+  'budgets.updateBudgetA11y': 'Cập nhật hạn mức ngân sách',
   'budgets.editTitle': 'Sửa hạn mức ngân sách',
   'budgets.setTitle': 'Đặt ngân sách danh mục',
   'budgets.percentUsed': 'Đã dùng {percentage}% tổng ngân sách',

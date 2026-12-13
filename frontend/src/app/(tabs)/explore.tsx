@@ -323,6 +323,7 @@ export default function ExploreScreen() {
             <View>
               <BudgetSummaryHero
                 summary={budgetSummary}
+                budgetCount={budgets.length}
                 month={budgetMonth}
                 year={budgetYear}
                 onPrevMonth={handlePrevMonth}
