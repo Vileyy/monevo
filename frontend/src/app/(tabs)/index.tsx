@@ -108,11 +108,13 @@ export default function HomeScreen() {
       >
         {/* Wallet Accounts */}
         <View style={styles.section}>
-          <Text style={styles.todayText}>
-            {formatDateLabel(new Date(), locale)}
-          </Text>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>{t('home.accounts')}</Text>
+            <View style={styles.sectionTitleRow}>
+              <Text style={styles.sectionTitle}>{t('home.accounts')}</Text>
+              <Text style={styles.sectionDate}>
+                {formatDateLabel(new Date(), locale)}
+              </Text>
+            </View>
             <Pressable
               onPress={() => {
                 hapticFeedback.light();
@@ -235,11 +237,17 @@ const styles = StyleSheet.create({
     ...typography.title3,
     color: colors.text,
   },
-  todayText: {
+  sectionTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: spacing.sm,
+    flexShrink: 1,
+  },
+  sectionDate: {
     ...typography.caption,
+    ...typography.tabular,
+    fontWeight: '600',
     color: colors.textMuted,
-    paddingHorizontal: spacing.base,
-    marginBottom: spacing.xxs,
   },
   sectionLink: {
     ...typography.subhead,
