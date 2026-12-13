@@ -64,8 +64,16 @@ The `.pem` lives in `/Users/viley/Viley/Project/Monevo-data/` (next to `env_be.t
 ## 4b. Branch policy
 
 **Never write or commit code directly on `main`.** All work happens on `dev-hieu`;
-`main` only receives changes through a PR/merge from `dev-hieu`. Check
+`main` only receives code changes through a PR/merge from `dev-hieu`. Check
 `git branch --show-current` before editing anything.
+
+**After the user merges `dev-hieu` into `main`, finish on `main` — do not push
+`dev-hieu` again.** Close the roadmap tickets (`tasks/TODO-NNN.md` + `bun run todo
+render`) with a `chore(todo): …` commit directly on `main` and `git push origin main`.
+The roadmap commit is the one exception to "no commits on `main`" —
+it ships no app code. Bring `dev-hieu` up to date later with
+`git checkout dev-hieu && git pull --ff-only origin main` instead of pushing it. If
+`main` rejects a direct push, fall back to a small PR.
 
 ## 5. Request path
 

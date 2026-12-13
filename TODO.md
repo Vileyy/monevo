@@ -2,15 +2,7 @@
 
 # Monevo roadmap
 
-_Generated 2026-12-13 · 12 tasks: 3 in progress · 2 open · 7 done_
-
-## In progress (3)
-
-| ID       | Prio | Bucket      | Title                                                                    | Agent  | Since      |
-| -------- | ---- | ----------- | ------------------------------------------------------------------------ | ------ | ---------- |
-| TODO-009 | P7   | Correctness | Localize backend API error messages shown in the app                     | Vileyy | 2026-12-13 |
-| TODO-010 | P7   | Correctness | Complete Vietnamese localization of remaining UI strings and legal pages | Vileyy | 2026-12-13 |
-| TODO-011 | P7   | Correctness | Respect hide-balance on wallet cards in the wallets list                 | Vileyy | 2026-12-13 |
+_Generated 2026-12-13 · 12 tasks: 2 open · 10 done_
 
 ## Open (2)
 
@@ -19,14 +11,17 @@ _Generated 2026-12-13 · 12 tasks: 3 in progress · 2 open · 7 done_
 | TODO-012 | P8   | Security     | Bank sync    | Gate bank-notification sync behind a compliance review and explicit consent |
 | TODO-002 | P5   | Architecture | Transactions | Receipt photo attachments for transactions                                  |
 
-## Done (7)
+## Done (10)
 
-| ID       | Prio | Bucket       | Title                                                         | Commit  |
-| -------- | ---- | ------------ | ------------------------------------------------------------- | ------- |
-| TODO-007 | P7   | Correctness  | Seed icons for starter categories and backfill icon-less rows | 90c14e8 |
-| TODO-001 | P6   | Architecture | Export transactions to CSV                                    | e276616 |
-| TODO-004 | P5   | Cleanup      | Polish Transaction Details sheet UI                           | cb833af |
-| TODO-005 | P5   | Cleanup      | Replace native Alert dialogs with a themed confirm dialog     | 74e3207 |
-| TODO-006 | P5   | Architecture | Add in-app update prompt driven by an API version endpoint    | 2bdd672 |
-| TODO-008 | P5   | Architecture | Add category management screen with edit, delete and archive  | 58e8ff8 |
-| TODO-003 | P4   | Hardening    | Offline caching and sync                                      | d54c4ff |
+| ID       | Prio | Bucket       | Title                                                                    | Commit  |
+| -------- | ---- | ------------ | ------------------------------------------------------------------------ | ------- |
+| TODO-007 | P7   | Correctness  | Seed icons for starter categories and backfill icon-less rows            | 90c14e8 |
+| TODO-009 | P7   | Correctness  | Localize backend API error messages shown in the app                     | 57324e1 |
+| TODO-010 | P7   | Correctness  | Complete Vietnamese localization of remaining UI strings and legal pages | 57324e1 |
+| TODO-011 | P7   | Correctness  | Respect hide-balance on wallet cards in the wallets list                 | 57324e1 |
+| TODO-001 | P6   | Architecture | Export transactions to CSV                                               | e276616 |
+| TODO-004 | P5   | Cleanup      | Polish Transaction Details sheet UI                                      | cb833af |
+| TODO-005 | P5   | Cleanup      | Replace native Alert dialogs with a themed confirm dialog                | 74e3207 |
+| TODO-006 | P5   | Architecture | Add in-app update prompt driven by an API version endpoint               | 2bdd672 |
+| TODO-008 | P5   | Architecture | Add category management screen with edit, delete and archive             | 58e8ff8 |
+| TODO-003 | P4   | Hardening    | Offline caching and sync                                                 | d54c4ff |

@@ -1,12 +1,12 @@
 +++
 id = "TODO-011"
 title = "Respect hide-balance on wallet cards in the wallets list"
-status = "wip"
+status = "done"
 prio = "P7"
 bucket = "Correctness"
 area = "Wallets"
 agent = "Vileyy"
-commit = "WIP"
+commit = "57324e1"
 created = "2026-12-13"
 updated = "2026-12-13"
 +++
