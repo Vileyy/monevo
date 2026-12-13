@@ -3,6 +3,7 @@ export const budgets: Record<string, string> = {
   'budgets.setBudget': 'Set Budget',
   'budgets.updateBudget': 'Update Budget',
   'budgets.setBudgetA11y': 'Set budget limit',
+  'budgets.updateBudgetA11y': 'Update budget limit',
   'budgets.editTitle': 'Edit Budget Limit',
   'budgets.setTitle': 'Set Category Budget',
   'budgets.percentUsed': '{percentage}% of total budget used',

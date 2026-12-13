@@ -6,7 +6,7 @@ import {
   Text,
   View,
 } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { G, Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, shadows, spacing, typography } from '@/theme';
 import { useTranslation } from '@/i18n';
@@ -22,16 +22,21 @@ const SHADOW_LAYERS = [1, 2, 3, 4, 5, 6];
 /** Extra canvas height so the fake shadow is not clipped at the bar's edge. */
 const BAR_SHADOW_SPREAD = 8;
 
+/** Rim of the bar: a hairline over near-white pages reads as no border at all. */
+const BAR_STROKE_WIDTH = 1.5;
+
+/** The stroke straddles the path, so the canvas grows to keep the rim visible. */
+const RIM_INSET = BAR_STROKE_WIDTH / 2;
+
 /**
- * Rounded bar outline with a concave V notch scooped out of the top edge, so
- * the floating centre button sits at the bottom of the dip. Values are in bar
- * pixels.
+ * Rounded bar outline with a concave notch scooped out of the top edge, so the
+ * floating centre button sits in the dip. Values are in bar pixels.
  */
-function buildBarPath(width: number, height: number) {
+export function buildBarPath(width: number, height: number) {
   const radius = height / 2;
   const centerX = width / 2;
   const notchHalfWidth = Math.min(56, width * 0.17);
-  const notchDepth = height * 0.62;
+  const notchDepth = height * 0.66;
 
   const leftShoulderX = centerX - notchHalfWidth;
   const rightShoulderX = centerX + notchHalfWidth;
@@ -45,6 +50,23 @@ function buildBarPath(width: number, height: number) {
     `C ${centerX + notchHalfWidth * 0.39} ${notchDepth} ${
       rightShoulderX - notchHalfWidth * 0.43
     } 0 ${rightShoulderX} 0`,
+    `H ${width - radius}`,
+    `A ${radius} ${radius} 0 0 1 ${width} ${radius}`,
+    `V ${height - radius}`,
+    `A ${radius} ${radius} 0 0 1 ${width - radius} ${height}`,
+    `H ${radius}`,
+    `A ${radius} ${radius} 0 0 1 0 ${height - radius}`,
+    `V ${radius}`,
+    `A ${radius} ${radius} 0 0 1 ${radius} 0`,
+    'Z',
+  ].join(' ');
+}
+
+/** Plain capsule outline, used for the drop shadow so it cannot leak into the notch. */
+export function buildCapsulePath(width: number, height: number) {
+  const radius = height / 2;
+  return [
+    `M ${radius} 0`,
     `H ${width - radius}`,
     `A ${radius} ${radius} 0 0 1 ${width} ${radius}`,
     `V ${height - radius}`,
@@ -111,6 +133,11 @@ export function FloatingTabBar({
   const insets = useSafeAreaInsets();
   const [barWidth, setBarWidth] = useState(0);
   const barPath = useMemo(() => buildBarPath(barWidth, BAR_HEIGHT), [barWidth]);
+  // A notched shadow would smear grey into the gap under the button.
+  const shadowPath = useMemo(
+    () => buildCapsulePath(barWidth, BAR_HEIGHT),
+    [barWidth],
+  );
   const centerIndex = state.routes.findIndex(
     (route) => route.name === CENTER_ROUTE,
   );
@@ -151,26 +178,28 @@ export function FloatingTabBar({
       <View style={styles.bar} onLayout={handleBarLayout}>
         {barWidth > 0 ? (
           <Svg
-            width={barWidth}
-            height={BAR_HEIGHT + BAR_SHADOW_SPREAD}
+            width={barWidth + BAR_STROKE_WIDTH}
+            height={BAR_HEIGHT + BAR_SHADOW_SPREAD + BAR_STROKE_WIDTH}
             style={styles.barCanvas}
             pointerEvents="none"
           >
-            {SHADOW_LAYERS.map((dy) => (
+            <G transform={`translate(${RIM_INSET}, ${RIM_INSET})`}>
+              {SHADOW_LAYERS.map((dy) => (
+                <Path
+                  key={dy}
+                  d={shadowPath}
+                  fill={colors.text}
+                  fillOpacity={0.012}
+                  transform={`translate(0, ${dy})`}
+                />
+              ))}
               <Path
-                key={dy}
                 d={barPath}
-                fill={colors.text}
-                fillOpacity={0.012}
-                transform={`translate(0, ${dy})`}
+                fill={colors.surface}
+                stroke={colors.borderStrong}
+                strokeWidth={BAR_STROKE_WIDTH}
               />
-            ))}
-            <Path
-              d={barPath}
-              fill={colors.surface}
-              stroke={colors.borderLight}
-              strokeWidth={1}
-            />
+            </G>
           </Svg>
         ) : (
           <View style={styles.barFallback} pointerEvents="none" />
@@ -241,7 +270,7 @@ export function FloatingTabBar({
               true,
               colors.textInverse,
               24,
-            )}
+            )}{' '}
           </Pressable>
         </View>
       )}
@@ -272,13 +301,13 @@ const styles = StyleSheet.create({
     height: BAR_HEIGHT,
     borderRadius: BAR_HEIGHT / 2,
     backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.borderLight,
+    borderWidth: BAR_STROKE_WIDTH,
+    borderColor: colors.borderStrong,
   },
   barCanvas: {
     position: 'absolute',
-    top: 0,
-    left: 0,
+    top: -RIM_INSET,
+    left: -RIM_INSET,
   },
   item: {
     flex: 1,

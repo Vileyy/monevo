@@ -2,14 +2,19 @@
 
 # Monevo roadmap
 
-_Generated 2026-12-13 · 13 tasks: 2 open · 11 done_
+_Generated 2026-12-13 · 13 tasks: 1 in progress · 1 open · 11 done_
 
-## Open (2)
+## In progress (1)
 
-| ID       | Prio | Bucket       | Area         | Title                                                         |
-| -------- | ---- | ------------ | ------------ | ------------------------------------------------------------- |
-| TODO-002 | P5   | Architecture | Transactions | Receipt photo attachments for transactions                    |
-| TODO-013 | P5   | Cleanup      | Budgets      | Label budget CTA as update when the month already has budgets |
+| ID       | Prio | Bucket  | Title                                                         | Agent  | Since      |
+| -------- | ---- | ------- | ------------------------------------------------------------- | ------ | ---------- |
+| TODO-013 | P5   | Cleanup | Label budget CTA as update when the month already has budgets | Vileyy | 2026-12-13 |
+
+## Open (1)
+
+| ID       | Prio | Bucket       | Area         | Title                                      |
+| -------- | ---- | ------------ | ------------ | ------------------------------------------ |
+| TODO-002 | P5   | Architecture | Transactions | Receipt photo attachments for transactions |
 
 ## Done (11)
 

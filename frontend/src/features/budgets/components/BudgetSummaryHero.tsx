@@ -10,6 +10,7 @@ import { useTranslation } from '@/i18n';
 
 export interface BudgetSummaryHeroProps {
   summary: BudgetSummary;
+  budgetCount: number;
   month: number;
   year: number;
   onPrevMonth: () => void;
@@ -34,6 +35,7 @@ const MONTH_KEYS = [
 
 export function BudgetSummaryHero({
   summary,
+  budgetCount,
   month,
   year,
   onPrevMonth,
@@ -43,6 +45,8 @@ export function BudgetSummaryHero({
   const { t } = useTranslation();
   const hideBalance = useSettingsStore((state) => state.hideBalance);
   const monthLabel = `${t(MONTH_KEYS[month - 1])} ${year}`;
+  // The button opens the same modal either way; only the wording follows the month.
+  const hasBudgets = budgetCount > 0;
 
   return (
     <View style={styles.container}>
@@ -88,10 +92,14 @@ export function BudgetSummaryHero({
             style={styles.addButton}
             hitSlop={6}
             accessibilityRole="button"
-            accessibilityLabel={t('budgets.setBudgetA11y')}
+            accessibilityLabel={t(
+              hasBudgets ? 'budgets.updateBudgetA11y' : 'budgets.setBudgetA11y',
+            )}
           >
             <Ionicons name="add" size={18} color={colors.surface} />
-            <Text style={styles.addButtonText}>{t('budgets.setBudget')}</Text>
+            <Text style={styles.addButtonText}>
+              {t(hasBudgets ? 'budgets.updateBudget' : 'budgets.setBudget')}
+            </Text>
           </Pressable>
         </View>
 

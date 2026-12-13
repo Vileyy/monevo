@@ -38,6 +38,7 @@ export const colors = {
   // Borders & Dividers
   border: '#E2E8F0',
   borderLight: '#F1F5F9',
+  borderStrong: '#CBD5E1',
   borderFocus: '#0D9488',
   overlay: 'rgba(15, 23, 42, 0.05)',
   backdrop: 'rgba(15, 23, 42, 0.5)',
