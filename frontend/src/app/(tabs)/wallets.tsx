@@ -33,6 +33,9 @@ import { useTranslation } from '@/i18n';
 export default function WalletsScreen() {
   const { wallets, isLoading, fetchWallets } = useWalletStore();
   const hideBalance = useSettingsStore((state) => state.hideBalance);
+  const toggleHideBalance = useSettingsStore(
+    (state) => state.toggleHideBalance,
+  );
   const tabBarSpace = useTabBarSpace();
   const { t } = useTranslation();
   useDisplayCurrency();
@@ -142,7 +145,25 @@ export default function WalletsScreen() {
       >
         {/* Net Worth Summary Card */}
         <View style={styles.netWorthCard}>
-          <Text style={styles.netWorthLabel}>{currentLabel}</Text>
+          <View style={styles.netWorthHeader}>
+            <Text style={styles.netWorthLabel}>{currentLabel}</Text>
+            <Pressable
+              onPress={toggleHideBalance}
+              hitSlop={8}
+              style={({ pressed }) => [
+                styles.eyeBtn,
+                pressed && styles.eyeBtnPressed,
+              ]}
+              accessibilityRole="button"
+              accessibilityLabel={t('wallets.toggleBalanceA11y')}
+            >
+              <Ionicons
+                name={hideBalance ? 'eye-off-outline' : 'eye-outline'}
+                size={18}
+                color="rgba(255, 255, 255, 0.8)"
+              />
+            </Pressable>
+          </View>
           <Text style={styles.netWorthValue}>
             {displayBalance(hideBalance, currentBalance)}
           </Text>
@@ -320,6 +341,11 @@ const styles = StyleSheet.create({
     marginBottom: spacing.base,
     ...shadows.md,
   },
+  netWorthHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
   netWorthLabel: {
     ...typography.subhead,
     color: 'rgba(255, 255, 255, 0.7)',
@@ -334,6 +360,17 @@ const styles = StyleSheet.create({
     marginTop: spacing.xs,
     letterSpacing: -0.5,
     ...typography.tabular,
+  },
+  eyeBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: radius.full,
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  eyeBtnPressed: {
+    opacity: 0.65,
   },
   assetBreakdownRow: {
     flexDirection: 'row',
