@@ -1,12 +1,12 @@
 +++
 id = "TODO-013"
 title = "Label budget CTA as update when the month already has budgets"
-status = "open"
+status = "wip"
 prio = "P5"
 bucket = "Cleanup"
 area = "Budgets"
-agent = ""
-commit = ""
+agent = "Vileyy"
+commit = "WIP"
 created = "2026-12-13"
 updated = "2026-12-13"
 +++
