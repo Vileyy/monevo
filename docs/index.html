@@ -52,15 +52,31 @@
         margin: 0 auto;
         padding: 72px 32px 56px;
       }
+      .doc-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin-bottom: 48px;
+      }
       .brand {
         display: inline-flex;
         align-items: center;
         gap: 10px;
-        margin-bottom: 48px;
         color: var(--ink);
         text-decoration: none;
         font-weight: 650;
         letter-spacing: -0.01em;
+      }
+      .lang-switch {
+        color: var(--accent);
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 550;
+        padding: 7px 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
       }
       .brand-mark {
         width: 26px;
@@ -154,18 +170,20 @@
   </head>
   <body>
     <div class="wrap">
-      <a class="brand" href="/monevo/">
-        <span class="brand-mark" aria-hidden="true">M</span>
-        <span>Monevo</span>
-      </a>
+      <div class="doc-top">
+        <a class="brand" href="/monevo/">
+          <span class="brand-mark" aria-hidden="true">M</span>
+          <span>Monevo</span>
+        </a>
+        <a class="lang-switch" href="/monevo/?lang=vi" aria-label="Read this page in Vietnamese" hreflang="vi">Tiếng Việt</a>
+      </div>
       <p class="eyebrow">Legal &amp; privacy</p>
       <h1>Privacy, plainly explained.</h1>
       <p class="lede">
-        Everything about how Monevo handles your data, the rules for using
-        the app, and how to delete your account.
+        Everything about how Monevo handles your data, the rules for using the app, and how to delete your account.
       </p>
       <div class="cards">
-        <a class="card" href="/monevo/legal/privacy">
+        <a class="card" href="/monevo/legal/privacy?lang=en">
           <span>
             <span class="card-kicker">Privacy</span>
             <span class="card-title">Privacy Policy</span>
@@ -173,7 +191,7 @@
           </span>
           <span class="card-arrow" aria-hidden="true">→</span>
         </a>
-        <a class="card" href="/monevo/legal/terms">
+        <a class="card" href="/monevo/legal/terms?lang=en">
           <span>
             <span class="card-kicker">Terms</span>
             <span class="card-title">Terms of Service</span>
@@ -181,7 +199,7 @@
           </span>
           <span class="card-arrow" aria-hidden="true">→</span>
         </a>
-        <a class="card" href="/monevo/legal/account-deletion">
+        <a class="card" href="/monevo/legal/account-deletion?lang=en">
           <span>
             <span class="card-kicker">Account</span>
             <span class="card-title">Delete your account</span>
