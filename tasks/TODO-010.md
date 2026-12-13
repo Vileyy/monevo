@@ -1,12 +1,12 @@
 +++
 id = "TODO-010"
 title = "Complete Vietnamese localization of remaining UI strings and legal pages"
-status = "wip"
+status = "done"
 prio = "P7"
 bucket = "Correctness"
 area = "Mobile"
 agent = "Vileyy"
-commit = "WIP"
+commit = "57324e1"
 created = "2026-12-13"
 updated = "2026-12-13"
 +++

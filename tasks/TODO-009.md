@@ -1,12 +1,12 @@
 +++
 id = "TODO-009"
 title = "Localize backend API error messages shown in the app"
-status = "wip"
+status = "done"
 prio = "P7"
 bucket = "Correctness"
 area = "API"
 agent = "Vileyy"
-commit = "WIP"
+commit = "57324e1"
 created = "2026-12-13"
 updated = "2026-12-13"
 +++
