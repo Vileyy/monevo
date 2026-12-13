@@ -60,9 +60,15 @@ describe('AuthController', () => {
   });
 
   describe('guestLogin', () => {
-    it('should call authService.guestLogin without any payload', async () => {
+    it('should pass the Accept-Language hint to authService.guestLogin', async () => {
+      const result = await controller.guestLogin('vi-VN,vi;q=0.9');
+      expect(service.guestLogin).toHaveBeenCalledWith('vi-VN,vi;q=0.9');
+      expect(result).toEqual({ accessToken: 'token' });
+    });
+
+    it('should work without an Accept-Language header', async () => {
       const result = await controller.guestLogin();
-      expect(service.guestLogin).toHaveBeenCalledWith();
+      expect(service.guestLogin).toHaveBeenCalledWith(undefined);
       expect(result).toEqual({ accessToken: 'token' });
     });
   });

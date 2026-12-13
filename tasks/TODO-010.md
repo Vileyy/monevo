@@ -1,12 +1,12 @@
 +++
 id = "TODO-010"
 title = "Complete Vietnamese localization of remaining UI strings and legal pages"
-status = "open"
+status = "wip"
 prio = "P7"
 bucket = "Correctness"
 area = "Mobile"
-agent = ""
-commit = ""
+agent = "Vileyy"
+commit = "WIP"
 created = "2026-12-13"
 updated = "2026-12-13"
 +++
@@ -34,11 +34,11 @@ Known gaps today:
 
 ## Acceptance criteria
 
-- [ ] **AC-1 —** Every string rendered in the app for a Vietnamese session comes from `frontend/src/i18n/locales/vi` (or user-entered data); a device-wide pass over every screen — login, home, wallets, transactions, add transaction, budgets, reminders, insights, categories, profile, legal, onboarding — shows no hardcoded English UI copy.
-- [ ] **AC-2 —** Starter wallet and starter category names created for a `vi` user are Vietnamese (and English for an `en` user), decided server-side from the request language or a locale field on the user; existing rows are left untouched.
-- [ ] **AC-3 —** `/legal/privacy`, `/legal/terms` and `/legal/account-deletion` are served in Vietnamese by default with an English version reachable from the same page (e.g. `?lang=en` or a `/legal/en/...` path) and the Play Console links keep working.
-- [ ] **AC-4 —** A guard test fails the build when a `vi` key is missing that exists in `en` (and vice versa), so future screens cannot silently regress to English.
-- [ ] **AC-5 —** Unit tests added/updated: i18n parity test, backend test for localized starter data, and a test for the legal page language selection.
+- [x] **AC-1 —** Every string rendered in the app for a Vietnamese session comes from `frontend/src/i18n/locales/vi` (or user-entered data); a device-wide pass over every screen — login, home, wallets, transactions, add transaction, budgets, reminders, insights, categories, profile, legal, onboarding — shows no hardcoded English UI copy.
+- [x] **AC-2 —** Starter wallet and starter category names created for a `vi` user are Vietnamese (and English for an `en` user), decided server-side from the request language or a locale field on the user; existing rows are left untouched.
+- [x] **AC-3 —** `/legal/privacy`, `/legal/terms` and `/legal/account-deletion` are served in Vietnamese by default with an English version reachable from the same page (e.g. `?lang=en` or a `/legal/en/...` path) and the Play Console links keep working.
+- [x] **AC-4 —** A guard test fails the build when a `vi` key is missing that exists in `en` (and vice versa), so future screens cannot silently regress to English.
+- [x] **AC-5 —** Unit tests added/updated: i18n parity test, backend test for localized starter data, and a test for the legal page language selection.
 
 ## Notes
 
@@ -46,3 +46,17 @@ Known gaps today:
 - Legal content is a single file with typed sections — adding a `vi` document next to the `en` one keeps the HTML shell shared.
 - Related: TODO-009 (API error messages) shares the same user-visible symptom.
 - Prettier config ignores `docs/` only; the legal HTML lives in `backend/src/legal`.
+
+## Implementation notes (13/12/2026)
+
+- Starter data is localized server-side from `Accept-Language`
+  (`backend/src/users/starter-data.ts`, `backend/src/common/locale.ts`); the app sends the
+  header from `frontend/src/services/api/client.ts`.
+- Legal pages: `backend/src/legal/legal.vi.ts` holds the Vietnamese documents, the HTML shell is
+  shared, Vietnamese is the default and `?lang=en` (or the language switch link on every page)
+  serves English. Play Console links are unchanged.
+- Bill-reminder payment now writes its generated category name and transaction note in the
+  request language as well.
+- Guard tests: `frontend/test/i18n/locales-parity.test.ts`,
+  `backend/test/users/starter-data.spec.ts`, `backend/test/legal/*`.
+

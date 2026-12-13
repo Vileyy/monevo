@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  Headers,
   Param,
   Patch,
   Post,
@@ -46,8 +47,14 @@ export class RemindersController {
     @GetUser('id') userId: string,
     @Param('id') id: string,
     @Body() payReminderDto: PayReminderDto,
+    @Headers('accept-language') acceptLanguage?: string,
   ) {
-    return this.remindersService.pay(userId, id, payReminderDto);
+    return this.remindersService.pay(
+      userId,
+      id,
+      payReminderDto,
+      acceptLanguage,
+    );
   }
 
   @Patch(':id')

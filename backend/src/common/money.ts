@@ -1,4 +1,4 @@
-import { BadRequestException } from '@nestjs/common';
+import { API_ERROR_CODES, badRequestWithCode } from './api-error';
 
 /**
  * Money columns are `DECIMAL(18, 2)`, so anything at or above 1e16 overflows
@@ -55,7 +55,10 @@ export function assertSufficientBalance(params: {
   // Already negative: leave legacy rows alone.
   if (available < 0) return;
   if (amount > available) {
-    throw new BadRequestException(INSUFFICIENT_BALANCE_MESSAGE);
+    throw badRequestWithCode(
+      API_ERROR_CODES.INSUFFICIENT_BALANCE,
+      INSUFFICIENT_BALANCE_MESSAGE,
+    );
   }
 }
 
@@ -78,6 +81,9 @@ export function assertBalanceAfterChange(params: {
   // become impossible to edit.
   if (before < 0) return;
   if (before + change < 0) {
-    throw new BadRequestException(INSUFFICIENT_BALANCE_MESSAGE);
+    throw badRequestWithCode(
+      API_ERROR_CODES.INSUFFICIENT_BALANCE,
+      INSUFFICIENT_BALANCE_MESSAGE,
+    );
   }
 }

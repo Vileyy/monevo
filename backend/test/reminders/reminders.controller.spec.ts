@@ -85,7 +85,12 @@ describe('RemindersController', () => {
   describe('pay', () => {
     it('should call remindersService.pay', async () => {
       const result = await controller.pay('u1', 'r1', { walletId: 'w1' });
-      expect(service.pay).toHaveBeenCalledWith('u1', 'r1', { walletId: 'w1' });
+      expect(service.pay).toHaveBeenCalledWith(
+        'u1',
+        'r1',
+        { walletId: 'w1' },
+        undefined,
+      );
       expect(result.reminder.id).toBe('r1');
     });
   });

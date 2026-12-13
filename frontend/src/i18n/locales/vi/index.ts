@@ -10,6 +10,7 @@ import { bankSync } from './bankSync';
 import { common } from './common';
 import { tabs } from './tabs';
 import { profile } from './profile';
+import { api } from './api';
 
 /** Vietnamese dictionary, merged from one file per feature. */
 export const vi: Record<string, string> = {
@@ -25,4 +26,5 @@ export const vi: Record<string, string> = {
   ...auth,
   ...categories,
   ...bankSync,
+  ...api,
 };

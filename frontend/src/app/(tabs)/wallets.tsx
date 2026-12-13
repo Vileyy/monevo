@@ -13,17 +13,20 @@ import { Ionicons } from '@expo/vector-icons';
 import { useWalletStore, Wallet } from '@/store/wallet.store';
 import { useSettingsStore } from '@/store/settings.store';
 import { colors, radius, shadows, spacing, typography } from '@/theme';
-import { formatCurrency } from '@/lib/format';
-import { getWalletMeta } from '@/lib/categories';
+import {
+  a11yBalanceValue,
+  displayAmount,
+  displayBalance,
+} from '@/lib/balance-visibility';
 import {
   Button,
   EmptyState,
   Header,
   SegmentedControl,
-  WalletIcon,
   WalletSkeletonCard,
 } from '@/components/ui';
 import { WalletModal } from '@/features/wallets/components/WalletModal';
+import { WalletRowCard } from '@/features/wallets/components/WalletRowCard';
 import { useDisplayCurrency } from '@/hooks/use-display-currency';
 import { useTranslation } from '@/i18n';
 
@@ -141,7 +144,7 @@ export default function WalletsScreen() {
         <View style={styles.netWorthCard}>
           <Text style={styles.netWorthLabel}>{currentLabel}</Text>
           <Text style={styles.netWorthValue}>
-            {hideBalance ? '••••••••' : formatCurrency(currentBalance)}
+            {displayBalance(hideBalance, currentBalance)}
           </Text>
 
           <View style={styles.assetBreakdownRow}>
@@ -153,13 +156,17 @@ export default function WalletsScreen() {
               hitSlop={6}
               accessibilityRole="button"
               accessibilityLabel={t('wallets.filterCashA11y', {
-                amount: formatCurrency(stats.cash),
+                amount: a11yBalanceValue(
+                  hideBalance,
+                  stats.cash,
+                  t('wallets.hidden'),
+                ),
               })}
             >
               <View style={[styles.assetDot, { backgroundColor: '#10B981' }]} />
               <Text style={styles.assetType}>{t('wallets.typeCash')}</Text>
               <Text style={styles.assetAmount}>
-                {hideBalance ? '••••' : formatCurrency(stats.cash)}
+                {displayAmount(hideBalance, stats.cash)}
               </Text>
             </Pressable>
 
@@ -173,13 +180,17 @@ export default function WalletsScreen() {
               hitSlop={6}
               accessibilityRole="button"
               accessibilityLabel={t('wallets.filterBankA11y', {
-                amount: formatCurrency(stats.bank),
+                amount: a11yBalanceValue(
+                  hideBalance,
+                  stats.bank,
+                  t('wallets.hidden'),
+                ),
               })}
             >
               <View style={[styles.assetDot, { backgroundColor: '#3B82F6' }]} />
               <Text style={styles.assetType}>{t('wallets.typeBank')}</Text>
               <Text style={styles.assetAmount}>
-                {hideBalance ? '••••' : formatCurrency(stats.bank)}
+                {displayAmount(hideBalance, stats.bank)}
               </Text>
             </Pressable>
 
@@ -195,13 +206,17 @@ export default function WalletsScreen() {
               hitSlop={6}
               accessibilityRole="button"
               accessibilityLabel={t('wallets.filterCardsA11y', {
-                amount: formatCurrency(stats.card),
+                amount: a11yBalanceValue(
+                  hideBalance,
+                  stats.card,
+                  t('wallets.hidden'),
+                ),
               })}
             >
               <View style={[styles.assetDot, { backgroundColor: '#8B5CF6' }]} />
               <Text style={styles.assetType}>{t('wallets.typeCards')}</Text>
               <Text style={styles.assetAmount}>
-                {hideBalance ? '••••' : formatCurrency(stats.card)}
+                {displayAmount(hideBalance, stats.card)}
               </Text>
             </Pressable>
           </View>
@@ -244,52 +259,16 @@ export default function WalletsScreen() {
               }}
             />
           ) : (
-            filteredWallets.map((wallet) => {
-              const meta = getWalletMeta(wallet.type);
-
-              return (
-                <Pressable
-                  key={wallet.id}
-                  onPress={() => {
-                    setSelectedWallet(wallet);
-                    setShowModal(true);
-                  }}
-                  style={({ pressed }) => [
-                    styles.walletRowCard,
-                    pressed && styles.walletRowCardPressed,
-                  ]}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('wallets.walletRowA11y', {
-                    name: wallet.name,
-                    type: meta.label,
-                    amount: formatCurrency(wallet.balance),
-                  })}
-                >
-                  <WalletIcon type={wallet.type} size="md" />
-
-                  <View style={styles.walletDetails}>
-                    <Text style={styles.walletName}>{wallet.name}</Text>
-                    <Text style={styles.walletType}>{meta.label}</Text>
-                  </View>
-
-                  <View style={styles.walletBalanceCol}>
-                    <Text style={styles.walletBalance}>
-                      {formatCurrency(wallet.balance)}
-                    </Text>
-                    <View style={styles.editActionRow}>
-                      <Text style={styles.editActionText}>
-                        {t('wallets.tapToEdit')}
-                      </Text>
-                      <Ionicons
-                        name="chevron-forward"
-                        size={14}
-                        color={colors.textMuted}
-                      />
-                    </View>
-                  </View>
-                </Pressable>
-              );
-            })
+            filteredWallets.map((wallet) => (
+              <WalletRowCard
+                key={wallet.id}
+                wallet={wallet}
+                onPress={() => {
+                  setSelectedWallet(wallet);
+                  setShowModal(true);
+                }}
+              />
+            ))
           )}
         </View>
 
@@ -393,53 +372,6 @@ const styles = StyleSheet.create({
   },
   listContainer: {
     gap: spacing.md,
-  },
-  walletRowCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.surface,
-    padding: spacing.base,
-    borderRadius: radius.xl,
-    borderWidth: 1,
-    borderColor: colors.border,
-    ...shadows.sm,
-  },
-  walletRowCardPressed: {
-    backgroundColor: colors.surfaceSecondary,
-    transform: [{ scale: 0.99 }],
-  },
-  walletDetails: {
-    flex: 1,
-    marginLeft: spacing.md,
-  },
-  walletName: {
-    ...typography.headline,
-    color: colors.text,
-  },
-  walletType: {
-    ...typography.caption,
-    color: colors.textSecondary,
-    marginTop: 2,
-  },
-  walletBalanceCol: {
-    alignItems: 'flex-end',
-  },
-  walletBalance: {
-    ...typography.headline,
-    fontWeight: '700',
-    color: colors.text,
-    ...typography.tabular,
-  },
-  editActionRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: 2,
-  },
-  editActionText: {
-    ...typography.caption,
-    color: colors.textMuted,
-    fontSize: 10,
-    marginRight: 2,
   },
   bottomAction: {
     marginTop: spacing.xl,

@@ -12,6 +12,11 @@ import { PrismaService } from '../../src/prisma/prisma.service';
 
 describe('RemindersService', () => {
   let service: RemindersService;
+  let lastTx: {
+    wallet: { update: jest.Mock };
+    transaction: { create: jest.Mock };
+    reminder: { update: jest.Mock };
+  };
   let prisma: {
     reminder: {
       create: jest.Mock;
@@ -56,8 +61,8 @@ describe('RemindersService', () => {
       transaction: {
         create: jest.fn(),
       },
-      $transaction: jest.fn((cb: (tx: unknown) => Promise<unknown>) =>
-        cb({
+      $transaction: jest.fn((cb: (tx: unknown) => Promise<unknown>) => {
+        lastTx = {
           wallet: {
             update: jest.fn().mockResolvedValue({ id: 'w1', balance: 700000 }),
           },
@@ -75,8 +80,9 @@ describe('RemindersService', () => {
               lastPaidAt: new Date(),
             }),
           },
-        }),
-      ),
+        };
+        return cb(lastTx);
+      }),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -230,6 +236,82 @@ describe('RemindersService', () => {
       const result = await service.pay('u1', 'r1', { walletId: 'w1' });
 
       expect(result.reminder.id).toBe('r1');
+    });
+
+    it('writes the generated transaction note in Vietnamese for a vi request', async () => {
+      prisma.reminder.findUnique.mockResolvedValue({
+        id: 'r1',
+        userId: 'u1',
+        title: 'Tiền điện',
+        amount: 300000,
+        walletId: 'w1',
+      });
+      prisma.wallet.findUnique.mockResolvedValue({
+        id: 'w1',
+        userId: 'u1',
+        balance: '700000',
+        type: 'CASH',
+      });
+      prisma.category.findFirst.mockResolvedValue({ id: 'c1', userId: 'u1' });
+
+      await service.pay('u1', 'r1', { walletId: 'w1' }, 'vi-VN,vi;q=0.9');
+
+      const calls = lastTx.transaction.create.mock.calls as Array<
+        [{ data: { note: string } }]
+      >;
+      expect(calls[0][0].data.note).toBe('Đã thanh toán: Tiền điện');
+    });
+
+    it('keeps the English note for an English request', async () => {
+      prisma.reminder.findUnique.mockResolvedValue({
+        id: 'r1',
+        userId: 'u1',
+        title: 'Electricity',
+        amount: 300000,
+        walletId: 'w1',
+      });
+      prisma.wallet.findUnique.mockResolvedValue({
+        id: 'w1',
+        userId: 'u1',
+        balance: '700000',
+        type: 'CASH',
+      });
+      prisma.category.findFirst.mockResolvedValue({ id: 'c1', userId: 'u1' });
+
+      await service.pay('u1', 'r1', { walletId: 'w1' }, 'en-US,en;q=0.9');
+
+      const calls = lastTx.transaction.create.mock.calls as Array<
+        [{ data: { note: string } }]
+      >;
+      expect(calls[0][0].data.note).toBe('Paid: Electricity');
+    });
+
+    it('creates the fallback expense category in the request language', async () => {
+      prisma.reminder.findUnique.mockResolvedValue({
+        id: 'r1',
+        userId: 'u1',
+        title: 'Tiền điện',
+        amount: 300000,
+        walletId: 'w1',
+      });
+      prisma.wallet.findUnique.mockResolvedValue({
+        id: 'w1',
+        userId: 'u1',
+        balance: '700000',
+        type: 'CASH',
+      });
+      prisma.category.findFirst.mockResolvedValue(null);
+      prisma.category.create.mockResolvedValue({ id: 'c2', userId: 'u1' });
+
+      await service.pay('u1', 'r1', { walletId: 'w1' }, 'vi-VN');
+
+      expect(prisma.category.create).toHaveBeenCalledWith({
+        data: {
+          name: 'Hóa đơn & Tiện ích',
+          type: 'EXPENSE',
+          userId: 'u1',
+        },
+      });
     });
   });
 

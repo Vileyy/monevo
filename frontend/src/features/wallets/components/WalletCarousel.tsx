@@ -5,6 +5,10 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, shadows, spacing, typography } from '@/theme';
 import type { IconName } from '@/lib/categories';
 import { getWalletMeta } from '@/lib/categories';
+import {
+  HIDDEN_AMOUNT_MASK,
+  HIDDEN_BALANCE_MASK,
+} from '@/lib/balance-visibility';
 import { formatCurrency } from '@/lib/format';
 import { useDisplayCurrency } from '@/hooks/use-display-currency';
 import { hapticFeedback } from '@/lib/haptics';
@@ -189,7 +193,7 @@ const CardFace = memo(function CardFace({
       </View>
 
       <Text style={styles.balanceValue} numberOfLines={1} adjustsFontSizeToFit>
-        {hideBalance ? '••••••••' : formatCurrency(slide.balance)}
+        {hideBalance ? HIDDEN_BALANCE_MASK : formatCurrency(slide.balance)}
       </Text>
 
       <View style={styles.flowStrip}>
@@ -202,7 +206,9 @@ const CardFace = memo(function CardFace({
             style={[styles.flowValue, { color: '#6EE7B7' }]}
             numberOfLines={1}
           >
-            {hideBalance ? '••••' : `+${formatCurrency(slide.flow.income)}`}
+            {hideBalance
+              ? HIDDEN_AMOUNT_MASK
+              : `+${formatCurrency(slide.flow.income)}`}
           </Text>
         </View>
 
@@ -217,7 +223,9 @@ const CardFace = memo(function CardFace({
             style={[styles.flowValue, { color: '#FDA4AF' }]}
             numberOfLines={1}
           >
-            {hideBalance ? '••••' : `−${formatCurrency(slide.flow.expense)}`}
+            {hideBalance
+              ? HIDDEN_AMOUNT_MASK
+              : `−${formatCurrency(slide.flow.expense)}`}
           </Text>
         </View>
       </View>

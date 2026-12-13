@@ -79,6 +79,8 @@ describe('AuthService.clerkLogin', () => {
     expect(findOrCreateByClerk).toHaveBeenCalledWith(
       'user_abc',
       'hieu.nguyen@example.com',
+      undefined,
+      'en',
     );
     expect(result.user.email).toBe('hieu.nguyen@example.com');
     expect(result.accessToken).toBe('app_token');
@@ -96,6 +98,8 @@ describe('AuthService.clerkLogin', () => {
     expect(findOrCreateByClerk).toHaveBeenCalledWith(
       'user_abc',
       'token@example.com',
+      undefined,
+      'en',
     );
   });
 
@@ -110,7 +114,12 @@ describe('AuthService.clerkLogin', () => {
     const result = await service.clerkLogin('clerk_token');
 
     expect(result.accessToken).toBe('app_token');
-    expect(findOrCreateByClerk).toHaveBeenCalledWith('user_abc', undefined);
+    expect(findOrCreateByClerk).toHaveBeenCalledWith(
+      'user_abc',
+      undefined,
+      undefined,
+      'en',
+    );
   });
 
   it('rejects an invalid Clerk token', async () => {

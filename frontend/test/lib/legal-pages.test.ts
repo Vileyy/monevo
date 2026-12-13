@@ -23,6 +23,18 @@ describe('legalPageUrl', () => {
     expect(DEFAULT_LEGAL_BASE_URL.startsWith('https://')).toBe(true);
   });
 
+  it('pins the page language when one is given', () => {
+    expect(legalPageUrl('privacy', 'https://api.monevo.app', 'vi')).toBe(
+      'https://api.monevo.app/legal/privacy?lang=vi',
+    );
+    expect(legalPageUrl('terms', 'https://api.monevo.app/', 'en')).toBe(
+      'https://api.monevo.app/legal/terms?lang=en',
+    );
+    expect(legalPageUrl('privacy', 'https://api.monevo.app')).toBe(
+      'https://api.monevo.app/legal/privacy',
+    );
+  });
+
   it('returns null when the base is explicitly blank', () => {
     expect(legalPageUrl('privacy', '')).toBeNull();
     expect(legalPageUrl('privacy', '   ')).toBeNull();

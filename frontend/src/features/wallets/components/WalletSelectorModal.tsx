@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, spacing, typography } from '@/theme';
 import { IconBadge, Modal, WalletIcon } from '@/components/ui';
 import { Wallet } from '@/store/wallet.store';
-import { formatCurrency } from '@/lib/format';
+import { a11yBalanceValue, displayBalance } from '@/lib/balance-visibility';
 import { getWalletMeta } from '@/lib/categories';
 import { useSettingsStore } from '@/store/settings.store';
 import { useTranslation } from '@/i18n';
@@ -57,7 +57,11 @@ export function WalletSelectorModal({
             accessibilityRole="radio"
             accessibilityState={{ selected: isAllSelected }}
             accessibilityLabel={t('wallets.allWalletsBalanceA11y', {
-              amount: formatCurrency(totalBalance),
+              amount: a11yBalanceValue(
+                hideBalance,
+                totalBalance,
+                t('wallets.hidden'),
+              ),
             })}
           >
             <IconBadge
@@ -80,7 +84,7 @@ export function WalletSelectorModal({
 
             <View style={styles.rightContainer}>
               <Text style={styles.balanceText}>
-                {hideBalance ? '••••••••' : formatCurrency(totalBalance)}
+                {displayBalance(hideBalance, totalBalance)}
               </Text>
               <View style={styles.radioContainer}>
                 {isAllSelected ? (
@@ -118,7 +122,11 @@ export function WalletSelectorModal({
               accessibilityLabel={t('wallets.walletRowA11y', {
                 name: wallet.name,
                 type: meta.label,
-                amount: formatCurrency(wallet.balance),
+                amount: a11yBalanceValue(
+                  hideBalance,
+                  wallet.balance,
+                  t('wallets.hidden'),
+                ),
               })}
             >
               <WalletIcon type={wallet.type} size="md" />
@@ -132,7 +140,7 @@ export function WalletSelectorModal({
 
               <View style={styles.rightContainer}>
                 <Text style={styles.balanceText}>
-                  {hideBalance ? '••••••••' : formatCurrency(wallet.balance)}
+                  {displayBalance(hideBalance, wallet.balance)}
                 </Text>
                 <View style={styles.radioContainer}>
                   {isSelected ? (

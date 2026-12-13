@@ -1,8 +1,4 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { Readable } from 'stream';
 import { Prisma } from '../../generated/prisma/client';
 import {
@@ -20,6 +16,11 @@ import {
   TRANSACTION_CSV_BOM,
   TRANSACTION_CSV_HEADER,
 } from './transaction-csv';
+import {
+  API_ERROR_CODES,
+  badRequestWithCode,
+  notFoundWithCode,
+} from '../common/api-error';
 
 /** Rows fetched per round-trip while streaming the export. */
 export const TRANSACTION_EXPORT_BATCH_SIZE = 500;
@@ -49,7 +50,10 @@ export class TransactionsService {
       where: { id: walletId },
     });
     if (!wallet || wallet.userId !== userId) {
-      throw new NotFoundException(`Wallet with ID "${walletId}" not found`);
+      throw notFoundWithCode(
+        API_ERROR_CODES.WALLET_NOT_FOUND,
+        `Wallet with ID "${walletId}" not found`,
+      );
     }
 
     // Verify category belongs to user
@@ -57,12 +61,16 @@ export class TransactionsService {
       where: { id: categoryId },
     });
     if (!category || category.userId !== userId) {
-      throw new NotFoundException(`Category with ID "${categoryId}" not found`);
+      throw notFoundWithCode(
+        API_ERROR_CODES.CATEGORY_NOT_FOUND,
+        `Category with ID "${categoryId}" not found`,
+      );
     }
 
     // Validate category type matches transaction type
     if (category.type !== type) {
-      throw new BadRequestException(
+      throw badRequestWithCode(
+        API_ERROR_CODES.CATEGORY_TYPE_MISMATCH,
         `Transaction type (${type}) does not match category type (${category.type})`,
       );
     }
@@ -256,7 +264,10 @@ export class TransactionsService {
     });
 
     if (!transaction || transaction.userId !== userId) {
-      throw new NotFoundException(`Transaction with ID "${id}" not found`);
+      throw notFoundWithCode(
+        API_ERROR_CODES.TRANSACTION_NOT_FOUND,
+        `Transaction with ID "${id}" not found`,
+      );
     }
 
     return transaction;
@@ -267,7 +278,10 @@ export class TransactionsService {
       // 1. Fetch current transaction and verify owner
       const currentTx = await tx.transaction.findUnique({ where: { id } });
       if (!currentTx || currentTx.userId !== userId) {
-        throw new NotFoundException(`Transaction with ID "${id}" not found`);
+        throw notFoundWithCode(
+          API_ERROR_CODES.TRANSACTION_NOT_FOUND,
+          `Transaction with ID "${id}" not found`,
+        );
       }
 
       const finalWalletId = updateDto.walletId || currentTx.walletId;
@@ -284,19 +298,22 @@ export class TransactionsService {
       ]);
 
       if (!targetWallet || targetWallet.userId !== userId) {
-        throw new NotFoundException(
+        throw notFoundWithCode(
+          API_ERROR_CODES.WALLET_NOT_FOUND,
           `Wallet with ID "${finalWalletId}" not found`,
         );
       }
 
       if (!targetCategory || targetCategory.userId !== userId) {
-        throw new NotFoundException(
+        throw notFoundWithCode(
+          API_ERROR_CODES.CATEGORY_NOT_FOUND,
           `Category with ID "${finalCategoryId}" not found`,
         );
       }
 
       if (targetCategory.type !== finalType) {
-        throw new BadRequestException(
+        throw badRequestWithCode(
+          API_ERROR_CODES.CATEGORY_TYPE_MISMATCH,
           `Transaction type (${finalType}) does not match category type (${targetCategory.type})`,
         );
       }
@@ -347,7 +364,10 @@ export class TransactionsService {
       // 1. Fetch current transaction and verify owner
       const transaction = await tx.transaction.findUnique({ where: { id } });
       if (!transaction || transaction.userId !== userId) {
-        throw new NotFoundException(`Transaction with ID "${id}" not found`);
+        throw notFoundWithCode(
+          API_ERROR_CODES.TRANSACTION_NOT_FOUND,
+          `Transaction with ID "${id}" not found`,
+        );
       }
 
       // 2. Revert wallet balance
