@@ -22,7 +22,7 @@ import { useTransactionStore } from '@/store/transaction.store';
 import { useReminderStore } from '@/store/reminder.store';
 import { useSettingsStore } from '@/store/settings.store';
 import { getCurrencyConfig } from '@/lib/currencies';
-import { formatCurrency } from '@/lib/format';
+import { displayBalance } from '@/lib/balance-visibility';
 import { displayableEmail, getInitials } from '@/lib/user-profile';
 import { formatAppVersion } from '@/lib/app-version';
 import { colors, radius, shadows, spacing, typography } from '@/theme';
@@ -284,7 +284,7 @@ export default function ProfileScreen() {
                 adjustsFontSizeToFit
                 minimumFontScale={0.75}
               >
-                {hideBalance ? '••••••' : formatCurrency(totalNetWorth)}
+                {displayBalance(hideBalance, totalNetWorth)}
               </Text>
             </View>
             <View style={styles.statSeparator} />

@@ -7,6 +7,7 @@ import * as Sentry from '@sentry/nestjs';
 import { AppModule } from './app.module';
 import { isSwaggerEnabled } from './config/swagger';
 import { DecimalSerializerInterceptor } from './common/interceptors/decimal-serializer.interceptor';
+import { validationExceptionFactory } from './common/validation';
 import { TimingInterceptor } from './common/interceptors/timing.interceptor';
 import { scrubSentryEvent } from './observability/sentry-scrubber';
 
@@ -72,6 +73,7 @@ async function bootstrap() {
     new ValidationPipe({
       whitelist: true,
       transform: true,
+      exceptionFactory: validationExceptionFactory,
     }),
   );
 

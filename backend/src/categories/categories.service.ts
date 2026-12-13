@@ -1,10 +1,10 @@
-import {
-  BadRequestException,
-  ConflictException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { ConflictException, Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import {
+  API_ERROR_CODES,
+  badRequestWithCode,
+  notFoundWithCode,
+} from '../common/api-error';
 import { CreateCategoryDto } from './dto/create-category.dto';
 import { UpdateCategoryDto } from './dto/update-category.dto';
 
@@ -42,7 +42,10 @@ export class CategoriesService {
     });
 
     if (!category || category.userId !== userId) {
-      throw new NotFoundException(`Category with ID "${categoryId}" not found`);
+      throw notFoundWithCode(
+        API_ERROR_CODES.CATEGORY_NOT_FOUND,
+        `Category with ID "${categoryId}" not found`,
+      );
     }
 
     return category;
@@ -61,7 +64,8 @@ export class CategoriesService {
       updateCategoryDto.icon !== undefined;
 
     if (category.isSystem && touchesContent) {
-      throw new BadRequestException(
+      throw badRequestWithCode(
+        API_ERROR_CODES.SYSTEM_CATEGORY_LOCKED,
         'System categories cannot be renamed or re-iconed; archive them instead.',
       );
     }
@@ -85,7 +89,8 @@ export class CategoriesService {
     const category = await this.findOne(userId, categoryId);
 
     if (category.isSystem) {
-      throw new BadRequestException(
+      throw badRequestWithCode(
+        API_ERROR_CODES.SYSTEM_CATEGORY_LOCKED,
         'System categories cannot be deleted; archive them instead.',
       );
     }
@@ -107,7 +112,7 @@ export class CategoriesService {
 
     if (!reassignTo) {
       throw new ConflictException({
-        code: 'CATEGORY_IN_USE',
+        code: API_ERROR_CODES.CATEGORY_IN_USE,
         message: `Category has ${transactionCount} transaction(s) and ${budgetCount} budget(s); choose a category to move them to.`,
         transactionCount,
         budgetCount,
@@ -115,7 +120,8 @@ export class CategoriesService {
     }
 
     if (reassignTo === categoryId) {
-      throw new BadRequestException(
+      throw badRequestWithCode(
+        API_ERROR_CODES.CATEGORY_REASSIGN_INVALID,
         'Cannot move transactions to the category being deleted.',
       );
     }
@@ -123,13 +129,15 @@ export class CategoriesService {
     const target = await this.findOne(userId, reassignTo);
 
     if (target.isArchived) {
-      throw new BadRequestException(
+      throw badRequestWithCode(
+        API_ERROR_CODES.CATEGORY_ARCHIVED,
         'Cannot move transactions to an archived category.',
       );
     }
 
     if (target.type !== category.type) {
-      throw new BadRequestException(
+      throw badRequestWithCode(
+        API_ERROR_CODES.CATEGORY_TYPE_MISMATCH,
         'Categories must share the same type to receive transactions.',
       );
     }

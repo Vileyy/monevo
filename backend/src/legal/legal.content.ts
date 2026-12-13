@@ -1,9 +1,34 @@
+import {
+  CHROME_VI,
+  accountDeletionDocumentVi,
+  privacyDocumentVi,
+  termsDocumentVi,
+} from './legal.vi';
+import type {
+  LegalChrome,
+  LegalLanguage,
+  LegalPageKey,
+  LegalSection,
+  LegalTextContext,
+} from './legal.types';
+
+export type {
+  LegalChrome,
+  LegalDocumentContent,
+  LegalLanguage,
+  LegalPageKey,
+  LegalSection,
+  LegalTextContext,
+} from './legal.types';
+
 export interface LegalPageOptions {
   appName: string;
   operatorName: string;
   contactEmail: string;
   country: string;
   lastUpdated: string;
+  /** Language of the rendered page. Defaults to English. */
+  language?: LegalLanguage;
   /** Prefix for internal links, e.g. "/monevo" on GitHub Pages. */
   basePath?: string;
   /** Absolute site origin used for canonical links, e.g. GitHub Pages. */
@@ -20,14 +45,6 @@ export const DEFAULT_LEGAL_OPTIONS: Omit<
   country: 'Vietnam',
   lastUpdated: '2026-10-25',
 };
-
-interface LegalSection {
-  id: string;
-  title: string;
-  body: string;
-}
-
-type LegalPageKey = 'privacy' | 'terms' | 'account-deletion';
 
 const PAGE_PATHS: Record<LegalPageKey, string> = {
   privacy: '/legal/privacy/',
@@ -89,6 +106,21 @@ const MONTHS = [
   'December',
 ];
 
+const MONTHS_VI = [
+  'tháng 1',
+  'tháng 2',
+  'tháng 3',
+  'tháng 4',
+  'tháng 5',
+  'tháng 6',
+  'tháng 7',
+  'tháng 8',
+  'tháng 9',
+  'tháng 10',
+  'tháng 11',
+  'tháng 12',
+];
+
 const FAVICON =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231F6B4A'/%3E%3Cpath d='M18 46V18h6l8 11 8-11h6v28h-6V29l-8 11-8-11v17z' fill='%23F4F1EA'/%3E%3C/svg%3E";
 
@@ -101,13 +133,94 @@ function escapeHtml(value: string): string {
     .replace(/'/g, '&#39;');
 }
 
-function formatDisplayDate(iso: string): string {
+function formatDisplayDate(
+  iso: string,
+  language: LegalLanguage = 'en',
+): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
   if (!match) return iso;
   const [, year, month, day] = match;
-  const monthName = MONTHS[Number(month) - 1];
+  const monthName =
+    language === 'vi'
+      ? MONTHS_VI[Number(month) - 1]
+      : MONTHS[Number(month) - 1];
   if (!monthName) return iso;
   return `${Number(day)} ${monthName} ${year}`;
+}
+
+/** Fills `{placeholders}` in a chrome string. */
+function fill(template: string, params: Record<string, string>): string {
+  return template.replace(/\{(\w+)\}/g, (match, key: string) =>
+    params[key] === undefined ? match : params[key],
+  );
+}
+
+const CHROME_EN: LegalChrome = {
+  htmlLang: 'en',
+  skipLink: 'Skip to content',
+  brandSub: 'Legal',
+  navLabel: 'Legal pages',
+  nav: {
+    privacy: 'Privacy',
+    terms: 'Terms',
+    'account-deletion': 'Delete account',
+  },
+  tocTitle: 'On this page',
+  permalink: 'Permalink to {title}',
+  lastUpdated: 'Last updated',
+  appliesTo: 'Applies to the {app} app and API',
+  questionsEmail: 'Questions about this page? Email',
+  operatedBy: '{app} is operated by {operator} in {country}.',
+  operatedByShort: '{app} is operated by {operator}.',
+  copyright: '© {year} {app}. All rights reserved.',
+  footerNavLabel: 'Legal',
+  otherLanguageLabel: 'Tiếng Việt',
+  languageSwitchAria: 'Read this page in Vietnamese',
+  indexTitle: '{app} · Legal',
+  indexDescription: 'Privacy and legal information for {app}.',
+  indexEyebrow: 'Legal &amp; privacy',
+  indexHeading: 'Privacy, plainly explained.',
+  indexLede:
+    'Everything about how {app} handles your data, the rules for using the app, and how to delete your account.',
+  indexCards: [
+    [
+      'privacy',
+      'Privacy',
+      'Privacy Policy',
+      'What we collect, who processes it, and how to get it deleted.',
+    ],
+    [
+      'terms',
+      'Terms',
+      'Terms of Service',
+      'The rules for using the app, accounts, content and liability.',
+    ],
+    [
+      'account-deletion',
+      'Account',
+      'Delete your account',
+      'Delete your account and data in the app or by email.',
+    ],
+  ],
+};
+
+function legalLanguage(options: LegalPageOptions): LegalLanguage {
+  return options.language === 'vi' ? 'vi' : 'en';
+}
+
+function chromeFor(language: LegalLanguage): LegalChrome {
+  return language === 'vi' ? CHROME_VI : CHROME_EN;
+}
+
+/** Escaped values the document builders interpolate. */
+function textContext(options: LegalPageOptions): LegalTextContext {
+  return {
+    appName: escapeHtml(options.appName),
+    operatorName: escapeHtml(options.operatorName),
+    contactEmail: escapeHtml(options.contactEmail),
+    country: escapeHtml(options.country),
+    base: escapeHtml(options.basePath ?? ''),
+  };
 }
 
 const SITE_STYLES = `
@@ -246,6 +359,11 @@ const SITE_STYLES = `
       .page-nav a[aria-current="page"] {
         color: var(--accent);
         background: var(--accent-soft);
+      }
+      .page-nav .lang-switch {
+        color: var(--accent);
+        border: 1px solid var(--line);
+        margin-left: 6px;
       }
       .layout {
         max-width: 1120px;
@@ -587,15 +705,31 @@ const INDEX_STYLES = `
         margin: 0 auto;
         padding: 72px 32px 56px;
       }
+      .doc-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin-bottom: 48px;
+      }
       .brand {
         display: inline-flex;
         align-items: center;
         gap: 10px;
-        margin-bottom: 48px;
         color: var(--ink);
         text-decoration: none;
         font-weight: 650;
         letter-spacing: -0.01em;
+      }
+      .lang-switch {
+        color: var(--accent);
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 550;
+        padding: 7px 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
       }
       .brand-mark {
         width: 26px;
@@ -689,10 +823,11 @@ const INDEX_STYLES = `
 
 function renderNav(options: LegalPageOptions, active?: LegalPageKey): string {
   const base = escapeHtml(options.basePath ?? '');
+  const chrome = chromeFor(legalLanguage(options));
   const links: Array<[LegalPageKey, string]> = [
-    ['privacy', 'Privacy'],
-    ['terms', 'Terms'],
-    ['account-deletion', 'Delete account'],
+    ['privacy', chrome.nav.privacy],
+    ['terms', chrome.nav.terms],
+    ['account-deletion', chrome.nav['account-deletion']],
   ];
   return links
     .map(([key, label]) => {
@@ -711,13 +846,13 @@ function renderTocList(sections: LegalSection[]): string {
     .join('\n            ');
 }
 
-function renderSections(sections: LegalSection[]): string {
+function renderSections(sections: LegalSection[], chrome: LegalChrome): string {
   return sections
     .map(
       (section) => `
         <section aria-labelledby="${section.id}">
           <h2 id="${section.id}">
-            <a class="anchor" href="#${section.id}" aria-label="Permalink to ${escapeHtml(section.title)}">#</a>${escapeHtml(section.title)}
+            <a class="anchor" href="#${section.id}" aria-label="${escapeHtml(fill(chrome.permalink, { title: section.title }))}">#</a>${escapeHtml(section.title)}
           </h2>
           ${section.body.trim()}
         </section>`,
@@ -739,14 +874,16 @@ function layout(document: PageDocument, options: LegalPageOptions): string {
   const operatorName = escapeHtml(options.operatorName);
   const contactEmail = escapeHtml(options.contactEmail);
   const country = escapeHtml(options.country);
-  const lastUpdated = formatDisplayDate(options.lastUpdated);
+  const language = legalLanguage(options);
+  const chrome = chromeFor(language);
+  const lastUpdated = formatDisplayDate(options.lastUpdated, language);
   const base = escapeHtml(options.basePath ?? '');
   const canonical = options.canonicalBase
     ? `<link rel="canonical" href="${escapeHtml(options.canonicalBase)}${PAGE_PATHS[document.key]}" />`
     : '';
 
   return `<!doctype html>
-<html lang="en">
+<html lang="${chrome.htmlLang}">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -762,40 +899,41 @@ function layout(document: PageDocument, options: LegalPageOptions): string {
     <style>${SITE_STYLES}</style>
   </head>
   <body>
-    <a class="skip-link" href="#main">Skip to content</a>
+    <a class="skip-link" href="#main">${chrome.skipLink}</a>
     <header class="site-header">
       <div class="header-inner">
         <a class="brand" href="${base}/">
           <span class="brand-mark" aria-hidden="true">M</span>
           <span class="brand-name">${appName}</span>
-          <span class="brand-sub">Legal</span>
+          <span class="brand-sub">${chrome.brandSub}</span>
         </a>
-        <nav class="page-nav" aria-label="Legal pages">
+        <nav class="page-nav" aria-label="${chrome.navLabel}">
           ${renderNav(options, document.key)}
+          <a class="lang-switch" href="${base}/legal/${document.key}${language === 'vi' ? '?lang=en' : '?lang=vi'}" aria-label="${chrome.languageSwitchAria}" hreflang="${language === 'vi' ? 'en' : 'vi'}">${chrome.otherLanguageLabel}</a>
         </nav>
       </div>
     </header>
     <main id="main" class="layout">
-      <aside class="toc" aria-label="On this page">
-        <p class="toc-title">On this page</p>
+      <aside class="toc" aria-label="${chrome.tocTitle}">
+        <p class="toc-title">${chrome.tocTitle}</p>
         <ol>
             ${renderTocList(document.sections)}
         </ol>
       </aside>
       <article class="document">
         <details class="toc-mobile">
-          <summary>On this page</summary>
+          <summary>${chrome.tocTitle}</summary>
           <ol>
             ${renderTocList(document.sections)}
           </ol>
         </details>
         <header class="doc-header">
-          <p class="eyebrow">${appName} · Legal</p>
+          <p class="eyebrow">${appName} · ${chrome.brandSub}</p>
           <h1>${escapeHtml(document.title)}</h1>
           <p class="lede">${document.intro}</p>
           <p class="meta">
-            <span>Last updated ${lastUpdated}</span>
-            <span>Applies to the ${appName} app and API</span>
+            <span>${chrome.lastUpdated} ${lastUpdated}</span>
+            <span>${fill(chrome.appliesTo, { app: appName })}</span>
           </p>
         </header>
         <div class="glance">
@@ -808,25 +946,32 @@ function layout(document: PageDocument, options: LegalPageOptions): string {
             )
             .join('\n          ')}
         </div>
-        ${renderSections(document.sections)}
+        ${renderSections(document.sections, chrome)}
         <footer class="doc-footer">
           <p>
-            Questions about this page? Email
+            ${chrome.questionsEmail}
             <a href="mailto:${contactEmail}">${contactEmail}</a>.
           </p>
           <p class="fine">
-            ${appName} is operated by ${operatorName} in ${country}.
+            ${fill(chrome.operatedBy, {
+              app: appName,
+              operator: operatorName,
+              country,
+            })}
           </p>
         </footer>
       </article>
     </main>
     <footer class="site-footer">
       <div class="footer-inner">
-        <span>© ${new Date().getUTCFullYear()} ${appName}. All rights reserved.</span>
-        <nav aria-label="Legal">
-          <a href="${base}/legal/privacy">Privacy Policy</a>
-          <a href="${base}/legal/terms">Terms of Service</a>
-          <a href="${base}/legal/account-deletion">Delete account</a>
+        <span>${fill(chrome.copyright, {
+          year: String(new Date().getUTCFullYear()),
+          app: appName,
+        })}</span>
+        <nav aria-label="${chrome.footerNavLabel}">
+          <a href="${base}/legal/privacy">${chrome.nav.privacy}</a>
+          <a href="${base}/legal/terms">${chrome.nav.terms}</a>
+          <a href="${base}/legal/account-deletion">${chrome.nav['account-deletion']}</a>
         </nav>
       </div>
     </footer>
@@ -844,6 +989,13 @@ const PROVIDER_ROWS = PROVIDERS.map(
 ).join('');
 
 export function renderPrivacyPolicy(options: LegalPageOptions): string {
+  if (legalLanguage(options) === 'vi') {
+    return layout(
+      { key: 'privacy', ...privacyDocumentVi(textContext(options)) },
+      options,
+    );
+  }
+
   const appName = escapeHtml(options.appName);
   const operatorName = escapeHtml(options.operatorName);
   const contactEmail = escapeHtml(options.contactEmail);
@@ -1234,6 +1386,13 @@ export function renderPrivacyPolicy(options: LegalPageOptions): string {
 }
 
 export function renderTermsOfService(options: LegalPageOptions): string {
+  if (legalLanguage(options) === 'vi') {
+    return layout(
+      { key: 'terms', ...termsDocumentVi(textContext(options)) },
+      options,
+    );
+  }
+
   const appName = escapeHtml(options.appName);
   const operatorName = escapeHtml(options.operatorName);
   const contactEmail = escapeHtml(options.contactEmail);
@@ -1425,6 +1584,16 @@ export function renderTermsOfService(options: LegalPageOptions): string {
 }
 
 export function renderAccountDeletion(options: LegalPageOptions): string {
+  if (legalLanguage(options) === 'vi') {
+    return layout(
+      {
+        key: 'account-deletion',
+        ...accountDeletionDocumentVi(textContext(options)),
+      },
+      options,
+    );
+  }
+
   const appName = escapeHtml(options.appName);
   const operatorName = escapeHtml(options.operatorName);
   const contactEmail = escapeHtml(options.contactEmail);
@@ -1554,37 +1723,20 @@ export function renderLegalIndex(options: LegalPageOptions): string {
   const operatorName = escapeHtml(options.operatorName);
   const contactEmail = escapeHtml(options.contactEmail);
   const base = escapeHtml(options.basePath ?? '');
+  const chrome = chromeFor(legalLanguage(options));
   const canonical = options.canonicalBase
     ? `<link rel="canonical" href="${escapeHtml(options.canonicalBase)}/" />`
     : '';
 
-  const cards: Array<[LegalPageKey, string, string, string]> = [
-    [
-      'privacy',
-      'Privacy',
-      'Privacy Policy',
-      'What we collect, who processes it, and how to get it deleted.',
-    ],
-    [
-      'terms',
-      'Terms',
-      'Terms of Service',
-      'The rules for using the app, accounts, content and liability.',
-    ],
-    [
-      'account-deletion',
-      'Account',
-      'Delete your account',
-      'Delete your account and data in the app or by email.',
-    ],
-  ];
+  const cards = chrome.indexCards;
+  const langQuery = legalLanguage(options) === 'en' ? '?lang=en' : '';
 
   return `<!doctype html>
-<html lang="en">
+<html lang="${chrome.htmlLang}">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Privacy and legal information for ${appName}." />
+    <meta name="description" content="${fill(chrome.indexDescription, { app: appName })}" />
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#121311" media="(prefers-color-scheme: dark)" />
@@ -1592,20 +1744,22 @@ export function renderLegalIndex(options: LegalPageOptions): string {
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'" />
     ${canonical}
     <link rel="icon" href="${FAVICON}" />
-    <title>${appName} · Legal</title>
+    <title>${fill(chrome.indexTitle, { app: appName })}</title>
     <style>${INDEX_STYLES}</style>
   </head>
   <body>
     <div class="wrap">
-      <a class="brand" href="${base}/">
-        <span class="brand-mark" aria-hidden="true">M</span>
-        <span>${appName}</span>
-      </a>
-      <p class="eyebrow">Legal &amp; privacy</p>
-      <h1>Privacy, plainly explained.</h1>
+      <div class="doc-top">
+        <a class="brand" href="${base}/">
+          <span class="brand-mark" aria-hidden="true">M</span>
+          <span>${appName}</span>
+        </a>
+        <a class="lang-switch" href="${base}/?lang=${langQuery ? 'vi' : 'en'}" aria-label="${chrome.languageSwitchAria}" hreflang="${langQuery ? 'vi' : 'en'}">${chrome.otherLanguageLabel}</a>
+      </div>
+      <p class="eyebrow">${chrome.indexEyebrow}</p>
+      <h1>${chrome.indexHeading}</h1>
       <p class="lede">
-        Everything about how ${appName} handles your data, the rules for using
-        the app, and how to delete your account.
+        ${fill(chrome.indexLede, { app: appName })}
       </p>
       <div class="cards">
         ${cards
@@ -1615,7 +1769,7 @@ export function renderLegalIndex(options: LegalPageOptions): string {
               kicker,
               title,
               text,
-            ]) => `<a class="card" href="${base}/legal/${key}">
+            ]) => `<a class="card" href="${base}/legal/${key}${langQuery}">
           <span>
             <span class="card-kicker">${kicker}</span>
             <span class="card-title">${title}</span>
@@ -1627,7 +1781,10 @@ export function renderLegalIndex(options: LegalPageOptions): string {
           .join('\n        ')}
       </div>
       <footer>
-        ${appName} is operated by ${operatorName}.
+        ${fill(chrome.operatedByShort, {
+          app: appName,
+          operator: operatorName,
+        })}
         <a href="mailto:${contactEmail}">${contactEmail}</a>
       </footer>
     </div>

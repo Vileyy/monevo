@@ -133,13 +133,84 @@ describe('legal content', () => {
     expect(html).not.toContain('"onmouseover="');
   });
 
+  it('renders a Vietnamese page with the same anchors as the English one', () => {
+    const VI_OPTIONS: LegalPageOptions = { ...OPTIONS, language: 'vi' };
+
+    const pairs = [
+      [renderPrivacyPolicy(OPTIONS), renderPrivacyPolicy(VI_OPTIONS)],
+      [renderTermsOfService(OPTIONS), renderTermsOfService(VI_OPTIONS)],
+      [renderAccountDeletion(OPTIONS), renderAccountDeletion(VI_OPTIONS)],
+    ];
+
+    for (const [enHtml, viHtml] of pairs) {
+      expect(viHtml).toContain('<html lang="vi">');
+      expect(ids(viHtml, /<h2 id="([^"]+)">/g)).toEqual(
+        ids(enHtml, /<h2 id="([^"]+)">/g),
+      );
+      expect(viHtml).toContain(
+        '<meta name="robots" content="index, follow" />',
+      );
+      expect(viHtml).not.toContain('<script');
+    }
+
+    const vi = renderPrivacyPolicy(VI_OPTIONS);
+    expect(vi).toContain('Chính sách quyền riêng tư');
+    expect(vi).toContain('Trong trang này');
+    expect(vi).toContain('Cập nhật lần cuối 25 tháng 10 2026');
+    expect(vi).toContain(
+      'Chính sách dữ liệu người dùng của Dịch vụ API Google',
+    );
+    expect(vi).not.toContain('Last updated');
+  });
+
+  it('links each page to its other language', () => {
+    const vi = renderPrivacyPolicy({ ...OPTIONS, language: 'vi' });
+    const en = renderPrivacyPolicy({ ...OPTIONS, language: 'en' });
+
+    expect(vi).toContain('href="/monevo/legal/privacy?lang=en"');
+    expect(vi).toContain('hreflang="en"');
+    expect(vi).toContain('>English</a>');
+
+    expect(en).toContain('href="/monevo/legal/privacy?lang=vi"');
+    expect(en).toContain('hreflang="vi"');
+    expect(en).toContain('>Tiếng Việt</a>');
+  });
+
+  it('keeps the chosen language when opening a page from the index', () => {
+    const en = renderLegalIndex({ ...OPTIONS, language: 'en' });
+    expect(en).toContain('href="/monevo/legal/terms?lang=en"');
+
+    const vi = renderLegalIndex({ ...OPTIONS, language: 'vi' });
+    expect(vi).toContain('href="/monevo/legal/terms"');
+    expect(vi).not.toContain('href="/monevo/legal/terms?lang=vi"');
+  });
+
+  it('keeps the Play Console links working from both languages', () => {
+    for (const language of ['en', 'vi'] as const) {
+      const html = renderPrivacyPolicy({ ...OPTIONS, language });
+
+      expect(html).toContain('href="/monevo/legal/privacy"');
+      expect(html).toContain('href="/monevo/legal/terms"');
+      expect(html).toContain('href="/monevo/legal/account-deletion"');
+    }
+  });
+
+  it('renders a Vietnamese landing page', () => {
+    const html = renderLegalIndex({ ...OPTIONS, language: 'vi' });
+
+    expect(html).toContain('<html lang="vi">');
+    expect(html).toContain('Giải thích rõ ràng về quyền riêng tư.');
+    expect(html).toContain('href="/monevo/legal/account-deletion"');
+  });
+
   it('renders a legal landing page with all three destinations', () => {
     const html = renderLegalIndex(OPTIONS);
 
     expect(html).toContain('<title>Monevo · Legal</title>');
-    expect(html).toContain('href="/monevo/legal/privacy"');
-    expect(html).toContain('href="/monevo/legal/terms"');
-    expect(html).toContain('href="/monevo/legal/account-deletion"');
+    // The English index must not drop its language when a card is opened.
+    expect(html).toContain('href="/monevo/legal/privacy?lang=en"');
+    expect(html).toContain('href="/monevo/legal/terms?lang=en"');
+    expect(html).toContain('href="/monevo/legal/account-deletion?lang=en"');
     expect(html).toContain(
       '<link rel="canonical" href="https://vileyy.github.io/monevo/" />',
     );

@@ -2,13 +2,14 @@ import React, { memo } from 'react';
 import { Pressable, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, shadows, spacing, typography } from '@/theme';
-import { formatCurrency } from '@/lib/format';
+import { a11yBalanceValue, displayBalance } from '@/lib/balance-visibility';
 import { WalletIcon } from '@/components/ui';
 import { getWalletMeta } from '@/lib/categories';
 import { Wallet } from '@/store/wallet.store';
 import { hapticFeedback } from '@/lib/haptics';
 import { useDisplayCurrency } from '@/hooks/use-display-currency';
 import { useTranslation } from '@/i18n';
+import { useSettingsStore } from '@/store/settings.store';
 
 export interface WalletCardProps {
   wallet: Wallet;
@@ -26,6 +27,7 @@ export const WalletCard = memo(function WalletCard({
   isSelected = false,
 }: WalletCardProps) {
   const { t } = useTranslation();
+  const hideBalance = useSettingsStore((state) => state.hideBalance);
   useDisplayCurrency();
   const meta = getWalletMeta(wallet.type);
 
@@ -47,7 +49,11 @@ export const WalletCard = memo(function WalletCard({
       accessibilityRole="button"
       accessibilityLabel={t('wallets.walletBalanceA11y', {
         name: wallet.name,
-        amount: formatCurrency(wallet.balance),
+        amount: a11yBalanceValue(
+          hideBalance,
+          wallet.balance,
+          t('wallets.hidden'),
+        ),
       })}
     >
       <View style={styles.topRow}>
@@ -64,7 +70,9 @@ export const WalletCard = memo(function WalletCard({
         <Text style={styles.name} numberOfLines={1}>
           {wallet.name}
         </Text>
-        <Text style={styles.balance}>{formatCurrency(wallet.balance)}</Text>
+        <Text style={styles.balance}>
+          {displayBalance(hideBalance, wallet.balance)}
+        </Text>
       </View>
     </Pressable>
   );

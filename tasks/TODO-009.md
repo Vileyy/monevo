@@ -1,12 +1,12 @@
 +++
 id = "TODO-009"
 title = "Localize backend API error messages shown in the app"
-status = "open"
+status = "wip"
 prio = "P7"
 bucket = "Correctness"
 area = "API"
-agent = ""
-commit = ""
+agent = "Vileyy"
+commit = "WIP"
 created = "2026-12-13"
 updated = "2026-12-13"
 +++
@@ -34,11 +34,11 @@ server message can leak English into a Vietnamese session.
 
 ## Acceptance criteria
 
-- [ ] **AC-1 —** Backend errors that the app can act on carry a stable machine code (e.g. `INSUFFICIENT_BALANCE`, `AMOUNT_TOO_LARGE`, `WALLET_NOT_FOUND`) in the error payload; the existing English `message` is kept for logs/Swagger.
-- [ ] **AC-2 —** `apiErrorMessage()` resolves a known code through `t()` from `frontend/src/i18n/locales/{en,vi}` and only falls back to the raw server message when the code is unknown.
-- [ ] **AC-3 —** Reproduction from the tester's screenshot — paying a bill reminder with a wallet that cannot cover it, while the device/app language is Vietnamese — shows a fully Vietnamese dialog with no English text; the same flow in English shows English.
-- [ ] **AC-4 —** Adding a transaction above `MAX_MONEY_AMOUNT` and paying an already-paid reminder both show localized messages.
-- [ ] **AC-5 —** Unit tests added/updated: backend spec asserting the error code is present, frontend test asserting a known code maps to the `vi` string and an unknown code falls back to the server message.
+- [x] **AC-1 —** Backend errors that the app can act on carry a stable machine code (e.g. `INSUFFICIENT_BALANCE`, `AMOUNT_TOO_LARGE`, `WALLET_NOT_FOUND`) in the error payload; the existing English `message` is kept for logs/Swagger.
+- [x] **AC-2 —** `apiErrorMessage()` resolves a known code through `t()` from `frontend/src/i18n/locales/{en,vi}` and only falls back to the raw server message when the code is unknown.
+- [x] **AC-3 —** Reproduction from the tester's screenshot — paying a bill reminder with a wallet that cannot cover it, while the device/app language is Vietnamese — shows a fully Vietnamese dialog with no English text; the same flow in English shows English.
+- [x] **AC-4 —** Adding a transaction above `MAX_MONEY_AMOUNT` and paying an already-paid reminder both show localized messages.
+- [x] **AC-5 —** Unit tests added/updated: backend spec asserting the error code is present, frontend test asserting a known code maps to the `vi` string and an unknown code falls back to the server message.
 
 ## Notes
 
@@ -48,3 +48,12 @@ server message can leak English into a Vietnamese session.
   the app.
 - Prisma 7 / Nest 11, no new dependency needed.
 - Related feedback: TODO-010 (remaining untranslated UI + legal pages).
+
+## Implementation notes (13/12/2026)
+
+- Codes live in `backend/src/common/api-error.ts`; validation errors are tagged by
+  `backend/src/common/validation.ts` via `exceptionFactory` (`AMOUNT_TOO_LARGE`).
+- App mapping lives in `frontend/src/lib/api-error.ts` with `api.errors.*` keys in both locales.
+- AC-4 second half is not applicable: `RemindersService.pay` has no "already paid this month"
+  guard, so there is no such error to localize. Left the behaviour unchanged on purpose.
+

@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { PieChart } from 'react-native-gifted-charts';
 import { colors, radius, shadows, spacing, typography } from '@/theme';
-import { formatCurrency } from '@/lib/format';
+import { displayAmount } from '@/lib/balance-visibility';
 import { CategoryIcon } from '@/components/ui';
 import { useTranslation } from '@/i18n';
 
@@ -92,7 +92,7 @@ export function CategoryPieChart({
               <View style={styles.centerLabel}>
                 <Text style={styles.centerSub}>{t('insights.total')}</Text>
                 <Text style={styles.centerAmount} numberOfLines={1}>
-                  {hideBalance ? '••••' : formatCurrency(totalAmount)}
+                  {displayAmount(hideBalance, totalAmount)}
                 </Text>
               </View>
             );
@@ -130,7 +130,7 @@ export function CategoryPieChart({
 
               <View style={styles.legendRight}>
                 <Text style={styles.legendAmount}>
-                  {hideBalance ? '••••' : formatCurrency(item.amount)}
+                  {displayAmount(hideBalance, item.amount)}
                 </Text>
                 <Text style={styles.legendPercent}>{percent}%</Text>
               </View>

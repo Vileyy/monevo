@@ -1,5 +1,6 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { API_ERROR_CODES, notFoundWithCode } from '../common/api-error';
 import { CreateBudgetDto } from './dto/create-budget.dto';
 import { UpdateBudgetDto } from './dto/update-budget.dto';
 import { QueryBudgetDto } from './dto/query-budget.dto';
@@ -14,7 +15,10 @@ export class BudgetsService {
     });
 
     if (!category || category.userId !== userId) {
-      throw new NotFoundException('Category not found');
+      throw notFoundWithCode(
+        API_ERROR_CODES.CATEGORY_NOT_FOUND,
+        'Category not found',
+      );
     }
 
     const budget = await this.prisma.budget.upsert({
@@ -137,7 +141,10 @@ export class BudgetsService {
     });
 
     if (!budget || budget.userId !== userId) {
-      throw new NotFoundException('Budget not found');
+      throw notFoundWithCode(
+        API_ERROR_CODES.BUDGET_NOT_FOUND,
+        'Budget not found',
+      );
     }
 
     const startDate = new Date(budget.year, budget.month - 1, 1);
@@ -178,7 +185,10 @@ export class BudgetsService {
     });
 
     if (!budget || budget.userId !== userId) {
-      throw new NotFoundException('Budget not found');
+      throw notFoundWithCode(
+        API_ERROR_CODES.BUDGET_NOT_FOUND,
+        'Budget not found',
+      );
     }
 
     return this.prisma.budget.update({
@@ -198,7 +208,10 @@ export class BudgetsService {
     });
 
     if (!budget || budget.userId !== userId) {
-      throw new NotFoundException('Budget not found');
+      throw notFoundWithCode(
+        API_ERROR_CODES.BUDGET_NOT_FOUND,
+        'Budget not found',
+      );
     }
 
     return this.prisma.budget.delete({

@@ -1,7 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateWalletDto } from './dto/create-wallet.dto';
 import { UpdateWalletDto } from './dto/update-wallet.dto';
+import { API_ERROR_CODES, notFoundWithCode } from '../common/api-error';
 
 @Injectable()
 export class WalletsService {
@@ -29,7 +30,10 @@ export class WalletsService {
     });
 
     if (!wallet || wallet.userId !== userId) {
-      throw new NotFoundException(`Wallet with ID "${walletId}" not found`);
+      throw notFoundWithCode(
+        API_ERROR_CODES.WALLET_NOT_FOUND,
+        `Wallet with ID "${walletId}" not found`,
+      );
     }
 
     return wallet;

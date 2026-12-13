@@ -1,12 +1,12 @@
 +++
 id = "TODO-011"
 title = "Respect hide-balance on wallet cards in the wallets list"
-status = "open"
+status = "wip"
 prio = "P7"
 bucket = "Correctness"
 area = "Wallets"
-agent = ""
-commit = ""
+agent = "Vileyy"
+commit = "WIP"
 created = "2026-12-13"
 updated = "2026-12-13"
 +++
@@ -37,14 +37,23 @@ native view hierarchy, the leak is not purely visual.
 
 ## Acceptance criteria
 
-- [ ] **AC-1 —** With `hideBalance` on, every wallet surface — `WalletCard`, the wallets-tab row list, `WalletCarousel`, `WalletSelectorModal`, and the selected-wallet balance shown in `add-transaction` — renders `••••••••` instead of a number.
-- [ ] **AC-2 —** With `hideBalance` on, accessibility labels never contain the real amount (they should read the masked value or a "hidden" variant).
-- [ ] **AC-3 —** Toggling the setting in Profile flips every surface immediately without a reload, and turning it off restores the exact amounts.
-- [ ] **AC-4 —** Non-wallet amounts (transaction amounts, budgets, insights) keep their current behaviour — this ticket only fixes the wallet balance leak.
-- [ ] **AC-5 —** Unit tests added/updated: `WalletCard` renders the mask when `hideBalance` is true and the formatted amount when false, plus a wallets-screen test asserting the row list is masked.
+- [x] **AC-1 —** With `hideBalance` on, every wallet surface — `WalletCard`, the wallets-tab row list, `WalletCarousel`, `WalletSelectorModal`, and the selected-wallet balance shown in `add-transaction` — renders `••••••••` instead of a number.
+- [x] **AC-2 —** With `hideBalance` on, accessibility labels never contain the real amount (they should read the masked value or a "hidden" variant).
+- [x] **AC-3 —** Toggling the setting in Profile flips every surface immediately without a reload, and turning it off restores the exact amounts.
+- [x] **AC-4 —** Non-wallet amounts (transaction amounts, budgets, insights) keep their current behaviour — this ticket only fixes the wallet balance leak.
+- [x] **AC-5 —** Unit tests added/updated: `WalletCard` renders the mask when `hideBalance` is true and the formatted amount when false, plus a wallets-screen test asserting the row list is masked.
 
 ## Notes
 
 - Prefer a single shared helper (e.g. `maskedBalance(hidden, value)`) over repeating the ternary, so new wallet surfaces cannot miss the rule.
 - Existing mask style uses `'••••••••'` in `wallets.tsx`; keep it consistent instead of introducing a new glyph run.
 - Expo SDK 57 / React Native only; no new dependency.
+
+## Implementation notes (13/12/2026)
+
+- Shared helper `frontend/src/lib/balance-visibility.ts` (`displayBalance`, `displayAmount`,
+  `a11yBalanceValue`) is used by every wallet surface, plus the wallets row list extracted to
+  `frontend/src/features/wallets/components/WalletRowCard.tsx` so the rule is testable.
+- Profile net worth now uses the same 8-glyph mask as the other balance surfaces (it used 6).
+- Tests: `frontend/test/features/wallet-hide-balance.test.tsx`.
+

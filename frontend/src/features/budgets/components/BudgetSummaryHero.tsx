@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, shadows, spacing, typography } from '@/theme';
 import { BudgetSummary } from '@/store/budget.store';
-import { formatCurrency } from '@/lib/format';
+import { displayAmount, displayBalance } from '@/lib/balance-visibility';
 import { useSettingsStore } from '@/store/settings.store';
 import { BudgetProgressBar } from './BudgetProgressBar';
 import { useTranslation } from '@/i18n';
@@ -79,7 +79,7 @@ export function BudgetSummaryHero({
               {t('budgets.monthlyBudget')}
             </Text>
             <Text style={styles.cardTotal}>
-              {hideBalance ? '••••••••' : formatCurrency(summary.totalBudget)}
+              {displayBalance(hideBalance, summary.totalBudget)}
             </Text>
           </View>
 
@@ -119,7 +119,7 @@ export function BudgetSummaryHero({
             <View>
               <Text style={styles.statLabel}>{t('budgets.spent')}</Text>
               <Text style={styles.statValue}>
-                {hideBalance ? '••••' : formatCurrency(summary.totalSpent)}
+                {displayAmount(hideBalance, summary.totalSpent)}
               </Text>
             </View>
           </View>
@@ -138,9 +138,10 @@ export function BudgetSummaryHero({
                   summary.totalRemaining < 0 && { color: colors.danger },
                 ]}
               >
-                {hideBalance
-                  ? '••••'
-                  : formatCurrency(Math.max(summary.totalRemaining, 0))}
+                {displayAmount(
+                  hideBalance,
+                  Math.max(summary.totalRemaining, 0),
+                )}
               </Text>
             </View>
           </View>

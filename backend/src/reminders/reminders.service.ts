@@ -1,13 +1,16 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { assertSufficientBalance, MoneyValue } from '../common/money';
 import { CreateReminderDto } from './dto/create-reminder.dto';
 import { UpdateReminderDto } from './dto/update-reminder.dto';
 import { PayReminderDto } from './dto/pay-reminder.dto';
+import { localeFromHeader, type AppLocale } from '../common/locale';
+import { billsCategoryName, paidReminderNote } from '../users/starter-data';
+import {
+  API_ERROR_CODES,
+  badRequestWithCode,
+  notFoundWithCode,
+} from '../common/api-error';
 
 @Injectable()
 export class RemindersService {
@@ -19,7 +22,10 @@ export class RemindersService {
         where: { id: dto.walletId },
       });
       if (!wallet || wallet.userId !== userId) {
-        throw new NotFoundException('Wallet not found');
+        throw notFoundWithCode(
+          API_ERROR_CODES.WALLET_NOT_FOUND,
+          'Wallet not found',
+        );
       }
     }
 
@@ -96,13 +102,22 @@ export class RemindersService {
     });
 
     if (!reminder || reminder.userId !== userId) {
-      throw new NotFoundException('Reminder not found');
+      throw notFoundWithCode(
+        API_ERROR_CODES.REMINDER_NOT_FOUND,
+        'Reminder not found',
+      );
     }
 
     return reminder;
   }
 
-  async pay(userId: string, id: string, payDto: PayReminderDto) {
+  async pay(
+    userId: string,
+    id: string,
+    payDto: PayReminderDto,
+    acceptLanguage?: string,
+  ) {
+    const locale: AppLocale = localeFromHeader(acceptLanguage);
     const reminder = await this.findOne(userId, id);
 
     const requestedWalletId = payDto.walletId || reminder.walletId;
@@ -116,7 +131,8 @@ export class RemindersService {
         where: { userId },
       });
       if (!firstWallet) {
-        throw new BadRequestException(
+        throw badRequestWithCode(
+          API_ERROR_CODES.NO_WALLET_FOR_PAYMENT,
           'Please create a wallet before paying reminders',
         );
       }
@@ -128,7 +144,10 @@ export class RemindersService {
         where: { id: requestedWalletId },
       });
       if (!wallet || wallet.userId !== userId) {
-        throw new NotFoundException('Wallet not found');
+        throw notFoundWithCode(
+          API_ERROR_CODES.WALLET_NOT_FOUND,
+          'Wallet not found',
+        );
       }
       targetWalletId = wallet.id;
       targetWalletBalance = wallet.balance;
@@ -153,7 +172,7 @@ export class RemindersService {
     if (!category) {
       category = await this.prisma.category.create({
         data: {
-          name: 'Bills & Utilities',
+          name: billsCategoryName(locale),
           type: 'EXPENSE',
           userId,
         },
@@ -180,7 +199,7 @@ export class RemindersService {
           categoryId: category.id,
           amount: reminder.amount,
           type: 'EXPENSE',
-          note: `Paid: ${reminder.title}`,
+          note: paidReminderNote(reminder.title, locale),
           date: new Date(),
         },
       });
@@ -211,7 +230,10 @@ export class RemindersService {
         where: { id: dto.walletId },
       });
       if (!wallet || wallet.userId !== userId) {
-        throw new NotFoundException('Wallet not found');
+        throw notFoundWithCode(
+          API_ERROR_CODES.WALLET_NOT_FOUND,
+          'Wallet not found',
+        );
       }
     }
 

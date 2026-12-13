@@ -11,6 +11,10 @@ import { JwtService } from '@nestjs/jwt';
 import bcrypt from 'bcrypt';
 import { createClerkClient, verifyToken } from '@clerk/backend';
 import { UsersService } from '../users/users.service';
+import {
+  starterLocaleFromHeader,
+  type StarterLocale,
+} from '../users/starter-data';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { resolvePasswordAuthEnabled } from './password-auth';
@@ -88,12 +92,14 @@ export class AuthService {
    * Creates a throwaway account so testers can look around without Google.
    * Each call is a separate user, so guests never see each other's data.
    */
-  async guestLogin() {
+  async guestLogin(acceptLanguage?: string) {
     if (!resolveGuestAccessEnabled(this.configService)) {
       throw new NotFoundException('Guest access is disabled');
     }
 
-    const user = await this.usersService.createGuest();
+    const user = await this.usersService.createGuest(
+      starterLocaleFromHeader(acceptLanguage),
+    );
     const token = await this.generateToken(user.id, user.email);
 
     return {
@@ -107,7 +113,8 @@ export class AuthService {
     };
   }
 
-  async clerkLogin(clerkToken: string) {
+  async clerkLogin(clerkToken: string, acceptLanguage?: string) {
+    const locale: StarterLocale = starterLocaleFromHeader(acceptLanguage);
     const secretKey =
       this.configService.get<string>('CLERK_SECRET_KEY') ||
       process.env.CLERK_SECRET_KEY;
@@ -139,6 +146,8 @@ export class AuthService {
     const user = await this.usersService.findOrCreateByClerk(
       verified.sub,
       email,
+      undefined,
+      locale,
     );
 
     const token = await this.generateToken(user.id, user.email);

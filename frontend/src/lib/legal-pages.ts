@@ -17,13 +17,18 @@ export const LEGAL_PAGE_PATHS: Record<LegalPage, string> = {
  * Build the public URL for a legal page.
  * Returns null when an explicit base is blank so callers can show a useful
  * message instead of opening a relative URL.
+ *
+ * `language` pins the page language (`?lang=en|vi`) so a Vietnamese user does
+ * not land on the English document. Omit it to use the site default.
  */
 export function legalPageUrl(
   page: LegalPage,
   baseUrl: string | null = process.env.EXPO_PUBLIC_LEGAL_BASE_URL ??
     DEFAULT_LEGAL_BASE_URL,
+  language?: 'vi' | 'en',
 ): string | null {
   const base = (baseUrl ?? '').trim().replace(/\/+$/, '');
   if (!base) return null;
-  return `${base}${LEGAL_PAGE_PATHS[page]}`;
+  const path = `${base}${LEGAL_PAGE_PATHS[page]}`;
+  return language ? `${path}?lang=${language}` : path;
 }

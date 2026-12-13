@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  Headers,
   HttpCode,
   HttpStatus,
   Post,
@@ -37,15 +38,21 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @Post('clerk')
-  clerkLogin(@Body() clerkLoginDto: ClerkLoginDto) {
-    return this.authService.clerkLogin(clerkLoginDto.clerkToken);
+  clerkLogin(
+    @Body() clerkLoginDto: ClerkLoginDto,
+    @Headers('accept-language') acceptLanguage?: string,
+  ) {
+    return this.authService.clerkLogin(
+      clerkLoginDto.clerkToken,
+      acceptLanguage,
+    );
   }
 
   @HttpCode(HttpStatus.OK)
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @Post('guest')
-  guestLogin() {
-    return this.authService.guestLogin();
+  guestLogin(@Headers('accept-language') acceptLanguage?: string) {
+    return this.authService.guestLogin(acceptLanguage);
   }
 
   @UseGuards(JwtAuthGuard)

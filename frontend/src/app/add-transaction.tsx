@@ -17,8 +17,10 @@ import { useWalletStore } from '@/store/wallet.store';
 import { Category, useCategoryStore } from '@/store/category.store';
 import { useTransactionStore } from '@/store/transaction.store';
 import { useBudgetStore } from '@/store/budget.store';
+import { useSettingsStore } from '@/store/settings.store';
 import { colors, radius, shadows, spacing, typography } from '@/theme';
 import { formatCurrency, parseVndInput } from '@/lib/format';
+import { displayBalance } from '@/lib/balance-visibility';
 import { apiErrorMessage } from '@/lib/api-error';
 import {
   amountLimitMessage,
@@ -47,6 +49,7 @@ import {
 export default function AddTransactionScreen() {
   const router = useRouter();
   const { t } = useTranslation();
+  const hideBalance = useSettingsStore((state) => state.hideBalance);
   const {
     wallets,
     hasFetched: walletsFetched,
@@ -386,7 +389,7 @@ export default function AddTransactionScreen() {
 
               <View style={styles.rowRight}>
                 <Text style={styles.walletBalanceText}>
-                  {formatCurrency(selectedWallet?.balance || 0)}
+                  {displayBalance(hideBalance, selectedWallet?.balance || 0)}
                 </Text>
                 <Ionicons
                   name="chevron-forward"

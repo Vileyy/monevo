@@ -1,58 +1,36 @@
-import {
-  ConflictException,
-  Injectable,
-  Logger,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createClerkClient } from '@clerk/backend';
 import { randomUUID } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
+import {
+  API_ERROR_CODES,
+  conflictWithCode,
+  notFoundWithCode,
+} from '../common/api-error';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { guestRetentionCutoff } from './guest-retention';
+import {
+  GUEST_DISPLAY_NAME,
+  STARTER_CATEGORIES,
+  STARTER_WALLETS,
+  starterFinanceData,
+  starterLocaleFromHeader,
+  type StarterLocale,
+} from './starter-data';
 
 /** Guests are marked by their email domain, so no schema change is needed. */
 export const GUEST_EMAIL_DOMAIN = 'guest.monevo.app';
 
-/**
- * Starter data for a brand-new account so the app is usable on the very first
- * screen: a wallet to record into and categories to pick from. Every category
- * carries an icon id from `CATEGORY_ICON_OPTIONS` (frontend/src/lib/categories.ts)
- * so the chips row does not fall back to a single grey cart.
- */
-export const STARTER_CATEGORIES = [
-  { name: 'Salary', type: 'INCOME', icon: 'cash', isSystem: true },
-  { name: 'Other income', type: 'INCOME', icon: 'trending-up', isSystem: true },
-  {
-    name: 'Food & Dining',
-    type: 'EXPENSE',
-    icon: 'restaurant',
-    isSystem: true,
-  },
-  { name: 'Transport', type: 'EXPENSE', icon: 'car', isSystem: true },
-  { name: 'Shopping', type: 'EXPENSE', icon: 'cart', isSystem: true },
-  {
-    name: 'Bills & Utilities',
-    type: 'EXPENSE',
-    icon: 'receipt',
-    isSystem: true,
-  },
-];
-
-/** A wallet is needed before the first transaction can be recorded. */
-export const STARTER_WALLETS = [
-  { name: 'Cash', type: 'CASH', balance: '0.00' },
-];
-
-/** Nested Prisma create payload shared by guests and first-time Clerk users. */
-export function starterFinanceData() {
-  return {
-    wallets: { create: STARTER_WALLETS.map((wallet) => ({ ...wallet })) },
-    categories: {
-      create: STARTER_CATEGORIES.map((category) => ({ ...category })),
-    },
-  };
-}
+// Re-exported so existing imports (`./users.service`) keep working.
+export {
+  GUEST_DISPLAY_NAME,
+  STARTER_CATEGORIES,
+  STARTER_WALLETS,
+  starterFinanceData,
+  starterLocaleFromHeader,
+  type StarterLocale,
+};
 
 function isClerkPlaceholderEmail(email: string | null | undefined): boolean {
   return Boolean(email?.endsWith('@clerk.user'));
@@ -126,12 +104,12 @@ export class UsersService {
     return count;
   }
 
-  async createGuest() {
+  async createGuest(locale: StarterLocale = 'en') {
     const user = await this.prisma.user.create({
       data: {
         email: `guest-${randomUUID()}@${GUEST_EMAIL_DOMAIN}`,
-        name: 'Guest',
-        ...starterFinanceData(),
+        name: GUEST_DISPLAY_NAME[locale],
+        ...starterFinanceData(locale),
       },
     });
 
@@ -140,7 +118,12 @@ export class UsersService {
     return result;
   }
 
-  async findOrCreateByClerk(clerkId: string, email?: string, name?: string) {
+  async findOrCreateByClerk(
+    clerkId: string,
+    email?: string,
+    name?: string,
+    locale: StarterLocale = 'en',
+  ) {
     let user = await this.prisma.user.findUnique({
       where: { clerkId },
     });
@@ -169,7 +152,10 @@ export class UsersService {
         where: { email },
       });
       if (existing) {
-        throw new ConflictException(ACCOUNT_EXISTS_MESSAGE);
+        throw conflictWithCode(
+          API_ERROR_CODES.EMAIL_ALREADY_EXISTS,
+          ACCOUNT_EXISTS_MESSAGE,
+        );
       }
     }
 
@@ -180,12 +166,15 @@ export class UsersService {
             clerkId,
             email: email || `${clerkId}@clerk.user`,
             name: name || 'Monevo Member',
-            ...starterFinanceData(),
+            ...starterFinanceData(locale),
           },
         });
       } catch (error: unknown) {
         if (isUniqueConstraintError(error)) {
-          throw new ConflictException(ACCOUNT_EXISTS_MESSAGE);
+          throw conflictWithCode(
+            API_ERROR_CODES.EMAIL_ALREADY_EXISTS,
+            ACCOUNT_EXISTS_MESSAGE,
+          );
         }
         throw error;
       }
@@ -209,7 +198,7 @@ export class UsersService {
     });
 
     if (!user) {
-      throw new NotFoundException('User not found');
+      throw notFoundWithCode(API_ERROR_CODES.USER_NOT_FOUND, 'User not found');
     }
 
     return user;
@@ -218,7 +207,7 @@ export class UsersService {
   async deleteAccount(userId: string) {
     const user = await this.findById(userId);
     if (!user) {
-      throw new NotFoundException('User not found');
+      throw notFoundWithCode(API_ERROR_CODES.USER_NOT_FOUND, 'User not found');
     }
 
     // Delete the identity first: if this succeeds but the DB delete fails,
@@ -261,7 +250,7 @@ export class UsersService {
   async updateProfile(userId: string, updateUserDto: UpdateUserDto) {
     const user = await this.findById(userId);
     if (!user) {
-      throw new NotFoundException('User not found');
+      throw notFoundWithCode(API_ERROR_CODES.USER_NOT_FOUND, 'User not found');
     }
 
     return this.prisma.user.update({

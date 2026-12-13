@@ -1,5 +1,7 @@
 import { BadRequestException } from '@nestjs/common';
+import { API_ERROR_CODES } from '../../src/common/api-error';
 import {
+  INSUFFICIENT_BALANCE_MESSAGE,
   MAX_MONEY_AMOUNT,
   MAX_MONEY_AMOUNT_MESSAGE,
   assertBalanceAfterChange,
@@ -48,6 +50,23 @@ describe('money helpers', () => {
           amount: 20000000,
         }),
       ).toThrow(BadRequestException);
+    });
+
+    it('carries the insufficient balance code for the app to translate', () => {
+      try {
+        assertSufficientBalance({
+          balance: '8000000',
+          walletType: 'CASH',
+          amount: 20000000,
+        });
+        throw new Error('expected assertSufficientBalance to throw');
+      } catch (error) {
+        expect(error).toBeInstanceOf(BadRequestException);
+        expect((error as BadRequestException).getResponse()).toEqual({
+          code: API_ERROR_CODES.INSUFFICIENT_BALANCE,
+          message: INSUFFICIENT_BALANCE_MESSAGE,
+        });
+      }
     });
 
     it('allows spending the whole balance', () => {
@@ -100,6 +119,21 @@ describe('money helpers', () => {
           change: -20000000,
         }),
       ).toThrow(BadRequestException);
+    });
+
+    it('carries the insufficient balance code when an edit goes negative', () => {
+      try {
+        assertBalanceAfterChange({
+          currentBalance: '8000000',
+          walletType: 'BANK',
+          change: -20000000,
+        });
+        throw new Error('expected assertBalanceAfterChange to throw');
+      } catch (error) {
+        expect((error as BadRequestException).getResponse()).toMatchObject({
+          code: API_ERROR_CODES.INSUFFICIENT_BALANCE,
+        });
+      }
     });
 
     it('allows an exact-to-zero result', () => {
