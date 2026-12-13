@@ -1,12 +1,12 @@
 +++
 id = "TODO-012"
 title = "Gate bank-notification sync behind a compliance review and explicit consent"
-status = "wip"
+status = "done"
 prio = "P8"
 bucket = "Security"
 area = "Bank sync"
 agent = "Vileyy"
-commit = "WIP"
+commit = "b37bd9c"
 created = "2026-12-13"
 updated = "2026-12-13"
 +++
