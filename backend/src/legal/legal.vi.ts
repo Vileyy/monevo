@@ -192,6 +192,14 @@ export function privacyDocumentVi(ctx: LegalTextContext): LegalDocumentContent {
           đọc thông báo từ những ứng dụng bạn không chọn, và nội dung thông báo
           không bao giờ được dùng cho quảng cáo hoặc bán.
         </p>
+        <p>
+          Tính năng được phát hành ở trạng thái tắt trong khi chúng tôi hoàn tất
+          bước rà soát bảo vệ dữ liệu. Trước khi đọc bất cứ nội dung nào, bạn sẽ
+          thấy màn hình đồng ý trong ứng dụng, giải thích những gì được đọc và
+          rằng nội dung gốc ở lại trên thiết bị; bạn có thể rút lại đồng ý bất cứ
+          lúc nào trong Hồ sơ, việc này dừng đồng bộ và xóa các mục đang chờ khỏi
+          thiết bị.
+        </p>
 
         <h3>Dữ liệu sử dụng và phân tích</h3>
         <p>
@@ -724,6 +732,11 @@ export function accountDeletionDocumentVi(
           <li>Toàn bộ ví và số dư bạn đã tạo.</li>
           <li>Toàn bộ giao dịch và ghi chú.</li>
           <li>Toàn bộ danh mục, ngân sách và nhắc nhở hóa đơn.</li>
+          <li>Giao dịch lưu từ thông báo ngân hàng, như mọi giao dịch khác.</li>
+          <li>
+            Các mục đồng bộ ngân hàng đang chờ và bản ghi đồng ý trên thiết bị khi
+            bạn xóa tài khoản ngay trong ứng dụng.
+          </li>
           <li>Mọi phiên đăng nhập còn hiệu lực của tài khoản.</li>
         </ul>
         <p>

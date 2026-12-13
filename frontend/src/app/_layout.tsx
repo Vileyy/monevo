@@ -23,6 +23,11 @@ import { useTransactionStore } from '@/store/transaction.store';
 import { useReminderStore } from '@/store/reminder.store';
 import { useBankSyncStore } from '@/store/bank-sync.store';
 import {
+  isBankSyncAvailable,
+  useBankSyncGateStore,
+} from '@/store/bank-sync-gate.store';
+import { BANK_SYNC_BUILD_ENABLED } from '@/lib/bank-sync-gate';
+import {
   setupBankSyncNotificationHandler,
   setupNativeBankNotificationListener,
   syncAllowedBankPackages,
@@ -135,11 +140,21 @@ export default function RootLayout() {
   const segments = useSegments();
   const router = useRouter();
 
+  const bankSyncServerEnabled = useBankSyncGateStore(
+    (state) => state.serverEnabled,
+  );
+  const refreshBankSyncGate = useBankSyncGateStore((state) => state.refresh);
+  const bankSyncAvailable = isBankSyncAvailable(bankSyncServerEnabled);
+  const bankSyncConsent = useBankSyncStore((state) => state.hasConsent);
+  const shouldRunBankSync = bankSyncAvailable && bankSyncConsent;
+
+  useEffect(() => {
+    // The remote half of the switch only matters when the build allows it.
+    if (BANK_SYNC_BUILD_ENABLED) void refreshBankSyncGate();
+  }, [refreshBankSyncGate]);
+
   useEffect(() => {
     try {
-      // Android only: persist the bank allowlist before the user opens the
-      // notification-access screen, even when they are not signed in yet.
-      syncAllowedBankPackages();
       void initNotifications();
       void Promise.all([
         restoreSession(),
@@ -150,19 +165,27 @@ export default function RootLayout() {
   }, [restoreSession, restoreSettings, restoreBankSyncSettings]);
 
   useEffect(() => {
+    // Native service needs the allowlist before JS runs, but only when allowed.
+    if (!shouldRunBankSync) return;
+    syncAllowedBankPackages();
+  }, [shouldRunBankSync]);
+
+  useEffect(() => {
+    if (!shouldRunBankSync) return;
     const unsubscribe = setupBankSyncNotificationHandler(() => {
       router.push('/(tabs)');
     });
     return unsubscribe;
-  }, [router]);
+  }, [router, shouldRunBankSync]);
 
   useEffect(() => {
-    if (!isAuthenticated) return;
+    // Flagged off or no consent: never subscribe, never drain the queue.
+    if (!isAuthenticated || !shouldRunBankSync) return;
     const unsubscribe = setupNativeBankNotificationListener((payload) => {
       void useBankSyncStore.getState().processNotification(payload);
     });
     return unsubscribe;
-  }, [isAuthenticated]);
+  }, [isAuthenticated, shouldRunBankSync]);
 
   const fetchWallets = useWalletStore((state) => state.fetchWallets);
   const fetchTransactions = useTransactionStore(

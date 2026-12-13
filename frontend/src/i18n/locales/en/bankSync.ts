@@ -33,5 +33,24 @@ export const bankSync: Record<string, string> = {
   'bankSync.walletPlaceholder': 'Select a wallet',
   'bankSync.categoryLabel': 'Category',
   'bankSync.categoryPlaceholder': 'Select a category',
-  'bankSync.saveTransaction': 'Save transaction',
+  'bankSync.consentTitle': 'Before you turn this on',
+  'bankSync.consentIntro':
+    'Bank sync reads notifications posted by the banking apps you choose. Please read this before giving access.',
+  'bankSync.consentReadTitle': 'What Monevo reads',
+  'bankSync.consentReadBody':
+    'Only notifications from the banks you select: the app name, title, text and time. Amount, direction and note are extracted on this device.',
+  'bankSync.consentDeviceTitle': 'What stays on this device',
+  'bankSync.consentDeviceBody':
+    'Raw notification text never leaves your phone. Only the transaction you save (amount, direction, note, date, bank name) is stored in your account.',
+  'bankSync.consentRevokeTitle': 'You stay in control',
+  'bankSync.consentRevokeBody':
+    'Withdrawing consent stops syncing immediately, clears pending items and turns off the Android notification access Monevo asked for.',
+  'bankSync.consentAccept': 'I understand, continue',
+  'bankSync.consentCancel': 'Not now',
+  'bankSync.withdrawConsent': 'Withdraw consent',
+  'bankSync.withdrawTitle': 'Withdraw bank sync consent?',
+  'bankSync.withdrawMessage':
+    'Syncing stops right away and pending transactions are discarded. Saved transactions stay in your ledger.',
+  'bankSync.withdrawConfirm': 'Withdraw',
+  'bankSync.withdrawCancel': 'Keep it on',
 };

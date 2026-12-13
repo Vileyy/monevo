@@ -18,9 +18,11 @@ const BANK_SYNC_AUTOSAVE_KEY = 'monevo_bank_sync_auto_save';
 const BANK_SYNC_MAPPINGS_KEY = 'monevo_bank_sync_mappings';
 const BANK_SYNC_DEFAULT_WALLET_KEY = 'monevo_bank_sync_default_wallet';
 const BANK_SYNC_PENDING_KEY = 'monevo_bank_sync_pending';
+const BANK_SYNC_CONSENT_KEY = 'monevo_bank_sync_consent';
 
 interface BankSyncState {
   isEnabled: boolean;
+  hasConsent: boolean;
   autoSave: boolean;
   defaultWalletId: string | null;
   bankWalletMappings: Record<string, string>;
@@ -28,6 +30,8 @@ interface BankSyncState {
   isHydrated: boolean;
 
   restoreBankSyncSettings: () => Promise<void>;
+  acceptConsent: () => void;
+  withdrawConsent: () => void;
   setEnabled: (enabled: boolean) => void;
   setAutoSave: (autoSave: boolean) => void;
   setDefaultWalletId: (walletId: string | null) => void;
@@ -190,8 +194,8 @@ function isDuplicateNotification(
 }
 
 export const useBankSyncStore = create<BankSyncState>((set, get) => ({
-  // Default to true as requested: automatic and active out of the box
   isEnabled: true,
+  hasConsent: false,
   autoSave: true,
   defaultWalletId: null,
   bankWalletMappings: {},
@@ -206,12 +210,14 @@ export const useBankSyncStore = create<BankSyncState>((set, get) => ({
         savedMappings,
         savedDefaultWallet,
         savedPending,
+        savedConsent,
       ] = await Promise.all([
         getStorage(BANK_SYNC_ENABLED_KEY),
         getStorage(BANK_SYNC_AUTOSAVE_KEY),
         getStorage(BANK_SYNC_MAPPINGS_KEY),
         getStorage(BANK_SYNC_DEFAULT_WALLET_KEY),
         getStorage(BANK_SYNC_PENDING_KEY),
+        getStorage(BANK_SYNC_CONSENT_KEY),
       ]);
 
       let parsedMappings: Record<string, string> = {};
@@ -229,6 +235,7 @@ export const useBankSyncStore = create<BankSyncState>((set, get) => ({
       }
 
       set({
+        hasConsent: savedConsent === 'true',
         // Default to true if not explicitly set to 'false'
         isEnabled: savedEnabled === null ? true : savedEnabled === 'true',
         autoSave: savedAutoSave === null ? true : savedAutoSave === 'true',
@@ -242,7 +249,25 @@ export const useBankSyncStore = create<BankSyncState>((set, get) => ({
     }
   },
 
+  acceptConsent: () => {
+    void saveStorage(BANK_SYNC_CONSENT_KEY, 'true');
+    set({ hasConsent: true });
+  },
+
+  withdrawConsent: () => {
+    void saveStorage(BANK_SYNC_CONSENT_KEY, 'false');
+    void saveStorage(BANK_SYNC_ENABLED_KEY, 'false');
+    void saveStorage(BANK_SYNC_PENDING_KEY, JSON.stringify([]));
+    set({
+      hasConsent: false,
+      isEnabled: false,
+      pendingTransactions: [],
+    });
+  },
+
   setEnabled: (enabled: boolean) => {
+    // Enabling without recorded consent would bypass the consent screen.
+    if (enabled && !get().hasConsent) return;
     void saveStorage(BANK_SYNC_ENABLED_KEY, String(enabled));
     set({ isEnabled: enabled });
   },
@@ -273,8 +298,8 @@ export const useBankSyncStore = create<BankSyncState>((set, get) => ({
   },
 
   processNotification: async (payload: RawNotificationPayload) => {
-    const { isEnabled, autoSave, bankWalletMappings } = get();
-    if (!isEnabled) return null;
+    const { isEnabled, hasConsent, autoSave, bankWalletMappings } = get();
+    if (!isEnabled || !hasConsent) return null;
 
     const parsed = parseBankNotification(
       payload.title,

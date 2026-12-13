@@ -2,14 +2,19 @@
 
 # Monevo roadmap
 
-_Generated 2026-12-13 · 12 tasks: 2 open · 10 done_
+_Generated 2026-12-13 · 12 tasks: 1 in progress · 1 open · 10 done_
 
-## Open (2)
+## In progress (1)
 
-| ID       | Prio | Bucket       | Area         | Title                                                                       |
-| -------- | ---- | ------------ | ------------ | --------------------------------------------------------------------------- |
-| TODO-012 | P8   | Security     | Bank sync    | Gate bank-notification sync behind a compliance review and explicit consent |
-| TODO-002 | P5   | Architecture | Transactions | Receipt photo attachments for transactions                                  |
+| ID       | Prio | Bucket   | Title                                                                       | Agent  | Since      |
+| -------- | ---- | -------- | --------------------------------------------------------------------------- | ------ | ---------- |
+| TODO-012 | P8   | Security | Gate bank-notification sync behind a compliance review and explicit consent | Vileyy | 2026-12-13 |
+
+## Open (1)
+
+| ID       | Prio | Bucket       | Area         | Title                                      |
+| -------- | ---- | ------------ | ------------ | ------------------------------------------ |
+| TODO-002 | P5   | Architecture | Transactions | Receipt photo attachments for transactions |
 
 ## Done (10)
 

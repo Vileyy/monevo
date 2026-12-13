@@ -104,12 +104,12 @@ Login returns `{ user, accessToken }`. The token is persisted in SecureStore
 
 ## 6. Env files
 
-| File            | Where | Role                                                                                                                                                                                                     |
-| --------------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `frontend/.env` | Mac   | `EXPO_PUBLIC_API_URL=https://<API_DOMAIN>` — restart Expo after edits                                                                                                                                    |
-| `deploy/.env`   | EC2   | `POSTGRES_*`, `JWT_SECRET`, `API_DOMAIN`, `ACME_EMAIL`, `SWAGGER_ENABLED`, `PASSWORD_AUTH_ENABLED`, `GUEST_ACCESS_ENABLED`, `LATEST_BUILD`, `LATEST_VERSION`, `MIN_BUILD`, `DEMO_*` — Compose reads this |
-| Root `.env`     | Mac   | Local Prisma (`prisma+postgres://...`) — **not** for EC2                                                                                                                                                 |
-| `backend/.env`  | Mac   | Local DB if used                                                                                                                                                                                         |
+| File            | Where | Role                                                                                                                                                                                                                          |
+| --------------- | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `frontend/.env` | Mac   | `EXPO_PUBLIC_API_URL=https://<API_DOMAIN>` — restart Expo after edits                                                                                                                                                         |
+| `deploy/.env`   | EC2   | `POSTGRES_*`, `JWT_SECRET`, `API_DOMAIN`, `ACME_EMAIL`, `SWAGGER_ENABLED`, `PASSWORD_AUTH_ENABLED`, `GUEST_ACCESS_ENABLED`, `LATEST_BUILD`, `LATEST_VERSION`, `MIN_BUILD`, `BANK_SYNC_ENABLED`, `DEMO_*` — Compose reads this |
+| Root `.env`     | Mac   | Local Prisma (`prisma+postgres://...`) — **not** for EC2                                                                                                                                                                      |
+| `backend/.env`  | Mac   | Local DB if used                                                                                                                                                                                                              |
 
 Compose **builds** `DATABASE_URL`. Do not copy the root `.env` to the server.
 
@@ -149,10 +149,14 @@ temporarily and close it again. Probe auth with `POST /auth/login`.
 
 1. API changes live in `backend/src/<feature>/` (controller → service → prisma).
 2. App changes live in `frontend/src/` (screen → store → `apiClient`).
-3. **Unit Tests (Mandatory):** Whenever a feature is implemented or modified in frontend or backend, write/update corresponding unit tests (`*.spec.ts` / `*.test.ts`).
-4. **Pre-commit & Verification:** Pre-commit hook must run unit tests (`bun run test` / lint-staged) and verification checks (typecheck/lint) to ensure no regressions before committing code.
-5. **Formatting:** one style for the whole repo — root `.prettierrc` (single quotes, trailing commas, LF) + `.editorconfig`. `bun run format` to fix, `bun run format:check` to verify; lint-staged and CI both enforce it. Prettier skips `docs/` (generated), `deploy/`, `backend/generated`, native folders, and agent tooling.
-6. **Ship to AWS only when you need a real device / shared backend.** Do not rebuild on `t3.micro` for local-only work.
+3. **Tests are mandatory.** Whenever a feature is implemented or modified in frontend or backend, write/update the unit tests (`*.spec.ts` / `*.test.ts`) for it. A change with no test that would fail before it is not finished.
+4. **Lint, types and format must be clean — including warnings.** Run `bun run lint`, `bun run typecheck` and `bun run format:check` before reporting; fix errors and warnings (e.g. `exhaustive-deps`, unused variables) instead of leaving them.
+5. **Pre-commit & Verification:** Pre-commit hook must run unit tests (`bun run test` / lint-staged) and verification checks (typecheck/lint) to ensure no regressions before committing code.
+6. **Formatting:** one style for the whole repo — root `.prettierrc` (single quotes, trailing commas, LF) + `.editorconfig`. `bun run format` to fix, `bun run format:check` to verify; lint-staged and CI both enforce it. Prettier skips `docs/` (generated), `deploy/`, `backend/generated`, native folders, and agent tooling.
+7. **Ship to AWS only when you need a real device / shared backend.** Do not rebuild on `t3.micro` for local-only work.
+8. **Keep code small and obvious.** Prefer the shortest version that is still clear: reuse existing helpers, delete dead paths and unused props/state, one job per function. If a diff grows with no user-visible benefit, shrink it before reporting.
+9. **Comment short and useful.** One plain line saying _why_ (workaround, compliance gate, ordering rule), in words a non-author understands. Never restate a name, never write multi-line JSDoc on plain fields, never narrate the next line.
+10. **Do not commit when a coding task finishes.** Leave the working tree uncommitted, report the change in Vietnamese by file/screen (the user reviews from chat, not from a diff), and commit only when they explicitly ask to commit or push. Background work such as `docs/` regeneration for CI is fine to leave staged/uncommitted too.
 
 **Commit messages:** Conventional Commits — `<type>(<scope>): <subject>`. Allowed types: `build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test`; scope lowercase; subject ≤ 100 chars, no trailing period, no Title Case. Enforced by `.husky/commit-msg` (commitlint) and the CI `commits` job, so `update`, `fix bug` or `wip` are rejected. Merge commits are ignored automatically.
 
