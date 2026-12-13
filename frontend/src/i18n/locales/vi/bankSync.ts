@@ -33,5 +33,24 @@ export const bankSync: Record<string, string> = {
   'bankSync.walletPlaceholder': 'Chọn ví thanh toán',
   'bankSync.categoryLabel': 'Danh mục',
   'bankSync.categoryPlaceholder': 'Chọn danh mục',
-  'bankSync.saveTransaction': 'Lưu giao dịch',
+  'bankSync.consentTitle': 'Trước khi bật tính năng',
+  'bankSync.consentIntro':
+    'Đồng bộ ngân hàng đọc thông báo do các ứng dụng ngân hàng bạn chọn phát ra. Vui lòng đọc kỹ trước khi cấp quyền.',
+  'bankSync.consentReadTitle': 'Monevo đọc những gì',
+  'bankSync.consentReadBody':
+    'Chỉ thông báo từ ngân hàng bạn chọn: tên ứng dụng, tiêu đề, nội dung và thời điểm. Số tiền, chiều giao dịch và ghi chú được nhận diện ngay trên máy.',
+  'bankSync.consentDeviceTitle': 'Những gì ở lại trên máy',
+  'bankSync.consentDeviceBody':
+    'Nội dung thông báo gốc không bao giờ rời khỏi điện thoại. Chỉ giao dịch bạn lưu (số tiền, chiều, ghi chú, ngày, tên ngân hàng) được lưu vào tài khoản.',
+  'bankSync.consentRevokeTitle': 'Bạn luôn kiểm soát',
+  'bankSync.consentRevokeBody':
+    'Rút lại đồng ý sẽ dừng đồng bộ ngay, xóa các giao dịch đang chờ và tắt quyền truy cập thông báo mà Monevo đã xin.',
+  'bankSync.consentAccept': 'Tôi đã hiểu, tiếp tục',
+  'bankSync.consentCancel': 'Để sau',
+  'bankSync.withdrawConsent': 'Rút lại đồng ý',
+  'bankSync.withdrawTitle': 'Rút lại đồng ý đồng bộ ngân hàng?',
+  'bankSync.withdrawMessage':
+    'Đồng bộ dừng ngay và các giao dịch đang chờ bị hủy. Giao dịch đã lưu vẫn còn trong sổ.',
+  'bankSync.withdrawConfirm': 'Rút lại',
+  'bankSync.withdrawCancel': 'Giữ nguyên',
 };

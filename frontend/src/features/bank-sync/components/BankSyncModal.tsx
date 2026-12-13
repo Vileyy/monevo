@@ -20,6 +20,7 @@ import {
 } from '../services/notificationListener';
 import { SUPPORTED_BANKS } from '../utils/bankParsers';
 import { BankIcon } from './BankIcon';
+import { Button } from '@/components/ui/Button';
 import { colors, radius, spacing, typography } from '@/theme';
 import { hapticFeedback } from '@/lib/haptics';
 import { useTranslation } from '@/i18n';
@@ -30,7 +31,15 @@ interface Props {
 }
 
 export function BankSyncModal({ visible, onClose }: Props) {
-  const { isEnabled, autoSave, setEnabled, setAutoSave } = useBankSyncStore();
+  const {
+    isEnabled,
+    autoSave,
+    hasConsent,
+    acceptConsent,
+    withdrawConsent,
+    setEnabled,
+    setAutoSave,
+  } = useBankSyncStore();
   const [hasPermission, setHasPermission] = useState(false);
   const { t } = useTranslation();
 
@@ -77,6 +86,78 @@ export function BankSyncModal({ visible, onClose }: Props) {
   const supportedBankList = Object.values(SUPPORTED_BANKS).filter(
     (b) => b.code !== 'GENERIC',
   );
+
+  const handleAcceptConsent = () => {
+    hapticFeedback.selection();
+    acceptConsent();
+    setEnabled(true);
+  };
+
+  const handleWithdrawConsent = () => {
+    hapticFeedback.selection();
+    Alert.alert(t('bankSync.withdrawTitle'), t('bankSync.withdrawMessage'), [
+      { text: t('bankSync.withdrawCancel'), style: 'cancel' },
+      {
+        text: t('bankSync.withdrawConfirm'),
+        style: 'destructive',
+        onPress: () => withdrawConsent(),
+      },
+    ]);
+  };
+
+  // Consent must come before any toggle, or the listener would subscribe.
+  if (!hasConsent) {
+    return (
+      <Modal
+        visible={visible}
+        onClose={onClose}
+        title={t('bankSync.consentTitle')}
+        subtitle={t('bankSync.subtitle')}
+      >
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.scrollContent}
+        >
+          <Card style={styles.consentCard}>
+            <Text style={styles.consentIntro}>
+              {t('bankSync.consentIntro')}
+            </Text>
+
+            {(
+              [
+                ['eye-outline', 'consentRead'],
+                ['phone-portrait-outline', 'consentDevice'],
+                ['shield-checkmark-outline', 'consentRevoke'],
+              ] as const
+            ).map(([icon, key]) => (
+              <View key={key} style={styles.consentBlock}>
+                <View style={styles.consentHeader}>
+                  <Ionicons name={icon} size={16} color={colors.primary} />
+                  <Text style={styles.consentTitle}>
+                    {t(`bankSync.${key}Title`)}
+                  </Text>
+                </View>
+                <Text style={styles.consentBody}>
+                  {t(`bankSync.${key}Body`)}
+                </Text>
+              </View>
+            ))}
+          </Card>
+
+          <Button
+            title={t('bankSync.consentAccept')}
+            onPress={handleAcceptConsent}
+            style={styles.consentAction}
+          />
+          <Button
+            title={t('bankSync.consentCancel')}
+            variant="ghost"
+            onPress={onClose}
+          />
+        </ScrollView>
+      </Modal>
+    );
+  }
 
   return (
     <Modal
@@ -212,6 +293,20 @@ export function BankSyncModal({ visible, onClose }: Props) {
           ))}
         </View>
 
+        <Pressable
+          onPress={handleWithdrawConsent}
+          style={({ pressed }) => [
+            styles.withdrawRow,
+            pressed && styles.withdrawRowPressed,
+          ]}
+          accessibilityRole="button"
+          accessibilityLabel={t('bankSync.withdrawConsent')}
+        >
+          <Text style={styles.withdrawText}>
+            {t('bankSync.withdrawConsent')}
+          </Text>
+        </Pressable>
+
         <View style={{ height: spacing.lg }} />
       </ScrollView>
     </Modal>
@@ -302,6 +397,49 @@ const styles = StyleSheet.create({
   },
   permissionActionTextGranted: {
     color: colors.income,
+  },
+  consentCard: {
+    padding: spacing.md,
+    marginBottom: spacing.md,
+  },
+  consentIntro: {
+    ...typography.subhead,
+    color: colors.textSecondary,
+    marginBottom: spacing.md,
+  },
+  consentBlock: {
+    marginBottom: spacing.md,
+  },
+  consentHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs + 2,
+    marginBottom: 4,
+  },
+  consentTitle: {
+    ...typography.subhead,
+    fontWeight: '600',
+    color: colors.text,
+  },
+  consentBody: {
+    ...typography.caption,
+    color: colors.textSecondary,
+    lineHeight: 19,
+  },
+  consentAction: {
+    marginBottom: spacing.xs,
+  },
+  withdrawRow: {
+    alignItems: 'center',
+    paddingVertical: spacing.sm + 2,
+  },
+  withdrawRowPressed: {
+    opacity: 0.7,
+  },
+  withdrawText: {
+    ...typography.caption,
+    fontWeight: '600',
+    color: colors.danger,
   },
   bankGrid: {
     flexDirection: 'row',

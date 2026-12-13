@@ -42,6 +42,7 @@ describe('buildAppVersionInfo', () => {
       latestVersion: '',
       minBuild: 0,
       storeUrl: DEFAULT_STORE_URL,
+      bankSyncEnabled: false,
     });
   });
 
@@ -58,6 +59,7 @@ describe('buildAppVersionInfo', () => {
       latestVersion: '1.0.10',
       minBuild: 10,
       storeUrl: 'https://play.google.com/store/apps/details?id=test',
+      bankSyncEnabled: false,
     });
   });
 
@@ -70,6 +72,33 @@ describe('buildAppVersionInfo', () => {
     expect(buildAppVersionInfo({ PLAY_STORE_URL: '   ' }).storeUrl).toBe(
       DEFAULT_STORE_URL,
     );
+  });
+});
+
+describe('bank sync feature flag', () => {
+  it('stays off unless the API literally says true', () => {
+    expect(buildAppVersionInfo({}).bankSyncEnabled).toBe(false);
+    expect(buildAppVersionInfo({ BANK_SYNC_ENABLED: '' }).bankSyncEnabled).toBe(
+      false,
+    );
+    expect(
+      buildAppVersionInfo({ BANK_SYNC_ENABLED: 'false' }).bankSyncEnabled,
+    ).toBe(false);
+    expect(
+      buildAppVersionInfo({ BANK_SYNC_ENABLED: '1' }).bankSyncEnabled,
+    ).toBe(false);
+    expect(
+      buildAppVersionInfo({ BANK_SYNC_ENABLED: 'yes' }).bankSyncEnabled,
+    ).toBe(false);
+  });
+
+  it('turns on when the API enables it', () => {
+    expect(
+      buildAppVersionInfo({ BANK_SYNC_ENABLED: 'true' }).bankSyncEnabled,
+    ).toBe(true);
+    expect(
+      buildAppVersionInfo({ BANK_SYNC_ENABLED: ' TRUE ' }).bankSyncEnabled,
+    ).toBe(true);
   });
 });
 
@@ -95,6 +124,7 @@ describe('AppVersionController', () => {
       latestVersion: '1.0.10',
       minBuild: 11,
       storeUrl: DEFAULT_STORE_URL,
+      bankSyncEnabled: false,
     });
   });
 
@@ -106,6 +136,7 @@ describe('AppVersionController', () => {
       latestVersion: '',
       minBuild: 0,
       storeUrl: DEFAULT_STORE_URL,
+      bankSyncEnabled: false,
     });
   });
 });

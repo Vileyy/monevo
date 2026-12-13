@@ -1,4 +1,5 @@
 import { useBankSyncStore } from '@/store/bank-sync.store';
+import { useBankSyncGateStore } from '@/store/bank-sync-gate.store';
 import { useBudgetStore } from '@/store/budget.store';
 import { useCategoryStore } from '@/store/category.store';
 import { useReminderStore } from '@/store/reminder.store';
@@ -21,6 +22,7 @@ export function resetSessionStores(): void {
   useBudgetStore.getState().reset();
   useReminderStore.getState().reset();
   useBankSyncStore.getState().reset();
+  useBankSyncGateStore.getState().reset();
   // Only the in-memory queue: the per-user file stays so the same account can
   // resume its pending rows after signing back in.
   resetOfflineQueue();

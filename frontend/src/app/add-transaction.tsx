@@ -95,7 +95,7 @@ export default function AddTransactionScreen() {
     void createWallet(t('wallets.defaultCashName'), 'CASH', 0).catch(() => {
       didSeed.current = false;
     });
-  }, [createWallet, wallets.length, walletsFetched]);
+  }, [createWallet, wallets.length, walletsFetched, t]);
 
   const selectedWalletId =
     walletId && wallets.some((w) => w.id === walletId)

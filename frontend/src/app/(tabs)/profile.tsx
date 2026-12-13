@@ -33,6 +33,7 @@ import { LegalModal } from '@/features/profile/components/LegalModal';
 import { EditProfileModal } from '@/features/profile/components/EditProfileModal';
 import { BankSyncModal } from '@/features/bank-sync';
 import { useBankSyncStore } from '@/store/bank-sync.store';
+import { useBankSyncAvailable } from '@/store/bank-sync-gate.store';
 import {
   requestNotificationPermission,
   syncReminderNotifications,
@@ -76,6 +77,9 @@ export default function ProfileScreen() {
   const [isDeletingAccount, setIsDeletingAccount] = useState(false);
 
   const bankSyncEnabled = useBankSyncStore((state) => state.isEnabled);
+  const bankSyncConsent = useBankSyncStore((state) => state.hasConsent);
+  // Hidden unless the build and the API both allow it.
+  const bankSyncAvailable = useBankSyncAvailable();
   const appVersion = useMemo(
     () =>
       formatAppVersion({
@@ -356,7 +360,7 @@ export default function ProfileScreen() {
             onPress={() => router.push('/categories')}
           />
           <View style={styles.rowDivider} />
-          {Platform.OS === 'android' && (
+          {Platform.OS === 'android' && bankSyncAvailable && (
             <SettingsRow
               icon="notifications-circle-outline"
               iconColor={colors.primary}
@@ -364,9 +368,11 @@ export default function ProfileScreen() {
               title={t('profile.bankSync')}
               subtitle={t('profile.bankSyncSubtitle')}
               value={
-                bankSyncEnabled
-                  ? t('profile.bankSyncActive')
-                  : t('profile.bankSyncOff')
+                !bankSyncConsent
+                  ? t('profile.bankSyncOff')
+                  : bankSyncEnabled
+                    ? t('profile.bankSyncActive')
+                    : t('profile.bankSyncOff')
               }
               onPress={() => setShowBankSyncModal(true)}
             />

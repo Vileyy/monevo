@@ -1087,6 +1087,13 @@ export function renderPrivacyPolicy(options: LegalPageOptions): string {
           did not select, and notification content is never used for advertising
           or sold.
         </p>
+        <p>
+          The feature is published disabled while our data-protection review is
+          open. Before anything is read you see an in-app consent screen that
+          explains what is read and that the raw text stays on the device; you
+          can withdraw that consent at any time from Profile, which stops syncing
+          and deletes any pending items from your device.
+        </p>
 
         <h3>Usage and analytics data</h3>
         <p>
@@ -1653,6 +1660,11 @@ export function renderAccountDeletion(options: LegalPageOptions): string {
           <li>All wallets and balances you created.</li>
           <li>All transactions and notes.</li>
           <li>All categories, budgets and bill reminders.</li>
+          <li>Transactions saved from bank notifications, like any other row.</li>
+          <li>
+            Bank-sync pending items and the consent record stored on your device
+            when you delete the account in the app.
+          </li>
           <li>Any active session for the account.</li>
         </ul>
         <p>

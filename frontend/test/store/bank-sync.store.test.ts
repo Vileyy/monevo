@@ -29,6 +29,7 @@ describe('useBankSyncStore', () => {
     jest.clearAllMocks();
     useBankSyncStore.setState({
       isEnabled: true,
+      hasConsent: true,
       autoSave: true,
       defaultWalletId: null,
       pendingTransactions: [],
