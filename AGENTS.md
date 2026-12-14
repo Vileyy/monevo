@@ -67,6 +67,10 @@ The `.pem` lives in `/Users/viley/Viley/Project/Monevo-data/` (next to `env_be.t
 `main` only receives code changes through a PR/merge from `dev-hieu`. Check
 `git branch --show-current` before editing anything.
 
+**When a task is finished: push `dev-hieu` and stop.** The user reviews and merges
+that branch into `main` themselves — the agent never merges, never pushes `main`,
+and never opens-and-merges a PR on their behalf at that point.
+
 **After the user merges `dev-hieu` into `main`, finish on `main` — do not push
 `dev-hieu` again.** Close the roadmap tickets (`tasks/TODO-NNN.md` + `bun run todo
 render`) with a `chore(todo): …` commit directly on `main` and `git push origin main`.
