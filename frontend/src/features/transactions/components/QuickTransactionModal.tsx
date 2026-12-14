@@ -24,6 +24,7 @@ import {
 import { parseVndInput } from '@/lib/format';
 import { apiErrorMessage } from '@/lib/api-error';
 import { useTranslation } from '@/i18n';
+import { useNoteDictation } from '@/hooks/use-note-dictation';
 import {
   amountLimitMessage,
   insufficientFundsMessage,
@@ -73,6 +74,26 @@ export function QuickTransactionModal({
   const noteFocusedRef = useRef(false);
   const [wasVisible, setWasVisible] = useState(visible);
 
+  const {
+    isListening,
+    isSupported: dictationSupported,
+    toggle: toggleDictation,
+    stop: stopDictation,
+    handleChangeText: handleNoteChange,
+  } = useNoteDictation({
+    value: note,
+    onChangeText: setNote,
+    maxLength: 140,
+    onError: (message) => {
+      Alert.alert(t('transactions.dictation.errorTitle'), message);
+    },
+  });
+
+  // Closing the modal must release the microphone even though it stays mounted.
+  useEffect(() => {
+    if (!visible) stopDictation();
+  }, [visible, stopDictation]);
+
   if (wasVisible !== visible) {
     setWasVisible(visible);
     if (visible) {
@@ -120,6 +141,7 @@ export function QuickTransactionModal({
   const persist = async (amountToSave: number) => {
     if (!selectedWalletId || !selectedCategoryId) return;
 
+    stopDictation();
     setIsSubmitting(true);
     try {
       await createTransaction({
@@ -420,7 +442,7 @@ export function QuickTransactionModal({
                     : t('transactions.quick.notePlaceholderExpense')
                 }
                 value={note}
-                onChangeText={setNote}
+                onChangeText={handleNoteChange}
                 onFocus={() => {
                   noteFocusedRef.current = true;
                 }}
@@ -435,6 +457,27 @@ export function QuickTransactionModal({
                     size={18}
                     color={colors.textMuted}
                   />
+                }
+                rightIcon={
+                  dictationSupported ? (
+                    <Pressable
+                      onPress={toggleDictation}
+                      hitSlop={8}
+                      accessibilityRole="button"
+                      accessibilityLabel={
+                        isListening
+                          ? t('transactions.dictation.stop')
+                          : t('transactions.dictation.start')
+                      }
+                      style={styles.micButton}
+                    >
+                      <Ionicons
+                        name={isListening ? 'mic' : 'mic-outline'}
+                        size={20}
+                        color={isListening ? colors.danger : colors.textMuted}
+                      />
+                    </Pressable>
+                  ) : undefined
                 }
               />
 
@@ -507,6 +550,11 @@ export function QuickTransactionModal({
 }
 
 const styles = StyleSheet.create({
+  micButton: {
+    padding: spacing.xs,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   segments: {
     marginBottom: spacing.base,
   },

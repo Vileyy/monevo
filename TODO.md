@@ -2,23 +2,16 @@
 
 # Monevo roadmap
 
-_Generated 2026-12-13 · 15 tasks: 1 in progress · 3 open · 11 done_
+_Generated 2026-12-14 · 15 tasks: 2 open · 13 done_
 
-## In progress (1)
-
-| ID       | Prio | Bucket  | Title                                                         | Agent  | Since      |
-| -------- | ---- | ------- | ------------------------------------------------------------- | ------ | ---------- |
-| TODO-013 | P5   | Cleanup | Label budget CTA as update when the month already has budgets | Vileyy | 2026-12-13 |
-
-## Open (3)
+## Open (2)
 
 | ID       | Prio | Bucket       | Area         | Title                                              |
 | -------- | ---- | ------------ | ------------ | -------------------------------------------------- |
-| TODO-014 | P6   | Architecture | Transactions | Add voice dictation to the transaction note field  |
 | TODO-002 | P5   | Architecture | Transactions | Receipt photo attachments for transactions         |
 | TODO-015 | P5   | Architecture | Infra        | Derive the in-app update check from the Play track |
 
-## Done (11)
+## Done (13)
 
 | ID       | Prio | Bucket       | Title                                                                       | Commit  |
 | -------- | ---- | ------------ | --------------------------------------------------------------------------- | ------- |
@@ -28,8 +21,10 @@ _Generated 2026-12-13 · 15 tasks: 1 in progress · 3 open · 11 done_
 | TODO-010 | P7   | Correctness  | Complete Vietnamese localization of remaining UI strings and legal pages    | 57324e1 |
 | TODO-011 | P7   | Correctness  | Respect hide-balance on wallet cards in the wallets list                    | 57324e1 |
 | TODO-001 | P6   | Architecture | Export transactions to CSV                                                  | e276616 |
+| TODO-014 | P6   | Architecture | Add voice dictation to the transaction note field                           | f982c96 |
 | TODO-004 | P5   | Cleanup      | Polish Transaction Details sheet UI                                         | cb833af |
 | TODO-005 | P5   | Cleanup      | Replace native Alert dialogs with a themed confirm dialog                   | 74e3207 |
 | TODO-006 | P5   | Architecture | Add in-app update prompt driven by an API version endpoint                  | 2bdd672 |
 | TODO-008 | P5   | Architecture | Add category management screen with edit, delete and archive                | 58e8ff8 |
+| TODO-013 | P5   | Cleanup      | Label budget CTA as update when the month already has budgets               | b1bb558 |
 | TODO-003 | P4   | Hardening    | Offline caching and sync                                                    | d54c4ff |

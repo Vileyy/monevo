@@ -104,6 +104,10 @@ jest.mock('react-native', () => ({
   Text: 'Text',
   TextInput: 'TextInput',
   Modal: 'Modal',
+  Keyboard: {
+    addListener: jest.fn(() => ({ remove: jest.fn() })),
+    dismiss: jest.fn(),
+  },
   KeyboardAvoidingView: 'KeyboardAvoidingView',
   Pressable: 'Pressable',
   ScrollView: 'ScrollView',
