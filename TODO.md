@@ -2,13 +2,7 @@
 
 # Monevo roadmap
 
-_Generated 2026-12-14 · 15 tasks: 1 in progress · 2 open · 12 done_
-
-## In progress (1)
-
-| ID       | Prio | Bucket  | Title                                                         | Agent  | Since      |
-| -------- | ---- | ------- | ------------------------------------------------------------- | ------ | ---------- |
-| TODO-013 | P5   | Cleanup | Label budget CTA as update when the month already has budgets | Vileyy | 2026-12-13 |
+_Generated 2026-12-14 · 15 tasks: 2 open · 13 done_
 
 ## Open (2)
 
@@ -17,7 +11,7 @@ _Generated 2026-12-14 · 15 tasks: 1 in progress · 2 open · 12 done_
 | TODO-002 | P5   | Architecture | Transactions | Receipt photo attachments for transactions         |
 | TODO-015 | P5   | Architecture | Infra        | Derive the in-app update check from the Play track |
 
-## Done (12)
+## Done (13)
 
 | ID       | Prio | Bucket       | Title                                                                       | Commit  |
 | -------- | ---- | ------------ | --------------------------------------------------------------------------- | ------- |
@@ -32,4 +26,5 @@ _Generated 2026-12-14 · 15 tasks: 1 in progress · 2 open · 12 done_
 | TODO-005 | P5   | Cleanup      | Replace native Alert dialogs with a themed confirm dialog                   | 74e3207 |
 | TODO-006 | P5   | Architecture | Add in-app update prompt driven by an API version endpoint                  | 2bdd672 |
 | TODO-008 | P5   | Architecture | Add category management screen with edit, delete and archive                | 58e8ff8 |
+| TODO-013 | P5   | Cleanup      | Label budget CTA as update when the month already has budgets               | b1bb558 |
 | TODO-003 | P4   | Hardening    | Offline caching and sync                                                    | d54c4ff |
