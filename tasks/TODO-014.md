@@ -1,12 +1,12 @@
 +++
 id = "TODO-014"
 title = "Add voice dictation to the transaction note field"
-status = "wip"
+status = "done"
 prio = "P6"
 bucket = "Architecture"
 area = "Transactions"
 agent = "Vileyy"
-commit = "WIP"
+commit = "f982c96"
 created = "2026-12-13"
 updated = "2026-12-14"
 +++

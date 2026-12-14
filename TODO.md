@@ -2,14 +2,13 @@
 
 # Monevo roadmap
 
-_Generated 2026-12-14 · 15 tasks: 2 in progress · 2 open · 11 done_
+_Generated 2026-12-14 · 15 tasks: 1 in progress · 2 open · 12 done_
 
-## In progress (2)
+## In progress (1)
 
-| ID       | Prio | Bucket       | Title                                                         | Agent  | Since      |
-| -------- | ---- | ------------ | ------------------------------------------------------------- | ------ | ---------- |
-| TODO-014 | P6   | Architecture | Add voice dictation to the transaction note field             | Vileyy | 2026-12-14 |
-| TODO-013 | P5   | Cleanup      | Label budget CTA as update when the month already has budgets | Vileyy | 2026-12-13 |
+| ID       | Prio | Bucket  | Title                                                         | Agent  | Since      |
+| -------- | ---- | ------- | ------------------------------------------------------------- | ------ | ---------- |
+| TODO-013 | P5   | Cleanup | Label budget CTA as update when the month already has budgets | Vileyy | 2026-12-13 |
 
 ## Open (2)
 
@@ -18,7 +17,7 @@ _Generated 2026-12-14 · 15 tasks: 2 in progress · 2 open · 11 done_
 | TODO-002 | P5   | Architecture | Transactions | Receipt photo attachments for transactions         |
 | TODO-015 | P5   | Architecture | Infra        | Derive the in-app update check from the Play track |
 
-## Done (11)
+## Done (12)
 
 | ID       | Prio | Bucket       | Title                                                                       | Commit  |
 | -------- | ---- | ------------ | --------------------------------------------------------------------------- | ------- |
@@ -28,6 +27,7 @@ _Generated 2026-12-14 · 15 tasks: 2 in progress · 2 open · 11 done_
 | TODO-010 | P7   | Correctness  | Complete Vietnamese localization of remaining UI strings and legal pages    | 57324e1 |
 | TODO-011 | P7   | Correctness  | Respect hide-balance on wallet cards in the wallets list                    | 57324e1 |
 | TODO-001 | P6   | Architecture | Export transactions to CSV                                                  | e276616 |
+| TODO-014 | P6   | Architecture | Add voice dictation to the transaction note field                           | f982c96 |
 | TODO-004 | P5   | Cleanup      | Polish Transaction Details sheet UI                                         | cb833af |
 | TODO-005 | P5   | Cleanup      | Replace native Alert dialogs with a themed confirm dialog                   | 74e3207 |
 | TODO-006 | P5   | Architecture | Add in-app update prompt driven by an API version endpoint                  | 2bdd672 |
