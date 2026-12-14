@@ -65,6 +65,23 @@ export const transactions: Record<string, string> = {
   'transactions.add.a11yCategory': 'Category: {name}',
   'transactions.add.a11yWallet': 'Wallet: {name}',
 
+  // Note dictation
+  'transactions.dictation.start': 'Dictate the note',
+  'transactions.dictation.stop': 'Stop dictating',
+  'transactions.dictation.errorTitle': 'Could not dictate',
+  'transactions.dictation.permissionDenied':
+    'Monevo needs microphone access to hear you. You can turn it back on in your phone settings.',
+  'transactions.dictation.error.noSpeech':
+    'Nothing was picked up. Try speaking closer to the microphone.',
+  'transactions.dictation.error.network':
+    'Speech recognition needs a connection. Check Wi-Fi or mobile data and try again.',
+  'transactions.dictation.error.language':
+    'This phone cannot recognise the selected language yet. Download its language pack in settings.',
+  'transactions.dictation.error.service':
+    'No speech recognition service on this device. You can still type the note.',
+  'transactions.dictation.error.generic':
+    'Speech was not recognised. Try again or type the note.',
+
   // Quick add modal
   'transactions.quick.newCategoryTitle': 'New Category',
   'transactions.quick.newCategorySubtitle':

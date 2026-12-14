@@ -38,6 +38,7 @@ import {
   WalletIcon,
 } from '@/components/ui';
 import { useTranslation } from '@/i18n';
+import { useNoteDictation } from '@/hooks/use-note-dictation';
 import { CategorySelectorModal } from '@/features/categories/components/CategorySelectorModal';
 import { WalletSelectorModal } from '@/features/wallets/components/WalletSelectorModal';
 import { BudgetWarningBanner } from '@/features/budgets/components/BudgetWarningBanner';
@@ -71,6 +72,20 @@ export default function AddTransactionScreen() {
   const didSeed = useRef(false);
   const scrollRef = useRef<ScrollView>(null);
   const noteFocusedRef = useRef(false);
+
+  const {
+    isListening,
+    isSupported: dictationSupported,
+    toggle: toggleDictation,
+    stop: stopDictation,
+    handleChangeText: handleNoteChange,
+  } = useNoteDictation({
+    value: note,
+    onChangeText: setNote,
+    onError: (message) => {
+      Alert.alert(t('transactions.dictation.errorTitle'), message);
+    },
+  });
 
   useEffect(() => {
     const subscription = Keyboard.addListener('keyboardDidShow', () => {
@@ -144,6 +159,7 @@ export default function AddTransactionScreen() {
   };
 
   const executeSave = async (amountToSave: number) => {
+    stopDictation();
     setIsSubmitting(true);
     try {
       await createTransaction({
@@ -406,7 +422,7 @@ export default function AddTransactionScreen() {
               label={t('transactions.add.noteLabel')}
               placeholder={t('transactions.add.notePlaceholder')}
               value={note}
-              onChangeText={setNote}
+              onChangeText={handleNoteChange}
               onFocus={() => {
                 noteFocusedRef.current = true;
               }}
@@ -419,6 +435,27 @@ export default function AddTransactionScreen() {
                   size={20}
                   color={colors.primary}
                 />
+              }
+              rightIcon={
+                dictationSupported ? (
+                  <Pressable
+                    onPress={toggleDictation}
+                    hitSlop={8}
+                    accessibilityRole="button"
+                    accessibilityLabel={
+                      isListening
+                        ? t('transactions.dictation.stop')
+                        : t('transactions.dictation.start')
+                    }
+                    style={styles.micButton}
+                  >
+                    <Ionicons
+                      name={isListening ? 'mic' : 'mic-outline'}
+                      size={20}
+                      color={isListening ? colors.danger : colors.textMuted}
+                    />
+                  </Pressable>
+                ) : undefined
               }
             />
           </View>
@@ -552,6 +589,11 @@ const styles = StyleSheet.create({
   },
   noteSection: {
     marginBottom: spacing.base,
+  },
+  micButton: {
+    padding: spacing.xs,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   saveBtn: {
     marginTop: spacing.xs,

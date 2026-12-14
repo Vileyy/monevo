@@ -2,19 +2,19 @@
 
 # Monevo roadmap
 
-_Generated 2026-12-13 · 15 tasks: 1 in progress · 3 open · 11 done_
+_Generated 2026-12-14 · 15 tasks: 2 in progress · 2 open · 11 done_
 
-## In progress (1)
+## In progress (2)
 
-| ID       | Prio | Bucket  | Title                                                         | Agent  | Since      |
-| -------- | ---- | ------- | ------------------------------------------------------------- | ------ | ---------- |
-| TODO-013 | P5   | Cleanup | Label budget CTA as update when the month already has budgets | Vileyy | 2026-12-13 |
+| ID       | Prio | Bucket       | Title                                                         | Agent  | Since      |
+| -------- | ---- | ------------ | ------------------------------------------------------------- | ------ | ---------- |
+| TODO-014 | P6   | Architecture | Add voice dictation to the transaction note field             | Vileyy | 2026-12-14 |
+| TODO-013 | P5   | Cleanup      | Label budget CTA as update when the month already has budgets | Vileyy | 2026-12-13 |
 
-## Open (3)
+## Open (2)
 
 | ID       | Prio | Bucket       | Area         | Title                                              |
 | -------- | ---- | ------------ | ------------ | -------------------------------------------------- |
-| TODO-014 | P6   | Architecture | Transactions | Add voice dictation to the transaction note field  |
 | TODO-002 | P5   | Architecture | Transactions | Receipt photo attachments for transactions         |
 | TODO-015 | P5   | Architecture | Infra        | Derive the in-app update check from the Play track |
 

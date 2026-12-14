@@ -66,6 +66,23 @@ export const transactions: Record<string, string> = {
   'transactions.add.a11yCategory': 'Danh mục: {name}',
   'transactions.add.a11yWallet': 'Ví: {name}',
 
+  // Note dictation
+  'transactions.dictation.start': 'Nhập ghi chú bằng giọng nói',
+  'transactions.dictation.stop': 'Dừng nhập giọng nói',
+  'transactions.dictation.errorTitle': 'Chưa nhập được bằng giọng nói',
+  'transactions.dictation.permissionDenied':
+    'Monevo cần quyền micro để nghe bạn nói. Bạn bật lại quyền này trong phần Cài đặt của điện thoại.',
+  'transactions.dictation.error.noSpeech':
+    'Chưa nghe được gì. Bạn nói lại gần micro giúp mình nhé.',
+  'transactions.dictation.error.network':
+    'Nhận dạng giọng nói cần kết nối mạng. Kiểm tra Wi-Fi hoặc dữ liệu di động rồi thử lại.',
+  'transactions.dictation.error.language':
+    'Máy chưa hỗ trợ nhận dạng ngôn ngữ đang chọn. Bạn tải thêm gói ngôn ngữ trong Cài đặt.',
+  'transactions.dictation.error.service':
+    'Máy không có dịch vụ nhận dạng giọng nói. Bạn vẫn nhập ghi chú bằng bàn phím được.',
+  'transactions.dictation.error.generic':
+    'Chưa nhận dạng được giọng nói. Thử lại hoặc nhập ghi chú bằng bàn phím.',
+
   // Quick add modal
   'transactions.quick.newCategoryTitle': 'Danh mục mới',
   'transactions.quick.newCategorySubtitle':
