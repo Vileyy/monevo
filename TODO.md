@@ -2,13 +2,7 @@
 
 # Monevo roadmap
 
-_Generated 2026-12-15 · 16 tasks: 1 in progress · 2 open · 13 done_
-
-## In progress (1)
-
-| ID       | Prio | Bucket       | Title                                              | Agent  | Since      |
-| -------- | ---- | ------------ | -------------------------------------------------- | ------ | ---------- |
-| TODO-015 | P5   | Architecture | Derive the in-app update check from the Play track | Vileyy | 2026-12-15 |
+_Generated 2026-12-15 · 16 tasks: 2 open · 14 done_
 
 ## Open (2)
 
@@ -17,7 +11,7 @@ _Generated 2026-12-15 · 16 tasks: 1 in progress · 2 open · 13 done_
 | TODO-016 | P6   | Cleanup      | Insights/Budgets | Fix budget hero header overflow on narrow screens and long locale labels |
 | TODO-002 | P5   | Architecture | Transactions     | Receipt photo attachments for transactions                               |
 
-## Done (13)
+## Done (14)
 
 | ID       | Prio | Bucket       | Title                                                                       | Commit  |
 | -------- | ---- | ------------ | --------------------------------------------------------------------------- | ------- |
@@ -33,4 +27,5 @@ _Generated 2026-12-15 · 16 tasks: 1 in progress · 2 open · 13 done_
 | TODO-006 | P5   | Architecture | Add in-app update prompt driven by an API version endpoint                  | 2bdd672 |
 | TODO-008 | P5   | Architecture | Add category management screen with edit, delete and archive                | 58e8ff8 |
 | TODO-013 | P5   | Cleanup      | Label budget CTA as update when the month already has budgets               | b1bb558 |
+| TODO-015 | P5   | Architecture | Derive the in-app update check from the Play track                          | 96fc3c0 |
 | TODO-003 | P4   | Hardening    | Offline caching and sync                                                    | d54c4ff |

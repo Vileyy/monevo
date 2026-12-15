@@ -1,12 +1,12 @@
 +++
 id = "TODO-015"
 title = "Derive the in-app update check from the Play track"
-status = "wip"
+status = "done"
 prio = "P5"
 bucket = "Architecture"
 area = "Infra"
 agent = "Vileyy"
-commit = "WIP"
+commit = "96fc3c0"
 created = "2026-12-13"
 updated = "2026-12-15"
 +++
