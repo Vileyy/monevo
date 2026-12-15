@@ -29,6 +29,13 @@ interface TrackPayload {
   releases?: unknown;
 }
 
+/** Play names releases like `18 (1.0.16)`; the dialog only wants the version part. */
+export function parseReleaseVersionName(name: string | undefined): string {
+  const raw = (name ?? '').trim();
+  const generated = /^\d+\s*\(([^)]+)\)$/.exec(raw);
+  return (generated ? generated[1] : raw).trim();
+}
+
 /** Highest completed release on the track; drafts, in-progress and halted ones never count. */
 export function pickPublishedRelease(
   releases: PlayTrackRelease[] | undefined,
@@ -48,7 +55,7 @@ export function pickPublishedRelease(
     if (!best || versionCode > best.versionCode) {
       best = {
         versionCode,
-        versionName: (release.name ?? '').trim(),
+        versionName: parseReleaseVersionName(release.name),
       };
     }
   }

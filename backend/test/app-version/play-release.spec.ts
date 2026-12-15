@@ -11,6 +11,7 @@ import {
 import {
   PLAY_API_BASE,
   PLAY_TOKEN_URL,
+  parseReleaseVersionName,
   pickPublishedRelease,
 } from '../../src/app-version/play-track.client';
 
@@ -94,6 +95,17 @@ describe('pickPublishedRelease', () => {
         { name: '1.0.19', versionCodes: ['20'], status: 'inProgress' },
       ]),
     ).toEqual({ versionCode: 19, versionName: '1.0.18' });
+  });
+
+  it('strips the generated build wrapper from Play release names', () => {
+    expect(parseReleaseVersionName('18 (1.0.16)')).toBe('1.0.16');
+    expect(parseReleaseVersionName('1.0.17')).toBe('1.0.17');
+    expect(parseReleaseVersionName('  ')).toBe('');
+    expect(
+      pickPublishedRelease([
+        { name: '18 (1.0.16)', versionCodes: ['18'], status: 'completed' },
+      ]),
+    ).toEqual({ versionCode: 18, versionName: '1.0.16' });
   });
 
   it('uses the highest code inside a multi-code release and skips invalid entries', () => {

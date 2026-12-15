@@ -285,8 +285,9 @@ bun run --filter frontend android:aab --version-code 2 --version-name 1.0.1   # 
 - **Release order for the in-app update prompt** (`GET /app/version`, TODO-015): upload the
   AAB to the `alpha` track and stop there — the API reads the Play track (service account set
   via `PLAY_SERVICE_ACCOUNT_JSON`, cached ~30 min) and only counts releases with status
-  `completed`, so the prompt cannot appear before Play can serve the build. Name the release
-  `1.0.14` style because that name becomes `latestVersion`. `LATEST_BUILD` /
+  `completed`, so the prompt cannot appear before Play can serve the build. Release names
+  like `1.0.14` or Play-generated `18 (1.0.16)` both become `latestVersion: "1.0.14"` /
+  `"1.0.16"`. `LATEST_BUILD` /
   `LATEST_VERSION` in `deploy/.env` are now only the offline fallback when the Play lookup is
   disabled or fails (leave `LATEST_BUILD=0` for the default); `MIN_BUILD` stays env-driven
   and applies even without Play. See `deploy/README.md` for the one-time service-account setup.

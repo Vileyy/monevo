@@ -57,7 +57,7 @@ security group allows inbound `80` and `443`.
 configured, and uses the highest release with status `completed` (cached ~30 min).
 Release order is now just:
 
-1. Upload the AAB to the `alpha` track as before (name the release `1.0.14` style).
+1. Upload the AAB to the `alpha` track as before (release names like `1.0.14` or Play's `18 (1.0.16)` are normalised to the version part).
 2. That is it — `LATEST_BUILD` / `LATEST_VERSION` stay as the offline fallback only.
 
 One-time setup: Google Cloud service account with Play Console → Setup → API
