@@ -30,6 +30,8 @@ services:
         condition: service_healthy
     ports:
       - "127.0.0.1:3000:3000"
+    volumes:
+      - ./secrets:/secrets:ro
     environment:
       PORT: "3000"
       DATABASE_URL: postgresql://${POSTGRES_USER:-monevo}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-monevo}
@@ -43,10 +45,12 @@ services:
       GUEST_RETENTION_DAYS: ${GUEST_RETENTION_DAYS:-14}
       # In-app update prompt: versionCode of the newest AAB on the Play Store
       # and the oldest build still allowed to run (0 = no floor / not configured).
+      # LATEST_* are the fallback when the Play track lookup is unavailable.
       LATEST_BUILD: ${LATEST_BUILD:-0}
       LATEST_VERSION: ${LATEST_VERSION:-}
       MIN_BUILD: ${MIN_BUILD:-0}
       PLAY_STORE_URL: ${PLAY_STORE_URL:-}
+      PLAY_SERVICE_ACCOUNT_JSON: ${PLAY_SERVICE_ACCOUNT_JSON:-}
       LEGAL_APP_NAME: ${LEGAL_APP_NAME:-Monevo}
       LEGAL_CONTACT_EMAIL: ${LEGAL_CONTACT_EMAIL:-doanquochieu2104@gmail.com}
       LEGAL_LAST_UPDATED: ${LEGAL_LAST_UPDATED:-2026-10-25}

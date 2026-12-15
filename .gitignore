@@ -3,6 +3,7 @@ node_modules
 /generated/prisma
 .env
 deploy/.env
+deploy/secrets
 coverage
 dist
 # local secret staging (Clerk live key)
