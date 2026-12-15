@@ -51,6 +51,23 @@ automatically. Certificates live in the `caddy_data` volume.
 If Caddy logs ACME errors, check that DNS points at this instance and that the
 security group allows inbound `80` and `443`.
 
+### In-app update check from the Play track (TODO-015)
+
+`GET /app/version` reads the Play `alpha` track when a service account is
+configured, and uses the highest release with status `completed` (cached ~30 min).
+Release order is now just:
+
+1. Upload the AAB to the `alpha` track as before (name the release `1.0.14` style).
+2. That is it — `LATEST_BUILD` / `LATEST_VERSION` stay as the offline fallback only.
+
+One-time setup: Google Cloud service account with Play Console → Setup → API
+access access to `com.monevo.app` (view app information + release permissions),
+download the JSON key, put it on EC2 at `deploy/secrets/play-service-account.json`
+(gitignored, mounted read-only at `/secrets`), set
+`PLAY_SERVICE_ACCOUNT_JSON=/secrets/play-service-account.json` in `deploy/.env`,
+then `docker compose -f deploy/docker-compose.yml up -d api`. Leave the variable
+empty to disable the lookup; failures fall back to the env values.
+
 ## 4. Point the app at the API
 
 Set the HTTPS URL in the local env and in EAS:

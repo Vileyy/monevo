@@ -119,7 +119,7 @@ describe('AppVersionController', () => {
       MIN_BUILD: '11',
     });
 
-    expect(controller.getVersion()).toEqual({
+    expect(await controller.getVersion()).toEqual({
       latestBuild: 12,
       latestVersion: '1.0.10',
       minBuild: 11,
@@ -131,7 +131,19 @@ describe('AppVersionController', () => {
   it('stays inert on an unconfigured API', async () => {
     const controller = await createController({});
 
-    expect(controller.getVersion()).toEqual({
+    expect(await controller.getVersion()).toEqual({
+      latestBuild: 0,
+      latestVersion: '',
+      minBuild: 0,
+      storeUrl: DEFAULT_STORE_URL,
+      bankSyncEnabled: false,
+    });
+  });
+
+  it('serves the env fallback when the Play lookup is disabled', async () => {
+    const controller = await createController({ MIN_BUILD: '11' });
+
+    expect(await controller.getVersion()).toEqual({
       latestBuild: 0,
       latestVersion: '',
       minBuild: 0,

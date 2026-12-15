@@ -15,7 +15,7 @@ export class AppVersionController {
   @ApiOkResponse({
     description: 'Latest and minimum supported build numbers for the app.',
   })
-  getVersion(): AppVersionInfo {
+  getVersion(): Promise<AppVersionInfo> {
     return this.appVersionService.getVersion();
   }
 }

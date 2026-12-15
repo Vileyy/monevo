@@ -2,15 +2,20 @@
 
 # Monevo roadmap
 
-_Generated 2026-12-14 · 16 tasks: 3 open · 13 done_
+_Generated 2026-12-15 · 16 tasks: 1 in progress · 2 open · 13 done_
 
-## Open (3)
+## In progress (1)
+
+| ID       | Prio | Bucket       | Title                                              | Agent  | Since      |
+| -------- | ---- | ------------ | -------------------------------------------------- | ------ | ---------- |
+| TODO-015 | P5   | Architecture | Derive the in-app update check from the Play track | Vileyy | 2026-12-15 |
+
+## Open (2)
 
 | ID       | Prio | Bucket       | Area             | Title                                                                    |
 | -------- | ---- | ------------ | ---------------- | ------------------------------------------------------------------------ |
 | TODO-016 | P6   | Cleanup      | Insights/Budgets | Fix budget hero header overflow on narrow screens and long locale labels |
 | TODO-002 | P5   | Architecture | Transactions     | Receipt photo attachments for transactions                               |
-| TODO-015 | P5   | Architecture | Infra            | Derive the in-app update check from the Play track                       |
 
 ## Done (13)
 
