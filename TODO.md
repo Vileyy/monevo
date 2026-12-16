@@ -2,16 +2,15 @@
 
 # Monevo roadmap
 
-_Generated 2026-12-15 · 16 tasks: 2 open · 14 done_
+_Generated 2026-12-16 · 16 tasks: 1 open · 15 done_
 
-## Open (2)
+## Open (1)
 
-| ID       | Prio | Bucket       | Area             | Title                                                                    |
-| -------- | ---- | ------------ | ---------------- | ------------------------------------------------------------------------ |
-| TODO-016 | P6   | Cleanup      | Insights/Budgets | Fix budget hero header overflow on narrow screens and long locale labels |
-| TODO-002 | P5   | Architecture | Transactions     | Receipt photo attachments for transactions                               |
+| ID       | Prio | Bucket       | Area         | Title                                      |
+| -------- | ---- | ------------ | ------------ | ------------------------------------------ |
+| TODO-002 | P5   | Architecture | Transactions | Receipt photo attachments for transactions |
 
-## Done (14)
+## Done (15)
 
 | ID       | Prio | Bucket       | Title                                                                       | Commit  |
 | -------- | ---- | ------------ | --------------------------------------------------------------------------- | ------- |
@@ -22,6 +21,7 @@ _Generated 2026-12-15 · 16 tasks: 2 open · 14 done_
 | TODO-011 | P7   | Correctness  | Respect hide-balance on wallet cards in the wallets list                    | 57324e1 |
 | TODO-001 | P6   | Architecture | Export transactions to CSV                                                  | e276616 |
 | TODO-014 | P6   | Architecture | Add voice dictation to the transaction note field                           | f982c96 |
+| TODO-016 | P6   | Cleanup      | Fix budget hero header overflow on narrow screens and long locale labels    | e849950 |
 | TODO-004 | P5   | Cleanup      | Polish Transaction Details sheet UI                                         | cb833af |
 | TODO-005 | P5   | Cleanup      | Replace native Alert dialogs with a themed confirm dialog                   | 74e3207 |
 | TODO-006 | P5   | Architecture | Add in-app update prompt driven by an API version endpoint                  | 2bdd672 |

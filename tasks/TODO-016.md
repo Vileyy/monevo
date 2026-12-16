@@ -1,14 +1,14 @@
 +++
 id = "TODO-016"
 title = "Fix budget hero header overflow on narrow screens and long locale labels"
-status = "open"
+status = "done"
 prio = "P6"
 bucket = "Cleanup"
 area = "Insights/Budgets"
-agent = ""
-commit = ""
+agent = "Vileyy"
+commit = "e849950"
 created = "2026-12-14"
-updated = "2026-12-14"
+updated = "2026-12-16"
 +++
 # TODO-016 · Fix budget hero header overflow on narrow screens and long locale labels
 
