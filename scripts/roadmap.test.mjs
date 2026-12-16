@@ -285,3 +285,15 @@ test('check fails when the dashboard is stale', () => {
   run(dir, 'render');
   assert.match(run(dir, 'check'), /roadmap ok \(1 task\)/);
 });
+
+test('check ignores the daily date in the dashboard header', () => {
+  const dir = sandbox();
+  run(dir, 'new', '--title', 'Something');
+  const dashboard = readFileSync(path.join(dir, 'TODO.md'), 'utf8');
+  writeFileSync(
+    path.join(dir, 'TODO.md'),
+    dashboard.replace(/_Generated \d{4}-\d{2}-\d{2}/, '_Generated 2020-01-01'),
+  );
+
+  assert.match(run(dir, 'check'), /roadmap ok \(1 task\)/);
+});

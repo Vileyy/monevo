@@ -571,6 +571,11 @@ function cmdRender() {
   );
 }
 
+// The dashboard header date changes daily; a stale date is not stale content.
+function withoutGeneratedDate(text) {
+  return text.replace(/^_Generated \d{4}-\d{2}-\d{2} · /m, '_Generated · ');
+}
+
 function cmdCheck() {
   const errors = [];
   const tasks = loadTasks();
@@ -592,8 +597,10 @@ function cmdCheck() {
     if (!data.title) errors.push(`${task.name}: missing title`);
   }
 
-  const expected = render(tasks);
-  const actual = existsSync(DASHBOARD) ? readFileSync(DASHBOARD, 'utf8') : '';
+  const expected = withoutGeneratedDate(render(tasks));
+  const actual = withoutGeneratedDate(
+    existsSync(DASHBOARD) ? readFileSync(DASHBOARD, 'utf8') : '',
+  );
   if (actual !== expected)
     errors.push('TODO.md is out of date — run: bun run todo render');
 
