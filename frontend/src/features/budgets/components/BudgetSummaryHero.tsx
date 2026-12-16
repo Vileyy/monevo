@@ -78,7 +78,7 @@ export function BudgetSummaryHero({
       {/* Hero Summary Card */}
       <View style={styles.card}>
         <View style={styles.cardHeader}>
-          <View>
+          <View style={styles.headerInfo}>
             <Text style={styles.cardSubtitle}>
               {t('budgets.monthlyBudget')}
             </Text>
@@ -97,7 +97,7 @@ export function BudgetSummaryHero({
             )}
           >
             <Ionicons name="add" size={18} color={colors.surface} />
-            <Text style={styles.addButtonText}>
+            <Text style={styles.addButtonText} numberOfLines={1}>
               {t(hasBudgets ? 'budgets.updateBudget' : 'budgets.setBudget')}
             </Text>
           </Pressable>
@@ -182,6 +182,8 @@ const styles = StyleSheet.create({
     ...typography.headline,
     fontWeight: '700',
     color: colors.text,
+    flexShrink: 1,
+    textAlign: 'center',
   },
   card: {
     backgroundColor: colors.surfaceDark,
@@ -191,8 +193,13 @@ const styles = StyleSheet.create({
   },
   cardHeader: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: spacing.sm,
+  },
+  headerInfo: {
+    flexShrink: 1,
   },
   cardSubtitle: {
     ...typography.subhead,
@@ -212,16 +219,21 @@ const styles = StyleSheet.create({
   addButton: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     backgroundColor: colors.primary,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.xs + 3,
     borderRadius: radius.full,
     gap: 4,
+    minHeight: 44,
+    maxWidth: '100%',
+    marginLeft: 'auto',
   },
   addButtonText: {
     ...typography.caption,
     fontWeight: '700',
     color: colors.surface,
+    flexShrink: 1,
   },
   progressContainer: {
     marginTop: spacing.md,
