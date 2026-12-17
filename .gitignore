@@ -8,3 +8,7 @@ coverage
 dist
 # local secret staging (Clerk live key)
 .clerk-sk.live
+
+# Local store screenshots (not shipped)
+frontend/store-assets/_src/
+frontend/store-assets/screenshot-*.png
