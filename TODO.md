@@ -2,13 +2,16 @@
 
 # Monevo roadmap
 
-_Generated 2026-12-16 · 16 tasks: 1 open · 15 done_
+_Generated 2026-12-17 · 19 tasks: 4 open · 15 done_
 
-## Open (1)
+## Open (4)
 
-| ID       | Prio | Bucket       | Area         | Title                                      |
-| -------- | ---- | ------------ | ------------ | ------------------------------------------ |
-| TODO-002 | P5   | Architecture | Transactions | Receipt photo attachments for transactions |
+| ID       | Prio | Bucket       | Area         | Title                                                            |
+| -------- | ---- | ------------ | ------------ | ---------------------------------------------------------------- |
+| TODO-002 | P5   | Architecture | Transactions | Receipt photo attachments for transactions                       |
+| TODO-017 | P5   | Architecture | Billing      | Add Pro subscription entitlement and Play purchase verification  |
+| TODO-018 | P5   | Architecture | Billing      | Add Pro paywall and Google Play Billing purchase flow in the app |
+| TODO-019 | P4   | Architecture | Mobile       | Show AdMob banner ads on secondary screens for free users        |
 
 ## Done (15)
 
