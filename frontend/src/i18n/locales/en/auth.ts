@@ -39,11 +39,7 @@ export const auth: Record<string, string> = {
   // Sign in / sign up screen
   'auth.tagline': 'Sign in to continue',
   'auth.continueWithGoogle': 'Continue with Google',
-  'auth.continueAsGuest': 'Continue as guest',
-  'auth.or': 'or',
   'auth.biometricHint': 'Or continue as {name} with {biometric}',
-  'auth.guestHint':
-    'Explore with a temporary account. No Google sign-in needed.',
   'auth.signInHint':
     'New here? Your account is created automatically, no password needed.',
   'auth.a11y.signInWithBiometric': 'Sign in with {biometric}',
@@ -59,8 +55,6 @@ export const auth: Record<string, string> = {
   'auth.sessionError.message':
     'Could not obtain authentication token from Clerk. Please try again.',
   'auth.googleSignIn.title': 'Google Sign-In',
-  'auth.guestName': 'Guest',
-  'auth.guestAccess.title': 'Guest access',
   'auth.unavailable.title': 'Unavailable',
   'auth.noSavedAccount.title': 'No Saved Account',
   'auth.noSavedAccount.message':
@@ -88,8 +82,4 @@ export const auth: Record<string, string> = {
     'Could not reach Monevo. Check your connection and try again.',
   'auth.errors.missingToken': 'Missing Clerk session token.',
   'auth.errors.noAccessToken': 'The server did not return an access token.',
-  'auth.errors.guestDisabled': 'Guest access is turned off for this build.',
-  'auth.errors.guestStart':
-    'Could not start a guest session. Please try again.',
-  'auth.errors.noGuestSession': 'The server did not return a guest session.',
 };
