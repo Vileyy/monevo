@@ -25,8 +25,6 @@ import { openLegalPage } from '@/lib/legal-links';
 import { useTranslation } from '@/i18n';
 import { authStyles } from '@/features/auth/styles/auth.styles';
 import { GoogleButton } from './GoogleButton';
-import { GuestButton } from './GuestButton';
-import { createGuestSession, GUEST_LOGIN_ENABLED } from '../utils/guest';
 import {
   buildMissingProfileUpdate,
   extractClerkErrorMessage,
@@ -58,7 +56,6 @@ export function AuthScreen() {
   const { user: clerkUser, isLoaded: isUserLoaded } = useUser();
 
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
-  const [isGuestLoading, setIsGuestLoading] = useState(false);
   const [isBiometricLoading, setIsBiometricLoading] = useState(false);
   const [isRestoringSession, setIsRestoringSession] = useState(false);
   const [savedBiometricUser, setSavedBiometricUser] = useState<{
@@ -236,34 +233,6 @@ export function AuthScreen() {
     }
   };
 
-  const handleGuestLogin = async () => {
-    if (isGuestLoading || isGoogleLoading || isBiometricLoading) return;
-
-    hapticFeedback.light();
-    setIsGuestLoading(true);
-    try {
-      const session = await createGuestSession();
-      loginStore(
-        {
-          id: session.user.id,
-          email: session.user.email,
-          name: session.user.name || t('auth.guestName'),
-        },
-        session.accessToken,
-      );
-      hapticFeedback.success();
-      router.replace('/(tabs)');
-    } catch (err) {
-      hapticFeedback.error();
-      Alert.alert(
-        t('auth.guestAccess.title'),
-        err instanceof Error ? err.message : t('auth.errors.guestStart'),
-      );
-    } finally {
-      setIsGuestLoading(false);
-    }
-  };
-
   const handleOpenLegalPage = async (
     page: 'privacy' | 'terms' | 'account-deletion',
   ) => {
@@ -338,10 +307,7 @@ export function AuthScreen() {
                   onPress={() => void handleGoogleLogin()}
                   isLoading={isGoogleLoading}
                   disabled={
-                    isGoogleLoading ||
-                    isGuestLoading ||
-                    isBiometricLoading ||
-                    isRestoringSession
+                    isGoogleLoading || isBiometricLoading || isRestoringSession
                   }
                 />
               </View>
@@ -387,26 +353,6 @@ export function AuthScreen() {
                   biometric: biometricLabel,
                 })}
               </Text>
-            )}
-
-            {GUEST_LOGIN_ENABLED && (
-              <>
-                <View style={authStyles.dividerRow}>
-                  <View style={authStyles.dividerLine} />
-                  <Text style={authStyles.dividerText}>{t('auth.or')}</Text>
-                  <View style={authStyles.dividerLine} />
-                </View>
-
-                <GuestButton
-                  onPress={() => void handleGuestLogin()}
-                  isLoading={isGuestLoading}
-                  disabled={
-                    isGoogleLoading || isBiometricLoading || isRestoringSession
-                  }
-                />
-
-                <Text style={authStyles.guestHint}>{t('auth.guestHint')}</Text>
-              </>
             )}
 
             <Text style={authStyles.signInHint}>{t('auth.signInHint')}</Text>

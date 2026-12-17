@@ -270,7 +270,7 @@ export function FloatingTabBar({
               true,
               colors.textInverse,
               24,
-            )}{' '}
+            )}
           </Pressable>
         </View>
       )}

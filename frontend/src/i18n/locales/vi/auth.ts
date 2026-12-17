@@ -39,11 +39,7 @@ export const auth: Record<string, string> = {
   // Sign in / sign up screen
   'auth.tagline': 'Đăng nhập để tiếp tục',
   'auth.continueWithGoogle': 'Tiếp tục với Google',
-  'auth.continueAsGuest': 'Tiếp tục với tư cách khách',
-  'auth.or': 'hoặc',
   'auth.biometricHint': 'Hoặc tiếp tục với {name} bằng {biometric}',
-  'auth.guestHint':
-    'Khám phá với tài khoản tạm thời. Không cần đăng nhập Google.',
   'auth.signInHint':
     'Lần đầu đến đây? Tài khoản của bạn được tạo tự động, không cần mật khẩu.',
   'auth.a11y.signInWithBiometric': 'Đăng nhập bằng {biometric}',
@@ -59,8 +55,6 @@ export const auth: Record<string, string> = {
   'auth.sessionError.message':
     'Không thể lấy mã xác thực từ Clerk. Vui lòng thử lại.',
   'auth.googleSignIn.title': 'Đăng nhập Google',
-  'auth.guestName': 'Khách',
-  'auth.guestAccess.title': 'Truy cập khách',
   'auth.unavailable.title': 'Không khả dụng',
   'auth.noSavedAccount.title': 'Chưa có tài khoản đã lưu',
   'auth.noSavedAccount.message':
@@ -88,7 +82,4 @@ export const auth: Record<string, string> = {
     'Không thể kết nối tới Monevo. Kiểm tra kết nối và thử lại.',
   'auth.errors.missingToken': 'Thiếu mã phiên đăng nhập Clerk.',
   'auth.errors.noAccessToken': 'Máy chủ không trả về mã truy cập.',
-  'auth.errors.guestDisabled': 'Bản dựng này đã tắt truy cập khách.',
-  'auth.errors.guestStart': 'Không thể bắt đầu phiên khách. Vui lòng thử lại.',
-  'auth.errors.noGuestSession': 'Máy chủ không trả về phiên khách.',
 };
