@@ -44,6 +44,7 @@ export type TransactionMinAggregateOutputType = {
   categoryId: string | null
   userId: string | null
   clientId: string | null
+  receiptKey: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -58,6 +59,7 @@ export type TransactionMaxAggregateOutputType = {
   categoryId: string | null
   userId: string | null
   clientId: string | null
+  receiptKey: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -72,6 +74,7 @@ export type TransactionCountAggregateOutputType = {
   categoryId: number
   userId: number
   clientId: number
+  receiptKey: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -96,6 +99,7 @@ export type TransactionMinAggregateInputType = {
   categoryId?: true
   userId?: true
   clientId?: true
+  receiptKey?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -110,6 +114,7 @@ export type TransactionMaxAggregateInputType = {
   categoryId?: true
   userId?: true
   clientId?: true
+  receiptKey?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -124,6 +129,7 @@ export type TransactionCountAggregateInputType = {
   categoryId?: true
   userId?: true
   clientId?: true
+  receiptKey?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -225,6 +231,7 @@ export type TransactionGroupByOutputType = {
   categoryId: string
   userId: string
   clientId: string | null
+  receiptKey: string | null
   createdAt: Date
   updatedAt: Date
   _count: TransactionCountAggregateOutputType | null
@@ -262,6 +269,7 @@ export type TransactionWhereInput = {
   categoryId?: Prisma.StringFilter<"Transaction"> | string
   userId?: Prisma.StringFilter<"Transaction"> | string
   clientId?: Prisma.StringNullableFilter<"Transaction"> | string | null
+  receiptKey?: Prisma.StringNullableFilter<"Transaction"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Transaction"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Transaction"> | Date | string
   wallet?: Prisma.XOR<Prisma.WalletScalarRelationFilter, Prisma.WalletWhereInput>
@@ -279,6 +287,7 @@ export type TransactionOrderByWithRelationInput = {
   categoryId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   clientId?: Prisma.SortOrderInput | Prisma.SortOrder
+  receiptKey?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   wallet?: Prisma.WalletOrderByWithRelationInput
@@ -300,6 +309,7 @@ export type TransactionWhereUniqueInput = Prisma.AtLeast<{
   categoryId?: Prisma.StringFilter<"Transaction"> | string
   userId?: Prisma.StringFilter<"Transaction"> | string
   clientId?: Prisma.StringNullableFilter<"Transaction"> | string | null
+  receiptKey?: Prisma.StringNullableFilter<"Transaction"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Transaction"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Transaction"> | Date | string
   wallet?: Prisma.XOR<Prisma.WalletScalarRelationFilter, Prisma.WalletWhereInput>
@@ -317,6 +327,7 @@ export type TransactionOrderByWithAggregationInput = {
   categoryId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   clientId?: Prisma.SortOrderInput | Prisma.SortOrder
+  receiptKey?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.TransactionCountOrderByAggregateInput
@@ -339,6 +350,7 @@ export type TransactionScalarWhereWithAggregatesInput = {
   categoryId?: Prisma.StringWithAggregatesFilter<"Transaction"> | string
   userId?: Prisma.StringWithAggregatesFilter<"Transaction"> | string
   clientId?: Prisma.StringNullableWithAggregatesFilter<"Transaction"> | string | null
+  receiptKey?: Prisma.StringNullableWithAggregatesFilter<"Transaction"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Transaction"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Transaction"> | Date | string
 }
@@ -350,6 +362,7 @@ export type TransactionCreateInput = {
   note?: string | null
   date?: Date | string
   clientId?: string | null
+  receiptKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   wallet: Prisma.WalletCreateNestedOneWithoutTransactionsInput
@@ -367,6 +380,7 @@ export type TransactionUncheckedCreateInput = {
   categoryId: string
   userId: string
   clientId?: string | null
+  receiptKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -378,6 +392,7 @@ export type TransactionUpdateInput = {
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   wallet?: Prisma.WalletUpdateOneRequiredWithoutTransactionsNestedInput
@@ -395,6 +410,7 @@ export type TransactionUncheckedUpdateInput = {
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -409,6 +425,7 @@ export type TransactionCreateManyInput = {
   categoryId: string
   userId: string
   clientId?: string | null
+  receiptKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -420,6 +437,7 @@ export type TransactionUpdateManyMutationInput = {
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -434,6 +452,7 @@ export type TransactionUncheckedUpdateManyInput = {
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -463,6 +482,7 @@ export type TransactionCountOrderByAggregateInput = {
   categoryId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   clientId?: Prisma.SortOrder
+  receiptKey?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -481,6 +501,7 @@ export type TransactionMaxOrderByAggregateInput = {
   categoryId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   clientId?: Prisma.SortOrder
+  receiptKey?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -495,6 +516,7 @@ export type TransactionMinOrderByAggregateInput = {
   categoryId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   clientId?: Prisma.SortOrder
+  receiptKey?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -636,6 +658,7 @@ export type TransactionCreateWithoutUserInput = {
   note?: string | null
   date?: Date | string
   clientId?: string | null
+  receiptKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   wallet: Prisma.WalletCreateNestedOneWithoutTransactionsInput
@@ -651,6 +674,7 @@ export type TransactionUncheckedCreateWithoutUserInput = {
   walletId: string
   categoryId: string
   clientId?: string | null
+  receiptKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -694,6 +718,7 @@ export type TransactionScalarWhereInput = {
   categoryId?: Prisma.StringFilter<"Transaction"> | string
   userId?: Prisma.StringFilter<"Transaction"> | string
   clientId?: Prisma.StringNullableFilter<"Transaction"> | string | null
+  receiptKey?: Prisma.StringNullableFilter<"Transaction"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Transaction"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Transaction"> | Date | string
 }
@@ -705,6 +730,7 @@ export type TransactionCreateWithoutWalletInput = {
   note?: string | null
   date?: Date | string
   clientId?: string | null
+  receiptKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   category: Prisma.CategoryCreateNestedOneWithoutTransactionsInput
@@ -720,6 +746,7 @@ export type TransactionUncheckedCreateWithoutWalletInput = {
   categoryId: string
   userId: string
   clientId?: string | null
+  receiptKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -757,6 +784,7 @@ export type TransactionCreateWithoutCategoryInput = {
   note?: string | null
   date?: Date | string
   clientId?: string | null
+  receiptKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   wallet: Prisma.WalletCreateNestedOneWithoutTransactionsInput
@@ -772,6 +800,7 @@ export type TransactionUncheckedCreateWithoutCategoryInput = {
   walletId: string
   userId: string
   clientId?: string | null
+  receiptKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -811,6 +840,7 @@ export type TransactionCreateManyUserInput = {
   walletId: string
   categoryId: string
   clientId?: string | null
+  receiptKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -822,6 +852,7 @@ export type TransactionUpdateWithoutUserInput = {
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   wallet?: Prisma.WalletUpdateOneRequiredWithoutTransactionsNestedInput
@@ -837,6 +868,7 @@ export type TransactionUncheckedUpdateWithoutUserInput = {
   walletId?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -850,6 +882,7 @@ export type TransactionUncheckedUpdateManyWithoutUserInput = {
   walletId?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -863,6 +896,7 @@ export type TransactionCreateManyWalletInput = {
   categoryId: string
   userId: string
   clientId?: string | null
+  receiptKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -874,6 +908,7 @@ export type TransactionUpdateWithoutWalletInput = {
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   category?: Prisma.CategoryUpdateOneRequiredWithoutTransactionsNestedInput
@@ -889,6 +924,7 @@ export type TransactionUncheckedUpdateWithoutWalletInput = {
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -902,6 +938,7 @@ export type TransactionUncheckedUpdateManyWithoutWalletInput = {
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -915,6 +952,7 @@ export type TransactionCreateManyCategoryInput = {
   walletId: string
   userId: string
   clientId?: string | null
+  receiptKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -926,6 +964,7 @@ export type TransactionUpdateWithoutCategoryInput = {
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   wallet?: Prisma.WalletUpdateOneRequiredWithoutTransactionsNestedInput
@@ -941,6 +980,7 @@ export type TransactionUncheckedUpdateWithoutCategoryInput = {
   walletId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -954,6 +994,7 @@ export type TransactionUncheckedUpdateManyWithoutCategoryInput = {
   walletId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -970,6 +1011,7 @@ export type TransactionSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   categoryId?: boolean
   userId?: boolean
   clientId?: boolean
+  receiptKey?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   wallet?: boolean | Prisma.WalletDefaultArgs<ExtArgs>
@@ -987,6 +1029,7 @@ export type TransactionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   categoryId?: boolean
   userId?: boolean
   clientId?: boolean
+  receiptKey?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   wallet?: boolean | Prisma.WalletDefaultArgs<ExtArgs>
@@ -1004,6 +1047,7 @@ export type TransactionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   categoryId?: boolean
   userId?: boolean
   clientId?: boolean
+  receiptKey?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   wallet?: boolean | Prisma.WalletDefaultArgs<ExtArgs>
@@ -1021,11 +1065,12 @@ export type TransactionSelectScalar = {
   categoryId?: boolean
   userId?: boolean
   clientId?: boolean
+  receiptKey?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type TransactionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "amount" | "type" | "note" | "date" | "walletId" | "categoryId" | "userId" | "clientId" | "createdAt" | "updatedAt", ExtArgs["result"]["transaction"]>
+export type TransactionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "amount" | "type" | "note" | "date" | "walletId" | "categoryId" | "userId" | "clientId" | "receiptKey" | "createdAt" | "updatedAt", ExtArgs["result"]["transaction"]>
 export type TransactionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   wallet?: boolean | Prisma.WalletDefaultArgs<ExtArgs>
   category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
@@ -1059,6 +1104,7 @@ export type $TransactionPayload<ExtArgs extends runtime.Types.Extensions.Interna
     categoryId: string
     userId: string
     clientId: string | null
+    receiptKey: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["transaction"]>
@@ -1496,6 +1542,7 @@ export interface TransactionFieldRefs {
   readonly categoryId: Prisma.FieldRef<"Transaction", 'String'>
   readonly userId: Prisma.FieldRef<"Transaction", 'String'>
   readonly clientId: Prisma.FieldRef<"Transaction", 'String'>
+  readonly receiptKey: Prisma.FieldRef<"Transaction", 'String'>
   readonly createdAt: Prisma.FieldRef<"Transaction", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Transaction", 'DateTime'>
 }

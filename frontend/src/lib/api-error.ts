@@ -11,6 +11,8 @@ const CODE_TRANSLATION_KEYS: Record<string, string> = {
   WALLET_NOT_FOUND: 'api.errors.walletNotFound',
   CATEGORY_NOT_FOUND: 'api.errors.categoryNotFound',
   TRANSACTION_NOT_FOUND: 'api.errors.transactionNotFound',
+  RECEIPT_INVALID: 'api.errors.receiptInvalid',
+  RECEIPT_NOT_FOUND: 'api.errors.receiptNotFound',
   REMINDER_NOT_FOUND: 'api.errors.reminderNotFound',
   BUDGET_NOT_FOUND: 'api.errors.budgetNotFound',
   USER_NOT_FOUND: 'api.errors.userNotFound',

@@ -511,7 +511,7 @@
           <p class="lede">This policy explains what Monevo collects, why we need it, who
         processes it, and how you can delete it — in plain language.</p>
           <p class="meta">
-            <span>Last updated 25 October 2026</span>
+            <span>Last updated 18 December 2026</span>
             <span>Applies to the Monevo app and API</span>
           </p>
         </header>
@@ -522,7 +522,7 @@
           </div>
           <div class="glance-item">
             <span class="glance-label">What we never collect</span>
-            <p class="glance-text">Bank credentials, card numbers, contacts, photos or advertising IDs.</p>
+            <p class="glance-text">Bank credentials, card numbers, contacts, or advertising IDs.</p>
           </div>
           <div class="glance-item">
             <span class="glance-label">Who processes it</span>
@@ -598,6 +598,15 @@
           card numbers, and we do not move money.
         </p>
 
+        <h3>Receipt photos you attach (optional)</h3>
+        <p>
+          You can attach one photo from your camera or photo library to a
+          transaction. The image is uploaded over HTTPS, stored privately on our
+          server, and shown only to you when you are signed in. We do not analyse
+          receipt images, use them for advertising, or share them. The photo is
+          deleted when you delete the transaction or your account.
+        </p>
+
         <h3>Bank notifications (optional, Android only)</h3>
         <p>
           Bank notification sync is off until you turn it on and grant the
@@ -669,9 +678,10 @@
 
         <div class="notice">
           <p>
-            We do not collect precise location, contacts, photos, microphone,
-            health data or advertising identifiers. We do not use advertising
-            SDKs and we do not sell personal data.
+            We do not collect precise location, contacts, microphone, health
+            data or advertising identifiers, and we do not access your photos
+            except the receipt images you choose to attach. We do not use
+            advertising SDKs and we do not sell personal data.
           </p>
         </div>
         </section>
@@ -683,6 +693,10 @@
           <ul>
           <li>To create and secure your account and sign you in.</li>
           <li>To store and display the financial records you enter.</li>
+          <li>
+            To store and display the receipt photos you choose to attach to a
+            transaction.
+          </li>
           <li>To schedule bill reminder notifications you enable.</li>
           <li>
             To detect transactions from the bank notifications you choose to
@@ -821,6 +835,13 @@
               <tr>
                 <td>Account and financial records</td>
                 <td>While your account exists. Deleted when you delete your account.</td>
+              </tr>
+              <tr>
+                <td>Receipt photos you attach</td>
+                <td>
+                  While the transaction exists. Deleted when you delete the
+                  transaction or your account.
+                </td>
               </tr>
               <tr>
                 <td>Raw bank notification text</td>

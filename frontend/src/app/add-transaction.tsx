@@ -13,6 +13,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { Image } from 'expo-image';
+import * as ImagePicker from 'expo-image-picker';
 import { useWalletStore } from '@/store/wallet.store';
 import { Category, useCategoryStore } from '@/store/category.store';
 import { useTransactionStore } from '@/store/transaction.store';
@@ -46,6 +48,11 @@ import {
   resolveCategoryId,
   selectCreatedCategory,
 } from '@/features/transactions/utils/quick-transaction';
+import {
+  buildReceiptUploadFile,
+  isReceiptTooLarge,
+  type PickedReceipt,
+} from '@/features/transactions/utils/receipt-image';
 
 export default function AddTransactionScreen() {
   const router = useRouter();
@@ -58,7 +65,8 @@ export default function AddTransactionScreen() {
     createWallet,
   } = useWalletStore();
   const { categories, fetchCategories } = useCategoryStore();
-  const { createTransaction, fetchTransactions } = useTransactionStore();
+  const { createTransaction, fetchTransactions, attachReceipt } =
+    useTransactionStore();
   const { budgets, fetchBudgets } = useBudgetStore();
 
   const [type, setType] = useState<'EXPENSE' | 'INCOME'>('EXPENSE');
@@ -68,6 +76,7 @@ export default function AddTransactionScreen() {
   const [categoryId, setCategoryId] = useState<string | null>(null);
   const [showCategorySelector, setShowCategorySelector] = useState(false);
   const [showWalletSelector, setShowWalletSelector] = useState(false);
+  const [receipt, setReceipt] = useState<PickedReceipt | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const didSeed = useRef(false);
   const scrollRef = useRef<ScrollView>(null);
@@ -158,11 +167,81 @@ export default function AddTransactionScreen() {
     }
   };
 
+  const acceptReceipt = (asset: ImagePicker.ImagePickerAsset) => {
+    if (isReceiptTooLarge(asset)) {
+      hapticFeedback.warning();
+      Alert.alert(
+        t('transactions.add.receiptTooLargeTitle'),
+        t('transactions.add.receiptTooLargeMessage'),
+      );
+      return;
+    }
+    hapticFeedback.light();
+    setReceipt({
+      uri: asset.uri,
+      fileName: asset.fileName,
+      mimeType: asset.mimeType,
+      fileSize: asset.fileSize,
+    });
+  };
+
+  const pickReceiptFromCamera = async () => {
+    const permission = await ImagePicker.requestCameraPermissionsAsync();
+    if (!permission.granted) {
+      Alert.alert(
+        t('transactions.add.receiptPermissionTitle'),
+        t('transactions.add.receiptPermissionCamera'),
+      );
+      return;
+    }
+    const result = await ImagePicker.launchCameraAsync({
+      mediaTypes: ['images'],
+      quality: 0.6,
+    });
+    if (!result.canceled && result.assets[0]) acceptReceipt(result.assets[0]);
+  };
+
+  const pickReceiptFromLibrary = async () => {
+    // Android's system photo picker needs no storage permission; asking for
+    // one would fail on devices where we intentionally block that permission.
+    if (Platform.OS === 'ios') {
+      const permission =
+        await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!permission.granted) {
+        Alert.alert(
+          t('transactions.add.receiptPermissionTitle'),
+          t('transactions.add.receiptPermissionLibrary'),
+        );
+        return;
+      }
+    }
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      quality: 0.6,
+    });
+    if (!result.canceled && result.assets[0]) acceptReceipt(result.assets[0]);
+  };
+
+  const openReceiptChooser = () => {
+    hapticFeedback.light();
+    Alert.alert(t('transactions.add.receiptSourceTitle'), undefined, [
+      {
+        text: t('transactions.add.receiptCamera'),
+        onPress: () => void pickReceiptFromCamera(),
+      },
+      {
+        text: t('transactions.add.receiptLibrary'),
+        onPress: () => void pickReceiptFromLibrary(),
+      },
+      { text: t('common.cancel'), style: 'cancel' },
+    ]);
+  };
+
   const executeSave = async (amountToSave: number) => {
     stopDictation();
     setIsSubmitting(true);
     try {
-      await createTransaction({
+      const created = await createTransaction({
         amount: amountToSave,
         type,
         note: note.trim() || undefined,
@@ -170,13 +249,34 @@ export default function AddTransactionScreen() {
         categoryId: selectedCategoryId!,
       });
 
+      let receiptFailed = false;
+      if (receipt) {
+        if (created.pending) {
+          // Offline queue stores only the fields; tell the user the photo wasn't kept.
+          receiptFailed = true;
+        } else {
+          try {
+            await attachReceipt(created.id, buildReceiptUploadFile(receipt));
+          } catch {
+            receiptFailed = true;
+          }
+        }
+      }
+
       hapticFeedback.success();
       captureEvent('transaction_created', {
         type,
         category: selectedCategory?.name ?? null,
         has_note: note.trim().length > 0,
+        has_receipt: Boolean(receipt),
       });
       await Promise.all([fetchWallets(), fetchTransactions(), fetchBudgets()]);
+      if (receiptFailed) {
+        Alert.alert(
+          t('transactions.add.receiptFailedTitle'),
+          t('transactions.add.receiptFailedMessage'),
+        );
+      }
       router.back();
     } catch (error) {
       hapticFeedback.error();
@@ -460,7 +560,73 @@ export default function AddTransactionScreen() {
             />
           </View>
 
-          {/* 5. Save Button */}
+          {/* 5. Optional Receipt Photo */}
+          <View style={styles.receiptSection}>
+            <Text style={styles.receiptLabel}>
+              {t('transactions.add.receiptLabel')}
+            </Text>
+            {receipt ? (
+              <View style={styles.receiptCard}>
+                <Image
+                  source={{ uri: receipt.uri }}
+                  style={styles.receiptThumb}
+                  contentFit="cover"
+                  transition={150}
+                />
+                <View style={styles.receiptInfo}>
+                  <Text style={styles.receiptStatus} numberOfLines={1}>
+                    {t('transactions.add.receiptSelected')}
+                  </Text>
+                  <View style={styles.receiptActions}>
+                    <Pressable
+                      onPress={openReceiptChooser}
+                      hitSlop={8}
+                      accessibilityRole="button"
+                      accessibilityLabel={t('transactions.add.receiptChange')}
+                    >
+                      <Text style={styles.receiptActionText}>
+                        {t('transactions.add.receiptChange')}
+                      </Text>
+                    </Pressable>
+                    <Pressable
+                      onPress={() => {
+                        hapticFeedback.light();
+                        setReceipt(null);
+                      }}
+                      hitSlop={8}
+                      accessibilityRole="button"
+                      accessibilityLabel={t('transactions.add.receiptRemove')}
+                    >
+                      <Text style={styles.receiptRemoveText}>
+                        {t('transactions.add.receiptRemove')}
+                      </Text>
+                    </Pressable>
+                  </View>
+                </View>
+              </View>
+            ) : (
+              <Pressable
+                onPress={openReceiptChooser}
+                style={({ pressed }) => [
+                  styles.receiptPicker,
+                  pressed && styles.formRowPressed,
+                ]}
+                accessibilityRole="button"
+                accessibilityLabel={t('transactions.add.receiptAdd')}
+              >
+                <Ionicons
+                  name="camera-outline"
+                  size={22}
+                  color={colors.primary}
+                />
+                <Text style={styles.receiptPickerText}>
+                  {t('transactions.add.receiptAdd')}
+                </Text>
+              </Pressable>
+            )}
+          </View>
+
+          {/* 6. Save Button */}
           <Button
             title={t('transactions.add.save')}
             onPress={handleSave}
@@ -589,6 +755,71 @@ const styles = StyleSheet.create({
   },
   noteSection: {
     marginBottom: spacing.base,
+  },
+  receiptSection: {
+    marginBottom: spacing.base,
+  },
+  receiptLabel: {
+    ...typography.caption,
+    color: colors.textSecondary,
+    fontWeight: '600',
+    marginBottom: spacing.xs,
+  },
+  receiptPicker: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.sm,
+    minHeight: 56,
+    borderRadius: radius.xl,
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  receiptPickerText: {
+    ...typography.subhead,
+    color: colors.text,
+    fontWeight: '600',
+  },
+  receiptCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: spacing.sm,
+    borderRadius: radius.xl,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+    gap: spacing.md,
+  },
+  receiptThumb: {
+    width: 64,
+    height: 64,
+    borderRadius: radius.lg,
+    backgroundColor: colors.surfaceSecondary,
+  },
+  receiptInfo: {
+    flex: 1,
+  },
+  receiptStatus: {
+    ...typography.subhead,
+    color: colors.text,
+    fontWeight: '600',
+  },
+  receiptActions: {
+    flexDirection: 'row',
+    gap: spacing.base,
+    marginTop: spacing.xs,
+  },
+  receiptActionText: {
+    ...typography.caption,
+    color: colors.primary,
+    fontWeight: '700',
+  },
+  receiptRemoveText: {
+    ...typography.caption,
+    color: colors.danger,
+    fontWeight: '700',
   },
   micButton: {
     padding: spacing.xs,

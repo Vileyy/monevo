@@ -71,8 +71,9 @@ describe('GuestCleanupService.sweep', () => {
 describe('UsersService.deleteExpiredGuests', () => {
   it('scopes deletion to old guest emails', async () => {
     const deleteMany = jest.fn().mockResolvedValue({ count: 2 });
+    const findMany = jest.fn().mockResolvedValue([{ id: 'g1' }, { id: 'g2' }]);
     const service = new UsersService(
-      { user: { deleteMany } } as never,
+      { user: { deleteMany, findMany } } as never,
       configWith(undefined),
     );
     const now = new Date('2026-12-01T00:00:00.000Z');

@@ -65,6 +65,18 @@ describe('legal content', () => {
     );
   });
 
+  it('describes optional receipt photos in both languages and stops denying them', () => {
+    const en = renderPrivacyPolicy(OPTIONS);
+    expect(en).toContain('Receipt photos you attach');
+    expect(en).toContain('shown only to you');
+    expect(en).toContain('Deleted when you delete the');
+    expect(en).not.toContain('contacts, photos, microphone');
+
+    const vi = renderPrivacyPolicy({ ...OPTIONS, language: 'vi' });
+    expect(vi).toContain('Ảnh hóa đơn bạn đính kèm');
+    expect(vi).not.toContain('danh bạ, ảnh, micro');
+  });
+
   it('covers the Google API Services Limited Use requirements', () => {
     const html = renderPrivacyPolicy(OPTIONS);
 

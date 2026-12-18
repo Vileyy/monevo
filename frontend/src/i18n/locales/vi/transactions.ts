@@ -50,6 +50,9 @@ export const transactions: Record<string, string> = {
   'transactions.detail.deleteMessage':
     'Bạn có chắc muốn xóa giao dịch này? Số dư ví của bạn sẽ được điều chỉnh tương ứng.',
   'transactions.detail.deleteButton': 'Xóa giao dịch',
+  'transactions.detail.receiptLabel': 'Ảnh hóa đơn',
+  'transactions.detail.receiptA11y': 'Xem ảnh hóa đơn',
+  'transactions.detail.receiptClose': 'Đóng ảnh hóa đơn',
 
   // Add screen
   'transactions.add.title': 'Thêm giao dịch',
@@ -65,6 +68,25 @@ export const transactions: Record<string, string> = {
   'transactions.add.thisCategory': 'danh mục này',
   'transactions.add.a11yCategory': 'Danh mục: {name}',
   'transactions.add.a11yWallet': 'Ví: {name}',
+  'transactions.add.receiptLabel': 'Ảnh hóa đơn (không bắt buộc)',
+  'transactions.add.receiptAdd': 'Thêm ảnh hóa đơn',
+  'transactions.add.receiptSourceTitle': 'Thêm ảnh hóa đơn',
+  'transactions.add.receiptCamera': 'Chụp ảnh',
+  'transactions.add.receiptLibrary': 'Chọn từ thư viện',
+  'transactions.add.receiptChange': 'Đổi ảnh',
+  'transactions.add.receiptRemove': 'Xóa ảnh',
+  'transactions.add.receiptSelected': 'Đã đính kèm ảnh hóa đơn',
+  'transactions.add.receiptTooLargeTitle': 'Ảnh quá lớn',
+  'transactions.add.receiptTooLargeMessage':
+    'Hãy chọn ảnh hóa đơn nhỏ hơn 5 MB.',
+  'transactions.add.receiptPermissionTitle': 'Cần quyền truy cập',
+  'transactions.add.receiptPermissionCamera':
+    'Monevo cần quyền camera để chụp ảnh hóa đơn. Bạn bật lại quyền này trong phần Cài đặt của điện thoại.',
+  'transactions.add.receiptPermissionLibrary':
+    'Monevo cần quyền thư viện ảnh để đính kèm hóa đơn. Bạn bật lại quyền này trong phần Cài đặt của điện thoại.',
+  'transactions.add.receiptFailedTitle': 'Đã lưu giao dịch',
+  'transactions.add.receiptFailedMessage':
+    'Chưa tải được ảnh hóa đơn lên. Bạn có thể thêm lại sau.',
 
   // Note dictation
   'transactions.dictation.start': 'Nhập ghi chú bằng giọng nói',

@@ -10,6 +10,7 @@ import {
   getQueuedTransactions,
 } from '@/lib/offline/sync';
 import { loadCachedList, saveCachedList } from '@/lib/offline/store-cache';
+import type { ReceiptUploadFile } from '@/features/transactions/utils/receipt-image';
 import type {
   CreateTransactionBody,
   Paginated,
@@ -30,6 +31,8 @@ export type Transaction = {
   category?: { id: string; name: string; icon: string | null };
   /** True while the row only exists in the offline queue. */
   pending?: boolean;
+  /** Receipt image is stored server-side and fetched with the auth token. */
+  hasReceipt?: boolean;
   /** Idempotency key of the queued row (also the server's dedupe key). */
   clientId?: string;
   createdAt?: string;
@@ -71,6 +74,7 @@ type TransactionState = {
     payload: UpdateTransactionBody,
   ) => Promise<Transaction>;
   deleteTransaction: (id: string) => Promise<void>;
+  attachReceipt: (id: string, file: ReceiptUploadFile) => Promise<Transaction>;
 };
 
 let transactionsRequest: Promise<void> | null = null;
@@ -279,6 +283,30 @@ export const useTransactionStore = create<TransactionState>((set, get) => ({
     set({
       transactions: get().transactions.filter((t) => t.id !== id),
     });
+  },
+
+  attachReceipt: async (id, file) => {
+    const form = new FormData();
+    form.append('file', {
+      uri: file.uri,
+      name: file.name,
+      type: file.type,
+    } as unknown as Blob);
+    const response = await apiClient.post<Transaction>(
+      `/transactions/${id}/receipt`,
+      form,
+      {
+        headers: { 'Content-Type': 'multipart/form-data' },
+        // A phone photo on mobile data can outlast the default 10s budget.
+        timeout: 60000,
+      },
+    );
+    set({
+      transactions: get().transactions.map((t) =>
+        t.id === id ? response.data : t,
+      ),
+    });
+    return response.data;
   },
 
   // Drop cached rows and paging state so the next sign-in starts clean.

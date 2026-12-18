@@ -1,14 +1,14 @@
 +++
 id = "TODO-002"
 title = "Receipt photo attachments for transactions"
-status = "open"
+status = "wip"
 prio = "P5"
 bucket = "Architecture"
 area = "Transactions"
-agent = ""
-commit = ""
+agent = "Vileyy"
+commit = "WIP"
 created = "2026-12-06"
-updated = "2026-12-06"
+updated = "2026-12-18"
 +++
 # TODO-002 · Receipt photo attachments for transactions
 

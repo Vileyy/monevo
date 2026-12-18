@@ -74,6 +74,13 @@
       "expo-web-browser",
       "expo-localization",
       [
+        "expo-image-picker",
+        {
+          "photosPermission": "Monevo dùng thư viện ảnh để bạn đính kèm ảnh hóa đơn cho giao dịch.",
+          "cameraPermission": "Monevo dùng camera để bạn chụp ảnh hóa đơn cho giao dịch."
+        }
+      ],
+      [
         "expo-speech-recognition",
         {
           "microphonePermission": "Monevo cần micro để bạn nhập ghi chú bằng giọng nói.",

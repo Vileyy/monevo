@@ -6,6 +6,9 @@ export const api: Record<string, string> = {
   'api.errors.walletNotFound': 'That wallet no longer exists.',
   'api.errors.categoryNotFound': 'That category no longer exists.',
   'api.errors.transactionNotFound': 'That transaction no longer exists.',
+  'api.errors.receiptInvalid':
+    'That receipt photo is not valid. Use a JPEG, PNG or WebP image under 5 MB.',
+  'api.errors.receiptNotFound': 'This transaction has no receipt photo.',
   'api.errors.reminderNotFound': 'That reminder no longer exists.',
   'api.errors.budgetNotFound': 'That budget no longer exists.',
   'api.errors.userNotFound': 'That account could not be found.',

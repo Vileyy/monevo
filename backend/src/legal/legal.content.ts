@@ -43,7 +43,7 @@ export const DEFAULT_LEGAL_OPTIONS: Omit<
   operatorName: 'Doan Quoc Hieu',
   contactEmail: 'doanquochieu2104@gmail.com',
   country: 'Vietnam',
-  lastUpdated: '2026-10-25',
+  lastUpdated: '2026-12-18',
 };
 
 const PAGE_PATHS: Record<LegalPageKey, string> = {
@@ -1066,6 +1066,15 @@ export function renderPrivacyPolicy(options: LegalPageOptions): string {
           card numbers, and we do not move money.
         </p>
 
+        <h3>Receipt photos you attach (optional)</h3>
+        <p>
+          You can attach one photo from your camera or photo library to a
+          transaction. The image is uploaded over HTTPS, stored privately on our
+          server, and shown only to you when you are signed in. We do not analyse
+          receipt images, use them for advertising, or share them. The photo is
+          deleted when you delete the transaction or your account.
+        </p>
+
         <h3>Bank notifications (optional, Android only)</h3>
         <p>
           Bank notification sync is off until you turn it on and grant the
@@ -1137,9 +1146,10 @@ export function renderPrivacyPolicy(options: LegalPageOptions): string {
 
         <div class="notice">
           <p>
-            We do not collect precise location, contacts, photos, microphone,
-            health data or advertising identifiers. We do not use advertising
-            SDKs and we do not sell personal data.
+            We do not collect precise location, contacts, microphone, health
+            data or advertising identifiers, and we do not access your photos
+            except the receipt images you choose to attach. We do not use
+            advertising SDKs and we do not sell personal data.
           </p>
         </div>`,
     },
@@ -1150,6 +1160,10 @@ export function renderPrivacyPolicy(options: LegalPageOptions): string {
         <ul>
           <li>To create and secure your account and sign you in.</li>
           <li>To store and display the financial records you enter.</li>
+          <li>
+            To store and display the receipt photos you choose to attach to a
+            transaction.
+          </li>
           <li>To schedule bill reminder notifications you enable.</li>
           <li>
             To detect transactions from the bank notifications you choose to
@@ -1255,6 +1269,13 @@ export function renderPrivacyPolicy(options: LegalPageOptions): string {
               <tr>
                 <td>Account and financial records</td>
                 <td>While your account exists. Deleted when you delete your account.</td>
+              </tr>
+              <tr>
+                <td>Receipt photos you attach</td>
+                <td>
+                  While the transaction exists. Deleted when you delete the
+                  transaction or your account.
+                </td>
               </tr>
               <tr>
                 <td>Raw bank notification text</td>
@@ -1378,7 +1399,7 @@ export function renderPrivacyPolicy(options: LegalPageOptions): string {
         ],
         [
           'What we never collect',
-          'Bank credentials, card numbers, contacts, photos or advertising IDs.',
+          'Bank credentials, card numbers, contacts, or advertising IDs.',
         ],
         ['Who processes it', 'Clerk, Google, AWS, Expo, PostHog and Sentry.'],
         [
@@ -1658,7 +1679,7 @@ export function renderAccountDeletion(options: LegalPageOptions): string {
             authentication identifiers.
           </li>
           <li>All wallets and balances you created.</li>
-          <li>All transactions and notes.</li>
+          <li>All transactions, notes and attached receipt photos.</li>
           <li>All categories, budgets and bill reminders.</li>
           <li>Transactions saved from bank notifications, like any other row.</li>
           <li>
