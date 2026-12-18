@@ -12,3 +12,6 @@ dist
 # Local store screenshots (not shipped)
 frontend/store-assets/_src/
 frontend/store-assets/screenshot-*.png
+
+# Local receipt photos (backend dev)
+backend/data

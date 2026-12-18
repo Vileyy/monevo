@@ -10,6 +10,7 @@ import {
 } from '../common/api-error';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { guestRetentionCutoff } from './guest-retention';
+import { removeUserReceipts } from '../transactions/receipt-storage';
 import {
   GUEST_DISPLAY_NAME,
   STARTER_CATEGORIES,
@@ -93,13 +94,27 @@ export class UsersService {
     now: Date = new Date(),
   ): Promise<number> {
     const cutoff = guestRetentionCutoff(now, olderThanDays);
-
-    const { count } = await this.prisma.user.deleteMany({
-      where: {
-        email: { endsWith: `@${GUEST_EMAIL_DOMAIN}` },
-        createdAt: { lt: cutoff },
-      },
+    const where = {
+      email: { endsWith: `@${GUEST_EMAIL_DOMAIN}` },
+      createdAt: { lt: cutoff },
+    };
+    const expired = await this.prisma.user.findMany({
+      where,
+      select: { id: true },
     });
+
+    const { count } = await this.prisma.user.deleteMany({ where });
+    await Promise.all(
+      expired.map((guest) =>
+        removeUserReceipts(guest.id).catch((error: unknown) => {
+          const message =
+            error instanceof Error ? error.message : String(error);
+          this.logger.warn(
+            `Failed to remove receipts for guest ${guest.id}: ${message}`,
+          );
+        }),
+      ),
+    );
 
     return count;
   }
@@ -218,6 +233,14 @@ export class UsersService {
     // Every finance table uses onDelete: Cascade, so deleting the user
     // removes wallets, categories, transactions, budgets and reminders.
     await this.prisma.user.delete({ where: { id: userId } });
+
+    // Receipt photos live on disk outside Postgres; remove them with the account.
+    await removeUserReceipts(userId).catch((error: unknown) => {
+      const message = error instanceof Error ? error.message : String(error);
+      this.logger.warn(
+        `Failed to remove receipts for user ${userId}: ${message}`,
+      );
+    });
 
     return { deleted: true };
   }

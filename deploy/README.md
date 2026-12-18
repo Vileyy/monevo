@@ -68,6 +68,16 @@ download the JSON key, put it on EC2 at `deploy/secrets/play-service-account.jso
 then `docker compose -f deploy/docker-compose.yml up -d api`. Leave the variable
 empty to disable the lookup; failures fall back to the env values.
 
+### Receipt photos (TODO-002)
+
+Receipt images live in the `receipts_data` Docker volume (mounted at
+`/data/receipts`), while Postgres only stores the object key. The volume is
+**not** included in a `pg_dump` backup — snapshot it separately (for example
+`docker run --rm -v deploy_receipts_data:/data -v "$PWD":/backup alpine tar czf /backup/receipts.tgz -C /data .`)
+if you need to restore images. Images are served only through
+`GET /transactions/:id/receipt` with the owner's JWT; never expose the directory
+through Caddy.
+
 ## 4. Point the app at the API
 
 Set the HTTPS URL in the local env and in EAS:

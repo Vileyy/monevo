@@ -956,6 +956,7 @@ export const TransactionScalarFieldEnum = {
   categoryId: 'categoryId',
   userId: 'userId',
   clientId: 'clientId',
+  receiptKey: 'receiptKey',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

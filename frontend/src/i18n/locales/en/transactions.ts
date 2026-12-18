@@ -50,6 +50,9 @@ export const transactions: Record<string, string> = {
   'transactions.detail.deleteMessage':
     'Are you sure you want to delete this record? Your wallet balance will be adjusted accordingly.',
   'transactions.detail.deleteButton': 'Delete Transaction',
+  'transactions.detail.receiptLabel': 'Receipt',
+  'transactions.detail.receiptA11y': 'View receipt photo',
+  'transactions.detail.receiptClose': 'Close receipt photo',
 
   // Add screen
   'transactions.add.title': 'Add Transaction',
@@ -64,6 +67,25 @@ export const transactions: Record<string, string> = {
   'transactions.add.thisCategory': 'this category',
   'transactions.add.a11yCategory': 'Category: {name}',
   'transactions.add.a11yWallet': 'Wallet: {name}',
+  'transactions.add.receiptLabel': 'Receipt photo (optional)',
+  'transactions.add.receiptAdd': 'Add receipt photo',
+  'transactions.add.receiptSourceTitle': 'Add receipt photo',
+  'transactions.add.receiptCamera': 'Take a photo',
+  'transactions.add.receiptLibrary': 'Choose from library',
+  'transactions.add.receiptChange': 'Change photo',
+  'transactions.add.receiptRemove': 'Remove photo',
+  'transactions.add.receiptSelected': 'Receipt photo attached',
+  'transactions.add.receiptTooLargeTitle': 'Photo too large',
+  'transactions.add.receiptTooLargeMessage':
+    'Please choose a receipt photo smaller than 5 MB.',
+  'transactions.add.receiptPermissionTitle': 'Permission needed',
+  'transactions.add.receiptPermissionCamera':
+    'Monevo needs camera access to photograph your receipt. You can turn it on in your phone settings.',
+  'transactions.add.receiptPermissionLibrary':
+    'Monevo needs photo library access to attach your receipt. You can turn it on in your phone settings.',
+  'transactions.add.receiptFailedTitle': 'Transaction saved',
+  'transactions.add.receiptFailedMessage':
+    'The receipt photo could not be uploaded. You can add it again later.',
 
   // Note dictation
   'transactions.dictation.start': 'Dictate the note',

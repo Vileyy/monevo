@@ -89,8 +89,17 @@ export const TransactionItem = memo(function TransactionItem({
             </View>
           )}
         </View>
-        {(transaction.wallet?.name || transaction.note) && (
+        {(transaction.wallet?.name ||
+          transaction.note ||
+          transaction.hasReceipt) && (
           <View style={styles.metaRow}>
+            {transaction.hasReceipt && (
+              <Ionicons
+                name="image-outline"
+                size={12}
+                color={colors.textMuted}
+              />
+            )}
             {transaction.wallet?.name && (
               <Text style={styles.walletTag} numberOfLines={1}>
                 {transaction.wallet.name}

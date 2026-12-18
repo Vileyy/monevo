@@ -36,6 +36,13 @@ describe('TransactionsController', () => {
             findOne: jest.fn().mockResolvedValue({ id: 't1', amount: 100 }),
             update: jest.fn().mockResolvedValue({ id: 't1', amount: 120 }),
             remove: jest.fn().mockResolvedValue({ id: 't1' }),
+            attachReceipt: jest
+              .fn()
+              .mockResolvedValue({ id: 't1', hasReceipt: true }),
+            getReceipt: jest.fn().mockResolvedValue({
+              stream: Readable.from([Buffer.from('img')]),
+              mime: 'image/jpeg',
+            }),
             exportCsvStream: jest
               .fn()
               .mockReturnValue(Readable.from(['Date,Type\n'])),

@@ -72,6 +72,8 @@ model Transaction {
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   // Idempotency key for offline-queued rows, so a replay can never duplicate.
   clientId   String?
+  // Object key under RECEIPTS_DIR; null when the row has no photo.
+  receiptKey String?
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 

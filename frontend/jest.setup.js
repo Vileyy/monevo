@@ -1,4 +1,15 @@
 /* eslint-disable no-undef */
+jest.mock('expo-image', () => ({ Image: 'Image' }));
+
+jest.mock('expo-image-picker', () => ({
+  requestCameraPermissionsAsync: jest.fn().mockResolvedValue({ granted: true }),
+  requestMediaLibraryPermissionsAsync: jest
+    .fn()
+    .mockResolvedValue({ granted: true }),
+  launchCameraAsync: jest.fn().mockResolvedValue({ canceled: true }),
+  launchImageLibraryAsync: jest.fn().mockResolvedValue({ canceled: true }),
+}));
+
 jest.mock('expo-localization', () => ({
   getLocales: jest.fn(() => [
     { languageCode: 'en', languageTag: 'en-US', regionCode: 'US' },

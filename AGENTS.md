@@ -6,7 +6,7 @@ Operational source of truth for humans and agents. The root README (FastAPI / `a
 
 Personal finance app: Expo (Android-first) + NestJS API + PostgreSQL.
 
-Shipped: Google/Clerk sign-in (legacy email/password endpoints are disabled in production), wallets, transactions, budgets, bill reminders, insights, HTTPS API. Not yet: CSV export, receipt photos, offline sync, Play Store release.
+Shipped: Google/Clerk sign-in (legacy email/password endpoints are disabled in production), wallets, transactions, budgets, bill reminders, insights, CSV export, receipt photo attachments, HTTPS API. Not yet: offline sync, Play Store release.
 
 ## 2. Actual stack
 
@@ -238,13 +238,13 @@ AWS **trial** account: service stops when credits run out. Stop the instance to 
 ## 13. Next work (do not skip ahead)
 
 Shipped: email/password + Google/Clerk auth, transactions with search/filter/
-sort/pagination, budgets, bill reminders, insights, HTTPS API.
+sort/pagination, budgets, bill reminders, insights, CSV export, receipt photo
+attachments, HTTPS API.
 
-1. Export transaction data / reports (CSV / Excel).
-2. Receipt photo attachments for transactions.
-3. Offline caching & sync.
-4. Play Store internal testing / production release.
-5. Replace the temporary API domain with a real domain before public release.
+1. Excel export / reports.
+2. Offline caching & sync.
+3. Play Store internal testing / production release.
+4. Replace the temporary API domain with a real domain before public release.
 
 ## 14. Known mistakes — do not repeat
 
@@ -303,7 +303,8 @@ bun run --filter frontend android:aab --version-code 2 --version-name 1.0.1   # 
   production access can be requested. Plan that gate before any launch date.
 - Play Console forms: Privacy Policy `https://api.monevoapp.me/legal/privacy`, Terms
   `/legal/terms`, account deletion `/legal/account-deletion`, Data safety (email, name, financial
-  info; encrypted in transit), Content rating (Finance), target audience 18+, no ads, and the
+  info, photos or videos — optional receipt photos attached by the user; encrypted in transit),
+  Content rating (Finance), target audience 18+, no ads, and the
   **Financial features** declaration (personal finance management — not lending/transfer).
 
 ## 17. Roadmap / TODO workflow (`tasks/`)

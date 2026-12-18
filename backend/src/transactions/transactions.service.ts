@@ -21,6 +21,20 @@ import {
   badRequestWithCode,
   notFoundWithCode,
 } from '../common/api-error';
+import {
+  detectReceiptImage,
+  isValidReceiptKey,
+  MAX_RECEIPT_BYTES,
+  openReceiptImage,
+  receiptMimeType,
+  removeReceiptImage,
+  saveReceiptImage,
+} from './receipt-storage';
+
+export interface ReceiptUpload {
+  buffer: Buffer;
+  size: number;
+}
 
 /** Rows fetched per round-trip while streaming the export. */
 export const TRANSACTION_EXPORT_BATCH_SIZE = 500;
@@ -42,7 +56,7 @@ export class TransactionsService {
           category: { select: { id: true, name: true, icon: true } },
         },
       });
-      if (existing) return existing;
+      if (existing) return this.publicTransaction(existing);
     }
 
     // Verify wallet belongs to user
@@ -111,7 +125,7 @@ export class TransactionsService {
         },
       });
 
-      return transaction;
+      return this.publicTransaction(transaction);
     });
   }
 
@@ -137,12 +151,12 @@ export class TransactionsService {
       ]);
       const totalPages = Math.ceil(total / limit);
       return {
-        data,
+        data: data.map((row) => this.publicTransaction(row)),
         meta: { page, limit, total, totalPages, hasMore: page < totalPages },
       };
     }
 
-    return this.prisma.transaction.findMany({
+    const rows = await this.prisma.transaction.findMany({
       where,
       orderBy,
       include: {
@@ -150,6 +164,7 @@ export class TransactionsService {
         category: { select: { id: true, name: true, icon: true } },
       },
     });
+    return rows.map((row) => this.publicTransaction(row));
   }
 
   async getSummary(userId: string, queryDto: QueryTransactionDto) {
@@ -270,7 +285,88 @@ export class TransactionsService {
       );
     }
 
-    return transaction;
+    return this.publicTransaction(transaction);
+  }
+
+  async attachReceipt(userId: string, id: string, file?: ReceiptUpload) {
+    if (!file?.buffer?.length) {
+      throw badRequestWithCode(
+        API_ERROR_CODES.RECEIPT_INVALID,
+        'Receipt image is required',
+      );
+    }
+    if (
+      file.size > MAX_RECEIPT_BYTES ||
+      file.buffer.length > MAX_RECEIPT_BYTES
+    ) {
+      throw badRequestWithCode(
+        API_ERROR_CODES.RECEIPT_INVALID,
+        'Receipt image must be 5 MB or smaller',
+      );
+    }
+    const imageType = detectReceiptImage(file.buffer);
+    if (!imageType) {
+      throw badRequestWithCode(
+        API_ERROR_CODES.RECEIPT_INVALID,
+        'Receipt must be a JPEG, PNG or WebP image',
+      );
+    }
+
+    const transaction = await this.prisma.transaction.findUnique({
+      where: { id },
+    });
+    if (!transaction || transaction.userId !== userId) {
+      throw notFoundWithCode(
+        API_ERROR_CODES.TRANSACTION_NOT_FOUND,
+        `Transaction with ID "${id}" not found`,
+      );
+    }
+
+    const newKey = await saveReceiptImage(userId, file.buffer, imageType);
+    const updated = await this.prisma.transaction
+      .update({ where: { id }, data: { receiptKey: newKey } })
+      .catch(async (error: unknown) => {
+        await removeReceiptImage(newKey).catch(() => undefined);
+        throw error;
+      });
+
+    // Replacing keeps at most one image per transaction.
+    if (transaction.receiptKey && transaction.receiptKey !== newKey) {
+      await removeReceiptImage(transaction.receiptKey).catch(() => undefined);
+    }
+    return this.publicTransaction(updated);
+  }
+
+  async getReceipt(userId: string, id: string) {
+    const transaction = await this.prisma.transaction.findUnique({
+      where: { id },
+      select: { userId: true, receiptKey: true },
+    });
+    if (!transaction || transaction.userId !== userId) {
+      throw notFoundWithCode(
+        API_ERROR_CODES.TRANSACTION_NOT_FOUND,
+        `Transaction with ID "${id}" not found`,
+      );
+    }
+    const key = transaction.receiptKey;
+    if (!key || !isValidReceiptKey(key)) {
+      throw notFoundWithCode(
+        API_ERROR_CODES.RECEIPT_NOT_FOUND,
+        `Transaction with ID "${id}" has no receipt image`,
+      );
+    }
+
+    try {
+      return {
+        stream: await openReceiptImage(key),
+        mime: receiptMimeType(key),
+      };
+    } catch {
+      throw notFoundWithCode(
+        API_ERROR_CODES.RECEIPT_NOT_FOUND,
+        `Transaction with ID "${id}" has no receipt image`,
+      );
+    }
   }
 
   async update(userId: string, id: string, updateDto: UpdateTransactionDto) {
@@ -345,7 +441,7 @@ export class TransactionsService {
       });
 
       // 4. Save updated transaction
-      return tx.transaction.update({
+      const updated = await tx.transaction.update({
         where: { id },
         data: {
           amount: finalAmount,
@@ -356,38 +452,59 @@ export class TransactionsService {
           categoryId: finalCategoryId,
         },
       });
+      return this.publicTransaction(updated);
     });
   }
 
   async remove(userId: string, id: string) {
-    return this.prisma.$transaction(async (tx: Prisma.TransactionClient) => {
-      // 1. Fetch current transaction and verify owner
-      const transaction = await tx.transaction.findUnique({ where: { id } });
-      if (!transaction || transaction.userId !== userId) {
-        throw notFoundWithCode(
-          API_ERROR_CODES.TRANSACTION_NOT_FOUND,
-          `Transaction with ID "${id}" not found`,
-        );
-      }
+    const { deleted, receiptKey } = await this.prisma.$transaction(
+      async (tx: Prisma.TransactionClient) => {
+        // 1. Fetch current transaction and verify owner
+        const transaction = await tx.transaction.findUnique({ where: { id } });
+        if (!transaction || transaction.userId !== userId) {
+          throw notFoundWithCode(
+            API_ERROR_CODES.TRANSACTION_NOT_FOUND,
+            `Transaction with ID "${id}" not found`,
+          );
+        }
 
-      // 2. Revert wallet balance
-      const balanceChange =
-        transaction.type === 'INCOME'
-          ? -Number(transaction.amount)
-          : Number(transaction.amount);
-      await tx.wallet.update({
-        where: { id: transaction.walletId },
-        data: {
-          balance: {
-            increment: balanceChange,
+        // 2. Revert wallet balance
+        const balanceChange =
+          transaction.type === 'INCOME'
+            ? -Number(transaction.amount)
+            : Number(transaction.amount);
+        await tx.wallet.update({
+          where: { id: transaction.walletId },
+          data: {
+            balance: {
+              increment: balanceChange,
+            },
           },
-        },
-      });
+        });
 
-      // 3. Delete Transaction
-      return tx.transaction.delete({
-        where: { id },
-      });
-    });
+        // 3. Delete Transaction
+        const deleted = await tx.transaction.delete({
+          where: { id },
+        });
+        return { deleted, receiptKey: transaction.receiptKey };
+      },
+    );
+
+    if (receiptKey) {
+      await removeReceiptImage(receiptKey).catch(() => undefined);
+    }
+    return this.publicTransaction(deleted);
+  }
+
+  /**
+   * Never returns the storage key to clients: they only need to know whether a
+   * receipt exists and fetch it through the authenticated endpoint.
+   */
+  private publicTransaction<T extends { receiptKey?: string | null }>(
+    transaction: T,
+  ) {
+    if (!('receiptKey' in transaction)) return transaction;
+    const { receiptKey, ...rest } = transaction;
+    return { ...rest, hasReceipt: Boolean(receiptKey) };
   }
 }

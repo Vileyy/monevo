@@ -4,6 +4,9 @@ export const api: Record<string, string> = {
   'api.errors.walletNotFound': 'Ví này không còn tồn tại.',
   'api.errors.categoryNotFound': 'Danh mục này không còn tồn tại.',
   'api.errors.transactionNotFound': 'Giao dịch này không còn tồn tại.',
+  'api.errors.receiptInvalid':
+    'Ảnh hóa đơn không hợp lệ. Hãy dùng ảnh JPEG, PNG hoặc WebP dưới 5 MB.',
+  'api.errors.receiptNotFound': 'Giao dịch này không có ảnh hóa đơn.',
   'api.errors.reminderNotFound': 'Nhắc nhở này không còn tồn tại.',
   'api.errors.budgetNotFound': 'Ngân sách này không còn tồn tại.',
   'api.errors.userNotFound': 'Không tìm thấy tài khoản này.',

@@ -172,6 +172,15 @@ export function privacyDocumentVi(ctx: LegalTextContext): LegalDocumentContent {
           tin đăng nhập ngân hàng hay số thẻ, và không chuyển tiền.
         </p>
 
+        <h3>Ảnh hóa đơn bạn đính kèm (tùy chọn)</h3>
+        <p>
+          Bạn có thể đính kèm một ảnh từ camera hoặc thư viện ảnh vào một giao
+          dịch. Ảnh được tải lên qua HTTPS, lưu riêng tư trên máy chủ của chúng
+          tôi và chỉ hiển thị cho bạn khi đã đăng nhập. Chúng tôi không phân tích
+          ảnh hóa đơn, không dùng cho quảng cáo và không chia sẻ. Ảnh bị xóa khi
+          bạn xóa giao dịch hoặc xóa tài khoản.
+        </p>
+
         <h3>Thông báo ngân hàng (tùy chọn, chỉ trên Android)</h3>
         <p>
           Tính năng đồng bộ thông báo ngân hàng ở trạng thái tắt cho tới khi bạn
@@ -243,9 +252,10 @@ export function privacyDocumentVi(ctx: LegalTextContext): LegalDocumentContent {
 
         <div class="notice">
           <p>
-            Chúng tôi không thu thập vị trí chính xác, danh bạ, ảnh, micro, dữ liệu
-            sức khỏe hay mã quảng cáo. Chúng tôi không dùng SDK quảng cáo và không
-            bán dữ liệu cá nhân.
+            Chúng tôi không thu thập vị trí chính xác, danh bạ, micro, dữ liệu sức
+            khỏe hay mã quảng cáo, và không truy cập ảnh của bạn ngoài ảnh hóa đơn
+            bạn chủ động đính kèm. Chúng tôi không dùng SDK quảng cáo và không bán
+            dữ liệu cá nhân.
           </p>
         </div>`,
     },
@@ -256,6 +266,9 @@ export function privacyDocumentVi(ctx: LegalTextContext): LegalDocumentContent {
         <ul>
           <li>Để tạo và bảo vệ tài khoản, và đăng nhập cho bạn.</li>
           <li>Để lưu và hiển thị dữ liệu tài chính bạn nhập.</li>
+          <li>
+            Để lưu và hiển thị ảnh hóa đơn bạn chủ động đính kèm vào giao dịch.
+          </li>
           <li>Để lên lịch nhắc nhở hóa đơn mà bạn bật.</li>
           <li>
             Để nhận diện giao dịch từ thông báo ngân hàng bạn chọn đồng bộ, ngay
@@ -359,6 +372,13 @@ export function privacyDocumentVi(ctx: LegalTextContext): LegalDocumentContent {
               <tr>
                 <td>Dữ liệu tài khoản và tài chính</td>
                 <td>Trong thời gian tài khoản tồn tại. Bị xóa khi bạn xóa tài khoản.</td>
+              </tr>
+              <tr>
+                <td>Ảnh hóa đơn bạn đính kèm</td>
+                <td>
+                  Trong thời gian giao dịch tồn tại. Bị xóa khi bạn xóa giao dịch
+                  hoặc xóa tài khoản.
+                </td>
               </tr>
               <tr>
                 <td>Nội dung thông báo ngân hàng gốc</td>
@@ -479,7 +499,7 @@ export function privacyDocumentVi(ctx: LegalTextContext): LegalDocumentContent {
       ],
       [
         'Chúng tôi không bao giờ thu thập',
-        'Thông tin đăng nhập ngân hàng, số thẻ, danh bạ, ảnh hay mã quảng cáo.',
+        'Thông tin đăng nhập ngân hàng, số thẻ, danh bạ hay mã quảng cáo.',
       ],
       ['Ai xử lý', 'Clerk, Google, AWS, Expo, PostHog và Sentry.'],
       ['Cách xóa', 'Trong ứng dụng qua Hồ sơ → Xóa tài khoản, hoặc qua email.'],
@@ -730,7 +750,7 @@ export function accountDeletionDocumentVi(
             thực.
           </li>
           <li>Toàn bộ ví và số dư bạn đã tạo.</li>
-          <li>Toàn bộ giao dịch và ghi chú.</li>
+          <li>Toàn bộ giao dịch, ghi chú và ảnh hóa đơn đính kèm.</li>
           <li>Toàn bộ danh mục, ngân sách và nhắc nhở hóa đơn.</li>
           <li>Giao dịch lưu từ thông báo ngân hàng, như mọi giao dịch khác.</li>
           <li>

@@ -2,18 +2,17 @@
 
 # Monevo roadmap
 
-_Generated 2026-12-17 · 19 tasks: 4 open · 15 done_
+_Generated 2026-12-18 · 19 tasks: 3 open · 16 done_
 
-## Open (4)
+## Open (3)
 
-| ID       | Prio | Bucket       | Area         | Title                                                            |
-| -------- | ---- | ------------ | ------------ | ---------------------------------------------------------------- |
-| TODO-002 | P5   | Architecture | Transactions | Receipt photo attachments for transactions                       |
-| TODO-017 | P5   | Architecture | Billing      | Add Pro subscription entitlement and Play purchase verification  |
-| TODO-018 | P5   | Architecture | Billing      | Add Pro paywall and Google Play Billing purchase flow in the app |
-| TODO-019 | P4   | Architecture | Mobile       | Show AdMob banner ads on secondary screens for free users        |
+| ID       | Prio | Bucket       | Area    | Title                                                            |
+| -------- | ---- | ------------ | ------- | ---------------------------------------------------------------- |
+| TODO-017 | P5   | Architecture | Billing | Add Pro subscription entitlement and Play purchase verification  |
+| TODO-018 | P5   | Architecture | Billing | Add Pro paywall and Google Play Billing purchase flow in the app |
+| TODO-019 | P4   | Architecture | Mobile  | Show AdMob banner ads on secondary screens for free users        |
 
-## Done (15)
+## Done (16)
 
 | ID       | Prio | Bucket       | Title                                                                       | Commit  |
 | -------- | ---- | ------------ | --------------------------------------------------------------------------- | ------- |
@@ -25,6 +24,7 @@ _Generated 2026-12-17 · 19 tasks: 4 open · 15 done_
 | TODO-001 | P6   | Architecture | Export transactions to CSV                                                  | e276616 |
 | TODO-014 | P6   | Architecture | Add voice dictation to the transaction note field                           | f982c96 |
 | TODO-016 | P6   | Cleanup      | Fix budget hero header overflow on narrow screens and long locale labels    | e849950 |
+| TODO-002 | P5   | Architecture | Receipt photo attachments for transactions                                  | d290593 |
 | TODO-004 | P5   | Cleanup      | Polish Transaction Details sheet UI                                         | cb833af |
 | TODO-005 | P5   | Cleanup      | Replace native Alert dialogs with a themed confirm dialog                   | 74e3207 |
 | TODO-006 | P5   | Architecture | Add in-app update prompt driven by an API version endpoint                  | 2bdd672 |
