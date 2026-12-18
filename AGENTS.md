@@ -299,6 +299,12 @@ bun run --filter frontend android:aab --version-code 2 --version-name 1.0.1   # 
   future updates (Play App Signing must be on; default for new apps).
 - `android:aab` refuses to build unless `EXPO_PUBLIC_API_URL` is `https://` and the Clerk key is
   `pk_live_`.
+- Before building, check Play Console for an existing draft: a draft reserves its `versionCode`,
+  so the new build must use a higher number or upload fails with "Mã phiên bản … đã được sử dụng".
+- Any plugin/permission that declares `CAMERA` (e.g. `expo-image-picker`) makes Android imply
+  `android.hardware.camera` is required and Play drops camera-less devices from the catalog.
+  Keep `frontend/plugins/withOptionalCameraFeature` declaring camera + autofocus as
+  `required="false"` (covered by a unit test).
 - Personal developer accounts need **closed testing with ≥12 testers for 14 continuous days** before
   production access can be requested. Plan that gate before any launch date.
 - Play Console forms: Privacy Policy `https://api.monevoapp.me/legal/privacy`, Terms
