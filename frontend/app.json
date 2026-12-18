@@ -92,7 +92,8 @@
         }
       ],
       "./plugins/withReleaseSigning",
-      "./plugins/withOptionalMicFeature"
+      "./plugins/withOptionalMicFeature",
+      "./plugins/withOptionalCameraFeature"
     ],
     "experiments": {
       "typedRoutes": true
