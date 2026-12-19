@@ -6,6 +6,7 @@ import { ReminderItem } from '@/store/reminder.store';
 import { ReminderCard } from './ReminderCard';
 import { ReminderModal } from './ReminderModal';
 import { useTranslation } from '@/i18n';
+import { AdBanner } from '@/features/ads/AdBanner';
 
 export interface ReminderSectionProps {
   reminders: ReminderItem[];
@@ -53,6 +54,8 @@ export function ReminderSection({
           />
         ))
       )}
+
+      <AdBanner />
 
       {/* Reminder Modal */}
       <ReminderModal visible={showModal} onClose={() => setShowModal(false)} />

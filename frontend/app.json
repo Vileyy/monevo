@@ -2,7 +2,7 @@
   "expo": {
     "name": "Monevo",
     "slug": "monevo",
-    "version": "1.0.20",
+    "version": "1.0.22",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "monevo",
@@ -35,8 +35,8 @@
         "android.permission.USE_BIOMETRIC",
         "android.permission.USE_FINGERPRINT"
       ],
-      "versionCode": 23,
-      "versionName": "1.0.20"
+      "versionCode": 25,
+      "versionName": "1.0.22"
     },
     "web": {
       "output": "static",
@@ -93,7 +93,14 @@
       ],
       "./plugins/withReleaseSigning",
       "./plugins/withOptionalMicFeature",
-      "./plugins/withOptionalCameraFeature"
+      "./plugins/withOptionalCameraFeature",
+      [
+        "react-native-google-mobile-ads",
+        {
+          "androidAppId": "ca-app-pub-3940256099942544~3347511713",
+          "iosAppId": "ca-app-pub-3940256099942544~1458002511"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true
