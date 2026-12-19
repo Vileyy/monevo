@@ -24,10 +24,13 @@ bun run todo claim TODO-001 --steal --reason "owner is away"
 bun run todo done TODO-001 --commit <hash>
 bun run todo render               # regenerate TODO.md
 bun run todo check                # fail if TODO.md is stale or a task is invalid
+bun run test:roadmap              # roadmap tooling tests
+bun run test:workflow             # secret-guard tooling tests
 ```
 
-`--git` also commits the roadmap files (`chore(todo): ...`); it refuses to run on
-`main`/`master`.
+`--git` also commits the roadmap files (`chore(todo): ...`); use it only when the
+user explicitly asked to commit, or follow the `/claim-task` skill which handles the
+commit/push/feature-branch/CI/merge/done loop.
 
 ## Capture a task or idea
 
@@ -36,12 +39,18 @@ bun run todo check                # fail if TODO.md is stale or a task is invali
 3. Commit `tasks/TODO-NNN.md` + regenerated `TODO.md` with the feature/idea PR, or
    `bun run todo new …` alone if it is just an idea.
 
-When you start work: `bun run todo claim TODO-NNN`, work on a branch, then
-`bun run todo done TODO-NNN --commit <hash>` after the merge.
+When you start work via OpenCode:
+
+- `/create-task <idea>` — capture only (`status = "open"`), never commit or push; reply
+  with a short title + content summary.
+- `/claim-task TODO-NNN` — claim (`wip`, push `main`), branch
+  `feature/TODO-NNN-<slug>`, implement + tests + gates, push, open PR, wait CI, merge to
+  `main`, delete the branch, verify/tick every acceptance criterion (`- [x]`) before
+  `done` + push `main`. Full steps: `.opencode/skills/claim-task/SKILL.md`.
 
 ## Rules
 
 - Never hand-edit `TODO.md`; run `bun run todo render`.
 - Never reuse a TODO number, even for an abandoned idea — mark it `obsolete`.
 - Keep `id` equal to the filename.
-- Unit tests for the tooling: `bun run test:roadmap`.
+- Tick an AC only after the merged code/tests prove it.
