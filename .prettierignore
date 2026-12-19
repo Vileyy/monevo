@@ -35,3 +35,13 @@ frontend/.claude
 frontend/.vscode
 
 bun.lock
+
+# kit-managed agent files and scripts
+AGENTS.md
+.github/copilot-instructions.md
+.cursor
+.clinerules
+scripts/check-secrets.mjs
+scripts/check-secrets.test.mjs
+scripts/roadmap.mjs
+scripts/roadmap.test.mjs
