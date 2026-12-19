@@ -2,15 +2,13 @@
 
 # Monevo roadmap
 
-_Generated 2026-12-18 · 19 tasks: 3 open · 16 done_
+_Generated 2026-12-19 · 19 tasks: 1 in progress · 0 open · 16 done · 2 obsolete_
 
-## Open (3)
+## In progress (1)
 
-| ID       | Prio | Bucket       | Area    | Title                                                            |
-| -------- | ---- | ------------ | ------- | ---------------------------------------------------------------- |
-| TODO-017 | P5   | Architecture | Billing | Add Pro subscription entitlement and Play purchase verification  |
-| TODO-018 | P5   | Architecture | Billing | Add Pro paywall and Google Play Billing purchase flow in the app |
-| TODO-019 | P4   | Architecture | Mobile  | Show AdMob banner ads on secondary screens for free users        |
+| ID       | Prio | Bucket       | Title                                                     | Agent  | Since      |
+| -------- | ---- | ------------ | --------------------------------------------------------- | ------ | ---------- |
+| TODO-019 | P4   | Architecture | Show AdMob banner ads on secondary screens for free users | Vileyy | 2026-12-19 |
 
 ## Done (16)
 
@@ -32,3 +30,10 @@ _Generated 2026-12-18 · 19 tasks: 3 open · 16 done_
 | TODO-013 | P5   | Cleanup      | Label budget CTA as update when the month already has budgets               | b1bb558 |
 | TODO-015 | P5   | Architecture | Derive the in-app update check from the Play track                          | 96fc3c0 |
 | TODO-003 | P4   | Hardening    | Offline caching and sync                                                    | d54c4ff |
+
+## Obsolete (2)
+
+| ID       | Prio | Bucket       | Title                                                            | Commit |
+| -------- | ---- | ------------ | ---------------------------------------------------------------- | ------ |
+| TODO-017 | P5   | Architecture | Add Pro subscription entitlement and Play purchase verification  | —      |
+| TODO-018 | P5   | Architecture | Add Pro paywall and Google Play Billing purchase flow in the app | —      |

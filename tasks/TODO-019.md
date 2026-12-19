@@ -1,14 +1,14 @@
 +++
 id = "TODO-019"
 title = "Show AdMob banner ads on secondary screens for free users"
-status = "open"
+status = "wip"
 prio = "P4"
 bucket = "Architecture"
 area = "Mobile"
-agent = ""
+agent = "Vileyy"
 commit = ""
 created = "2026-12-17"
-updated = "2026-12-17"
+updated = "2026-12-19"
 +++
 # TODO-019 · Show AdMob banner ads on secondary screens for free users
 

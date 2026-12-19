@@ -1,14 +1,14 @@
 +++
 id = "TODO-018"
 title = "Add Pro paywall and Google Play Billing purchase flow in the app"
-status = "open"
+status = "obsolete"
 prio = "P5"
 bucket = "Architecture"
 area = "Billing"
 agent = ""
 commit = ""
 created = "2026-12-17"
-updated = "2026-12-17"
+updated = "2026-12-19"
 +++
 # TODO-018 · Add Pro paywall and Google Play Billing purchase flow in the app
 
