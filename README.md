@@ -21,22 +21,25 @@
 
 ## Features
 
-| Area             | What you get                                                                          |
-| ---------------- | ------------------------------------------------------------------------------------- |
-| **Wallets**      | Multiple wallets with live balances                                                   |
-| **Transactions** | Income and expenses, notes, custom categories, filters, currency conversion           |
-| **Budgets**      | Monthly limits per category, overspending warnings                                    |
-| **Reminders**    | Bill due dates with scheduled local notifications                                     |
-| **Insights**     | Period totals and a category breakdown                                                |
-| **Accounts**     | Email/password and Google sign-in via Clerk, secure session storage, biometric unlock |
+| Area             | What you get                                                                                                                                    |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Wallets**      | Multiple wallets with live balances and a hide-balance toggle                                                                                   |
+| **Transactions** | Income and expenses, notes with voice dictation, custom categories, search/filters/sort/pagination, receipt photos, CSV export                  |
+| **Budgets**      | Monthly limits per category, overspending warnings                                                                                              |
+| **Reminders**    | Bill due dates with scheduled local notifications, plus optional consented bank-notification sync                                               |
+| **Insights**     | Period totals, category breakdown and charts                                                                                                    |
+| **Assistant**    | Floating mascot with preset questions answered from your wallet, spending, budget and bill data                                                 |
+| **Accounts**     | Google sign-in via Clerk, optional guest sign-in, secure session storage and biometric unlock (legacy email/password is disabled in production) |
+| **Offline**      | Last wallets/transactions cached for cold start; transactions created offline are queued and replayed                                           |
+| **Extras**       | In-app update prompt driven by the Play track; optional AdMob banners (off by default)                                                          |
 
-Not built yet: transaction search UI, CSV/Excel export, receipt photos, offline caching and sync.
+Not built yet: Excel export / reports, AI-backed mascot answers, iOS release.
 
 ## Stack
 
 | Layer    | Technology                                                                  |
 | -------- | --------------------------------------------------------------------------- |
-| App      | Expo SDK 57, Expo Router, React Native 0.86, Zustand, TanStack Query, Axios |
+| App      | Expo SDK 57, Expo Router, React Native 0.86, Zustand, Axios, Reanimated     |
 | API      | NestJS 11, JWT, class-validator, Swagger                                    |
 | Database | PostgreSQL 17, Prisma 7 (`prisma-client` + `@prisma/adapter-pg`)            |
 | Auth     | Clerk (Google sign-in) issuing the API JWT, plus biometric unlock on device |
@@ -56,7 +59,7 @@ monevo/
 
 ## Getting started
 
-Requirements: Bun 1.4+, Node 22+ (runtime), Docker, and Expo Go or a development build on an Android device.
+Requirements: Bun 1.4+, Node 22+ (runtime), Docker, and a development build on an Android device (Expo Go does not include the app's custom native modules).
 
 ```bash
 bun install
@@ -93,7 +96,7 @@ cd frontend && bunx expo start
 ## Quality gates
 
 - **Pre-commit** (Husky, installed by `bun install`) — runs the unit tests, then ESLint, Prettier and TypeScript on staged files. A failure blocks the commit.
-- **CI** on pull requests and pushes to `main` — lint, typecheck, tests, build, formatting check and dependency audit.
+- **CI** on pull requests to `main` and pushes to `main` / `feature/**` — roadmap checks, lint, typecheck, tests, build, legal-site freshness, formatting check, commit-message lint and dependency audit.
 - **Commit messages** follow Conventional Commits (`feat(app): add currency picker`) and are checked by commitlint on commit and in CI.
 - One Prettier config at the repository root, so every contributor commits the same style.
 
@@ -108,7 +111,7 @@ Expo  →  Axios (EXPO_PUBLIC_API_URL, https://)
       →  PostgreSQL
 ```
 
-Sign-in endpoints, `/health`, `/currency/rates` and `/legal/*` are public. Google sign-in goes through Clerk, `POST /auth/clerk` exchanges the Clerk session for an API JWT, and the session is cached in `expo-secure-store`. Email/password sign-in uses `POST /auth/login` and `POST /auth/register`.
+Public: `POST /auth/register`, `POST /auth/login`, `POST /auth/clerk`, `POST /auth/guest`, `/health`, `/app/version`, `/currency/rates` and `/legal/*`. The app signs in with Google through Clerk, `POST /auth/clerk` exchanges the Clerk session for an API JWT, and the session is cached in `expo-secure-store`. `/auth/register` and `/auth/login` are legacy password routes disabled in production (404 unless `PASSWORD_AUTH_ENABLED=true`). `/auth/guest` backs the optional guest sign-in.
 
 ## Deployment
 
