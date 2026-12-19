@@ -15,7 +15,8 @@
     "typecheck": "cd backend && bunx tsc --noEmit -p tsconfig.build.json && cd ../frontend && bunx tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "build": "bun run --filter backend build"
+    "build": "bun run --filter backend build",
+    "test:workflow": "node --test scripts/check-secrets.test.mjs"
   },
   "dependencies": {
     "@prisma/client": "^7.9.1",
