@@ -2,15 +2,9 @@
 
 # Monevo roadmap
 
-_Generated 2026-12-19 · 19 tasks: 1 in progress · 0 open · 16 done · 2 obsolete_
+_Generated 2026-12-19 · 19 tasks: 0 open · 17 done · 2 obsolete_
 
-## In progress (1)
-
-| ID       | Prio | Bucket       | Title                                                     | Agent  | Since      |
-| -------- | ---- | ------------ | --------------------------------------------------------- | ------ | ---------- |
-| TODO-019 | P4   | Architecture | Show AdMob banner ads on secondary screens for free users | Vileyy | 2026-12-19 |
-
-## Done (16)
+## Done (17)
 
 | ID       | Prio | Bucket       | Title                                                                       | Commit  |
 | -------- | ---- | ------------ | --------------------------------------------------------------------------- | ------- |
@@ -30,6 +24,7 @@ _Generated 2026-12-19 · 19 tasks: 1 in progress · 0 open · 16 done · 2 obsol
 | TODO-013 | P5   | Cleanup      | Label budget CTA as update when the month already has budgets               | b1bb558 |
 | TODO-015 | P5   | Architecture | Derive the in-app update check from the Play track                          | 96fc3c0 |
 | TODO-003 | P4   | Hardening    | Offline caching and sync                                                    | d54c4ff |
+| TODO-019 | P4   | Architecture | Show AdMob banner ads on secondary screens for free users                   | 5701e5b |
 
 ## Obsolete (2)
 
