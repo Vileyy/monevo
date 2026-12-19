@@ -63,21 +63,10 @@ The `.pem` lives in `/Users/viley/Viley/Project/Monevo-data/` (next to `env_be.t
 
 ## 4b. Branch policy
 
-**Never write or commit code directly on `main`.** All work happens on `dev-hieu`;
-`main` only receives code changes through a PR/merge from `dev-hieu`. Check
-`git branch --show-current` before editing anything.
-
-**When a task is finished: push `dev-hieu` and stop.** The user reviews and merges
-that branch into `main` themselves — the agent never merges, never pushes `main`,
-and never opens-and-merges a PR on their behalf at that point.
-
-**After the user merges `dev-hieu` into `main`, finish on `main` — do not push
-`dev-hieu` again.** Close the roadmap tickets (`tasks/TODO-NNN.md` + `bun run todo
-render`) with a `chore(todo): …` commit directly on `main` and `git push origin main`.
-The roadmap commit is the one exception to "no commits on `main`" —
-it ships no app code. Bring `dev-hieu` up to date later with
-`git checkout dev-hieu && git pull --ff-only origin main` instead of pushing it. If
-`main` rejects a direct push, fall back to a small PR.
+Follow the **Branch policy**, **Git push workflow** and **PR, CI and merge** sections in the
+agent-workflow block below: never write app code on `main`, work on
+`feature/TODO-NNN-<slug>` branches, land via PR after CI is green, never force-push or
+bypass branch protection.
 
 ## 5. Request path
 
@@ -151,24 +140,22 @@ temporarily and close it again. Probe auth with `POST /auth/login`.
 
 ## 8. Code flow
 
-1. API changes live in `backend/src/<feature>/` (controller → service → prisma).
-2. App changes live in `frontend/src/` (screen → store → `apiClient`).
-3. **Tests are mandatory.** Whenever a feature is implemented or modified in frontend or backend, write/update the unit tests (`*.spec.ts` / `*.test.ts`) for it. A change with no test that would fail before it is not finished.
-4. **Lint, types and format must be clean — including warnings.** Run `bun run lint`, `bun run typecheck` and `bun run format:check` before reporting; fix errors and warnings (e.g. `exhaustive-deps`, unused variables) instead of leaving them.
-5. **Pre-commit & Verification:** Pre-commit hook must run unit tests (`bun run test` / lint-staged) and verification checks (typecheck/lint) to ensure no regressions before committing code.
-6. **Formatting:** one style for the whole repo — root `.prettierrc` (single quotes, trailing commas, LF) + `.editorconfig`. `bun run format` to fix, `bun run format:check` to verify; lint-staged and CI both enforce it. Prettier skips `docs/` (generated), `deploy/`, `backend/generated`, native folders, and agent tooling.
-7. **Ship to AWS only when you need a real device / shared backend.** Do not rebuild on `t3.micro` for local-only work.
-8. **Keep code small and obvious.** Prefer the shortest version that is still clear: reuse existing helpers, delete dead paths and unused props/state, one job per function. If a diff grows with no user-visible benefit, shrink it before reporting.
-9. **Comment short and useful.** One plain line saying _why_ (workaround, compliance gate, ordering rule), in words a non-author understands. Never restate a name, never write multi-line JSDoc on plain fields, never narrate the next line.
-10. **Do not commit when a coding task finishes.** Leave the working tree uncommitted, report the change in Vietnamese by file/screen (the user reviews from chat, not from a diff), and commit only when they explicitly ask to commit or push. Background work such as `docs/` regeneration for CI is fine to leave staged/uncommitted too.
+General code flow, tests, gates, formatting, commits, security and DDD rules live in the
+agent-workflow block below; this section only records Monevo specifics.
 
-**Commit messages:** Conventional Commits — `<type>(<scope>): <subject>`. Allowed types: `build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test`; scope lowercase; subject ≤ 100 chars, no trailing period, no Title Case. Enforced by `.husky/commit-msg` (commitlint) and the CI `commits` job, so `update`, `fix bug` or `wip` are rejected. Merge commits are ignored automatically.
-
-New features: one vertical slice (DTO + service + one screen + unit tests). No budgets/offline until the core loop is solid.
-
-Prisma 7 client output: `backend/generated/prisma`. Queries go through `PrismaService` (`pg` adapter).
-
-Nest emits `dist/src/main.js` (`prisma.config.ts` widens `rootDir`). Entrypoint must run that file, not `dist/main`.
+- API changes live in `backend/src/<feature>/` (controller → service → prisma).
+- App changes live in `frontend/src/` (screen → store → `apiClient`).
+- Ship to AWS only when you need a real device / shared backend. Do not rebuild on
+  `t3.micro` for local-only work.
+- Prettier skips `docs/` (generated), `deploy/`, `backend/generated`, native folders and
+  agent tooling.
+- New features: one vertical slice (DTO + service + one screen + unit tests).
+- Commit messages are also enforced by `.husky/commit-msg` (commitlint) and the CI
+  `commits` job; merge commits are ignored automatically.
+- Prisma 7 client output: `backend/generated/prisma`. Queries go through `PrismaService`
+  (`pg` adapter).
+- Nest emits `dist/src/main.js` (`prisma.config.ts` widens `rootDir`). Entrypoint must run
+  that file, not `dist/main`.
 
 ## 9. Database — two jobs
 
@@ -319,44 +306,10 @@ bun run --filter frontend android:aab --version-code 2 --version-name 1.0.1   # 
 
 ## 17. Roadmap / TODO workflow (`tasks/`)
 
-Ideas and known work are captured as roadmap files so nothing is forgotten and
-anyone (human or agent) can pick up the next open item. Same model as Orbit,
-trimmed down: no streams, no German twins.
-
-- **Source of truth:** one file per task — `tasks/TODO-NNN.md` (TOML frontmatter
-  between `+++` fences + markdown body with `## Context` and
-  `## Acceptance criteria`). See [tasks/README.md](tasks/README.md).
-- **Generated:** `TODO.md` — a dashboard grouped by status. **Never hand-edit it**;
-  run `bun run todo render`. Prettier ignores it.
-- **Statuses:** `open · wip · done · obsolete`. Priorities `P9` (highest) … `P1`.
-  Buckets: `Correctness · Hardening · Prevention · Security · Performance ·
-Architecture · Docs · Migration · Cleanup`.
-
-```bash
-bun run todo new --title "<idea>" --bucket Architecture --prio P5 --area "..."
-bun run todo list                 # open items, highest priority first
-bun run todo claim TODO-NNN       # status=wip, agent=$AGENT_ID (fallback: git user.name)
-bun run todo claim TODO-NNN --steal --reason "..."
-bun run todo done TODO-NNN --commit <hash>
-bun run todo render               # regenerate TODO.md
-bun run todo check                # CI gate: TODO.md fresh + frontmatter valid
-```
-
-Rules:
-
-- Capture immediately, **do not claim** on capture — `status = "open"`, `agent = ""`.
-- One task per file, `id` always equals the filename; never reuse a number
-  (mark abandoned work `obsolete` instead of deleting it).
-- Claim before working, `done` only after the change is merged.
-- `--git` also commits the roadmap files as `chore(todo): …`; it refuses to run on
-  `main`/`master` (see §4b).
-- The tooling has unit tests: `bun run test:roadmap` (part of `bun run test`).
-
-**Capture flow with the user (mandatory):** after creating one or more
-`tasks/TODO-NNN.md` files, summarize what was just captured in chat (short recap —
-id, title, priority, bucket, the gist of the acceptance criteria). Then **stop** and wait:
-only after the user explicitly approves/confirms do you move the roadmap files to `main`
-and push (see §4b — `main` is reached by merging `dev-hieu`, never by committing on it).
+Follow the **Roadmap / TODO workflow** and **Automated task workflow** sections in the
+agent-workflow block below, plus [tasks/README.md](tasks/README.md). `/create-task` captures
+a task (never commits); `/claim-task` owns claim → feature branch → tests/gates → PR → CI →
+merge → tick ACs → done → push `main`.
 
 <!-- agent-workflow:start -->
 
@@ -370,12 +323,18 @@ Do not start coding before reading this file and loading the relevant skill for 
 
 - **All coding tasks:** `ponytail` (lazy senior dev mode — smallest complete change).
 - **Self-review before push:** `ponytail-review`; repo audits use `ponytail-audit` / `ponytail-debt`.
+- **Planning ambiguous/large changes:** `grill-with-docs` (creates glossary/ADRs) or `grill-me`
+  for non-code work; record terms/decisions with `domain-modeling` (`GLOSSARY.md` + `docs/adr/`).
+- **Module/interface design, seams, refactors:** `codebase-design`.
 - **Any UI/UX work:** `ui-ux-pro-max` first (+ `design-system` / `ui-styling` when relevant).
-- **Writing/fixing tests:** `test-driven-development`; debugging failures: `debugging-and-error-recovery`.
+- **Writing/fixing tests:** `test-driven-development`; debugging failures: `debugging-and-error-recovery`,
+  `diagnosing-bugs` for hard bugs/performance regressions; external facts: `research`.
 - **Trust boundaries, auth, input, secrets:** `security-and-hardening`.
 - **High-stakes or ambiguous decisions:** `doubt-driven-development`.
-- **Before push/merge:** `code-review-and-quality`; performance work: `performance-optimization`.
-- **Git history/branching:** `git-workflow-and-versioning`; docs/ADRs: `documentation-and-adrs`.
+- **Before push/merge:** `code-review-and-quality` + `code-review` (standards + spec axes),
+  `pr` for PR bodies; performance work: `performance-optimization`.
+- **Git history/branching:** `git-workflow-and-versioning`; docs/ADRs: `documentation-and-adrs`;
+  editing skills/`AGENTS.md`: `writing-for-agents`.
 - **Every non-trivial task:** `agentmemory` recall at start, save durable facts at decision/end.
 
 If a required skill or tool is missing, tell the user the exact install command and continue
@@ -521,8 +480,9 @@ Apply DDD pragmatically — enforce the dependency rule and domain integrity in 
 add tactical patterns (aggregates, domain events, CQRS) only where domain complexity earns it.
 
 - **Ubiquitous language:** use the same domain terms in task Context, code, tests, API docs
-  and UI copy; one term per concept (no synonyms across layers). Record terms in the project
-  guide or docs.
+  and UI copy; one term per concept (no synonyms across layers). Record terms in
+  `GLOSSARY.md` (or the project guide/docs) and architecture decisions in `docs/adr/NNNN-*.md`
+  as described by `domain-modeling`; update them when a term/decision changes.
 - **Bounded contexts:** a model belongs to one context; never reuse another context's
   entities/tables directly. Integrate via explicit contracts, DTOs, events or an
   anti-corruption layer.
