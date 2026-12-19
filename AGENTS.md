@@ -282,6 +282,10 @@ bun run --filter frontend android:aab           # prebuild + bundleRelease -> an
 bun run --filter frontend android:aab --version-code 2 --version-name 1.0.1   # bump for every upload
 ```
 
+- **Release notes for every build:** after `android:aab` finishes, include ready-to-paste
+  Play Console release notes in the reply for both locales — `<vi>…</vi>` and
+  `<en-US>…</en-US>` — summarizing the user-visible changes since the previous
+  `versionCode` (keep each under Play's 500-character limit).
 - **Release order for the in-app update prompt** (`GET /app/version`, TODO-015): upload the
   AAB to the `alpha` track and stop there — the API reads the Play track (service account set
   via `PLAY_SERVICE_ACCOUNT_JSON`, cached ~30 min) and only counts releases with status

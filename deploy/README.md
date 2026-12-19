@@ -68,6 +68,28 @@ download the JSON key, put it on EC2 at `deploy/secrets/play-service-account.jso
 then `docker compose -f deploy/docker-compose.yml up -d api`. Leave the variable
 empty to disable the lookup; failures fall back to the env values.
 
+### Ads (AdMob, off by default)
+
+Banner ads on secondary screens (Insights, Reminders) are opt-in per build:
+
+- `EXPO_PUBLIC_ADS_ENABLED=true` turns them on; leave unset/false to ship
+  without ad requests — the config plugin is then omitted from native builds
+  and `AD_ID` stays blocked.
+- `EXPO_PUBLIC_ADMOB_ANDROID_APP_ID` / `EXPO_PUBLIC_ADMOB_IOS_APP_ID` override
+  the AdMob app IDs in the `react-native-google-mobile-ads` config plugin
+  (debug builds use Google test IDs automatically).
+- `EXPO_PUBLIC_ADMOB_BANNER_ANDROID` / `EXPO_PUBLIC_ADMOB_BANNER_IOS` hold the
+  real banner unit IDs; release builds without them show no banner.
+- Ads are hidden on web, and Google UMP consent is requested before any ad
+  request; a declined consent hides the banner without crashing.
+
+When enabling ads for a release, update the Play Console checklist: Data
+safety must declare **Advertising ID / Device or other IDs** and ads
+collection, the `Ads` answer becomes **Yes**, and `app-ads.txt` must be
+published at the developer website domain with the AdMob publisher ID. The
+`AD_ID` permission is unblocked automatically by `app.config.js` only when
+`EXPO_PUBLIC_ADS_ENABLED=true`.
+
 ### Receipt photos (TODO-002)
 
 Receipt images live in the `receipts_data` Docker volume (mounted at

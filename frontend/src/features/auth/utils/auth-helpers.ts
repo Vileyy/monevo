@@ -79,3 +79,48 @@ export function buildMissingProfileUpdate(
 
   return update;
 }
+
+let ssoFlowPending = false;
+
+/** Marks the browser SSO flow as running so the callback route does not reload it twice. */
+export function beginSsoFlow(): void {
+  ssoFlowPending = true;
+}
+
+export function endSsoFlow(): void {
+  ssoFlowPending = false;
+}
+
+export function isSsoFlowPending(): boolean {
+  return ssoFlowPending;
+}
+
+interface ClerkErrorLike {
+  code?: string;
+  message?: string;
+  longMessage?: string;
+}
+
+/** Clerk answers `signed_out` when two paths complete the same OAuth hand-off. */
+export function isSignedOutClerkError(error: unknown): boolean {
+  const errors = (error as { errors?: ClerkErrorLike[] } | null)?.errors;
+  if (
+    Array.isArray(errors) &&
+    errors.some(
+      (entry) =>
+        entry &&
+        (entry.code === 'signed_out' ||
+          /signed out/i.test(entry.longMessage ?? entry.message ?? '')),
+    )
+  ) {
+    return true;
+  }
+
+  const message =
+    error instanceof Error
+      ? error.message
+      : typeof (error as { message?: unknown } | null)?.message === 'string'
+        ? (error as { message: string }).message
+        : '';
+  return /signed[_ ]out/i.test(message);
+}

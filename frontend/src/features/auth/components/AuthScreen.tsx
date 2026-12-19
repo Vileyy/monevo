@@ -26,9 +26,12 @@ import { useTranslation } from '@/i18n';
 import { authStyles } from '@/features/auth/styles/auth.styles';
 import { GoogleButton } from './GoogleButton';
 import {
+  beginSsoFlow,
   buildMissingProfileUpdate,
+  endSsoFlow,
   extractClerkErrorMessage,
   getGoogleFallbackUser,
+  isSignedOutClerkError,
   resolveGoogleSessionId,
 } from '../utils/auth-helpers';
 import { buildSessionUser, exchangeClerkToken } from '../utils/session';
@@ -162,6 +165,7 @@ export function AuthScreen() {
 
     hapticFeedback.light();
     setIsGoogleLoading(true);
+    beginSsoFlow();
     try {
       const redirectUrl = Linking.createURL('oauth-native-callback', {
         scheme: 'monevo',
@@ -223,12 +227,32 @@ export function AuthScreen() {
       await commit(token);
       hapticFeedback.success();
     } catch (err: unknown) {
+      // The callback route can finish the same OAuth hand-off first; Clerk then
+      // answers this path with `signed_out`. Continue with that session instead
+      // of flashing a misleading error while the user is already signed in.
+      if (isSignedOutClerkError(err)) {
+        const existingToken = await fetchClerkToken();
+        if (existingToken) {
+          const fallback = getGoogleFallbackUser({});
+          await commitSession(existingToken, {
+            id: clerkUser?.id ?? '',
+            email:
+              clerkUser?.primaryEmailAddress?.emailAddress || fallback.email,
+            name: clerkUser?.fullName || fallback.name,
+            avatarUrl: clerkUser?.imageUrl || undefined,
+          });
+          hapticFeedback.success();
+          return;
+        }
+        return;
+      }
       hapticFeedback.error();
       Alert.alert(
         t('auth.googleSignIn.title'),
         extractClerkErrorMessage(err, t('auth.errors.googleSignIn')),
       );
     } finally {
+      endSsoFlow();
       setIsGoogleLoading(false);
     }
   };

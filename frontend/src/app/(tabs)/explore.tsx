@@ -46,6 +46,7 @@ import {
 } from '@/features/transactions/utils/export-csv';
 import { saveAndShareCsv } from '@/features/transactions/utils/export-file';
 import { useCurrencyStore } from '@/store/currency.store';
+import { AdBanner } from '@/features/ads/AdBanner';
 
 export default function ExploreScreen() {
   const router = useRouter();
@@ -517,6 +518,7 @@ export default function ExploreScreen() {
             )}
           </View>
         )}
+        <AdBanner />
       </ScrollView>
 
       {/* Date Range Picker Modal */}

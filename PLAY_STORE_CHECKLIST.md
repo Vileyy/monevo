@@ -18,6 +18,9 @@ and the closed-testing requirement for personal developer accounts.
 - [ ] **EAS environment variables for `production`**: `EXPO_PUBLIC_API_URL`,
       `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY`, `EXPO_PUBLIC_POSTHOG_API_KEY`,
       `EXPO_PUBLIC_POSTHOG_HOST`, Google client IDs.
+      Optional: `EXPO_PUBLIC_ADS_ENABLED`, `EXPO_PUBLIC_ADMOB_ANDROID_APP_ID`,
+      `EXPO_PUBLIC_ADMOB_IOS_APP_ID`, `EXPO_PUBLIC_ADMOB_BANNER_ANDROID`,
+      `EXPO_PUBLIC_ADMOB_BANNER_IOS` (see `deploy/README.md` → Ads).
       `app.config.js` prints a warning at build time if the API URL is not HTTPS
       or the Clerk key is a test key.
 - [ ] **Package name free.** `com.monevo.app` must not already exist on Play.
@@ -40,17 +43,17 @@ cleartext for Metro.
 
 ## 3. Play Console → App content
 
-| Section                    | Answer                                                                                                                                      |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Privacy policy             | `https://api.monevoapp.me/legal/privacy`                                                                                                    |
-| Ads                        | **No** (no ad SDK, `AD_ID` permission blocked)                                                                                              |
-| App access                 | Provide a demo email/password account (no OTP). Create it before review, confirm it still signs in, and list extra steps (e.g. onboarding). |
-| Target audience            | **13+**, not child-directed (Terms require 13+)                                                                                             |
-| Content rating             | Complete questionnaire (no violence, no UGC, finance tracking)                                                                              |
-| Financial features         | No financial products/services offered — tracking only                                                                                      |
-| Data deletion              | `https://api.monevoapp.me/legal/account-deletion` + in-app Profile → Delete Account                                                         |
-| Advertising ID             | **No**                                                                                                                                      |
-| News / Government / Health | No                                                                                                                                          |
+| Section                    | Answer                                                                                                                                                                                                                                   |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Privacy policy             | `https://api.monevoapp.me/legal/privacy`                                                                                                                                                                                                 |
+| Ads                        | **No** by default (no ad requests unless `EXPO_PUBLIC_ADS_ENABLED=true`). If ads are enabled: **Yes**, declare AdMob + UMP consent, publish `app-ads.txt` with the AdMob publisher ID, and unblock `AD_ID` (handled by `app.config.js`). |
+| App access                 | Provide a demo email/password account (no OTP). Create it before review, confirm it still signs in, and list extra steps (e.g. onboarding).                                                                                              |
+| Target audience            | **13+**, not child-directed (Terms require 13+)                                                                                                                                                                                          |
+| Content rating             | Complete questionnaire (no violence, no UGC, finance tracking)                                                                                                                                                                           |
+| Financial features         | No financial products/services offered — tracking only                                                                                                                                                                                   |
+| Data deletion              | `https://api.monevoapp.me/legal/account-deletion` + in-app Profile → Delete Account                                                                                                                                                      |
+| Advertising ID             | **No** by default. If ads are enabled: **Yes**, declare Advertising ID/Device or other IDs in Data safety, and `app-ads.txt` at the developer domain.                                                                                    |
+| News / Government / Health | No                                                                                                                                                                                                                                       |
 
 ## 4. Data safety (must match the SDKs in `frontend/package.json`)
 

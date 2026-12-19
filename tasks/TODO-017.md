@@ -1,14 +1,14 @@
 +++
 id = "TODO-017"
 title = "Add Pro subscription entitlement and Play purchase verification"
-status = "open"
+status = "obsolete"
 prio = "P5"
 bucket = "Architecture"
 area = "Billing"
 agent = ""
 commit = ""
 created = "2026-12-17"
-updated = "2026-12-17"
+updated = "2026-12-19"
 +++
 # TODO-017 · Add Pro subscription entitlement and Play purchase verification
 

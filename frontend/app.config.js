@@ -16,6 +16,56 @@ const isProductionBuild =
   process.env.EAS_BUILD_PROFILE === 'production' ||
   process.env.APP_VARIANT === 'production';
 
+function isTruthy(value) {
+  return (value ?? '').trim().toLowerCase() === 'true';
+}
+
+function withAdsConfig(config) {
+  const adsEnabled = isTruthy(process.env.EXPO_PUBLIC_ADS_ENABLED);
+  const androidAppId = (
+    process.env.EXPO_PUBLIC_ADMOB_ANDROID_APP_ID ?? ''
+  ).trim();
+  const iosAppId = (process.env.EXPO_PUBLIC_ADMOB_IOS_APP_ID ?? '').trim();
+
+  const plugins = (config.plugins ?? []).flatMap((plugin) => {
+    if (
+      !Array.isArray(plugin) ||
+      plugin[0] !== 'react-native-google-mobile-ads'
+    ) {
+      return [plugin];
+    }
+    // Ads are opt-in per build: while disabled, omit the native AdMob module
+    // entirely so release builds make no ad requests and declare no AD_ID.
+    if (!adsEnabled) return [];
+    const [name, options = {}] = plugin;
+    return [
+      [
+        name,
+        {
+          ...options,
+          ...(androidAppId ? { androidAppId } : {}),
+          ...(iosAppId ? { iosAppId } : {}),
+        },
+      ],
+    ];
+  });
+
+  // Android 13+ needs AD_ID when ads are enabled; keep it blocked otherwise.
+  const android = config.android ?? {};
+  const blockedPermissions = adsEnabled
+    ? (android.blockedPermissions ?? []).filter(
+        (permission) =>
+          permission !== 'com.google.android.gms.permission.AD_ID',
+      )
+    : android.blockedPermissions;
+
+  return {
+    ...config,
+    android: { ...android, blockedPermissions },
+    plugins,
+  };
+}
+
 function withCleartextSetting(plugins, usesCleartextTraffic) {
   return (plugins ?? []).map((plugin) => {
     if (!Array.isArray(plugin) || plugin[0] !== 'expo-build-properties') {
@@ -54,8 +104,9 @@ module.exports = ({ config }) => {
     }
   }
 
+  const adsConfig = withAdsConfig(config);
   return {
-    ...config,
-    plugins: withCleartextSetting(config.plugins, !isProductionBuild),
+    ...adsConfig,
+    plugins: withCleartextSetting(adsConfig.plugins, !isProductionBuild),
   };
 };

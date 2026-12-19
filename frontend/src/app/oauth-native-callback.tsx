@@ -5,7 +5,10 @@ import { useAuth, useUser } from '@clerk/expo';
 import { useSignIn, useSignUp } from '@clerk/expo/legacy';
 import * as WebBrowser from 'expo-web-browser';
 import { useAuthStore } from '@/store/auth.store';
-import { extractClerkErrorMessage } from '@/features/auth/utils/auth-helpers';
+import {
+  extractClerkErrorMessage,
+  isSsoFlowPending,
+} from '@/features/auth/utils/auth-helpers';
 import { colors } from '@/theme';
 import {
   buildSessionUser,
@@ -90,8 +93,17 @@ export default function OAuthNativeCallback() {
         return;
       }
 
+      const delegatedToAuthScreen = isSsoFlowPending();
+
       // 1. Finish the OAuth hand-off when the browser returns a rotating nonce.
-      if (params.rotating_token_nonce && isSignInLoaded && isSignUpLoaded) {
+      // While the login screen's own SSO flow is running it reloads this same
+      // nonce; doing it twice makes Clerk reject the second call as signed_out.
+      if (
+        !delegatedToAuthScreen &&
+        params.rotating_token_nonce &&
+        isSignInLoaded &&
+        isSignUpLoaded
+      ) {
         try {
           await signIn.reload({
             rotatingTokenNonce: params.rotating_token_nonce,
@@ -124,7 +136,7 @@ export default function OAuthNativeCallback() {
       // token itself: the API rejects it and the app would bounce back here.
       if (!(await completeSignIn(await getToken()))) {
         // Clerk may need a moment to expose the new session after setActive.
-        for (let attempt = 0; attempt < 4; attempt++) {
+        for (let attempt = 0; attempt < 12; attempt++) {
           await new Promise((resolve) => setTimeout(resolve, 300));
           if (await completeSignIn(await getToken())) return;
         }
