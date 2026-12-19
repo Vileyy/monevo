@@ -10,6 +10,7 @@ import { bankSync } from './bankSync';
 import { common } from './common';
 import { tabs } from './tabs';
 import { profile } from './profile';
+import { assistant } from './assistant';
 import { api } from './api';
 
 /** English dictionary, merged from one file per feature. */
@@ -25,6 +26,7 @@ export const en: Record<string, string> = {
   ...insights,
   ...auth,
   ...categories,
+  ...assistant,
   ...bankSync,
   ...api,
 };
