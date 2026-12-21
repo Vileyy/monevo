@@ -14,12 +14,19 @@ export const ASSISTANT_QUESTIONS = [
 
 export type AssistantQuestionId = (typeof ASSISTANT_QUESTIONS)[number];
 
+/** Server-computed monthly report question, answered with AI + a chart. */
+export const ASSISTANT_REPORT_ID = 'report' as const;
+
+export type AssistantChipId = AssistantQuestionId | typeof ASSISTANT_REPORT_ID;
+
 export const ASSISTANT_QUESTION_KEYS: Record<AssistantQuestionId, string> = {
   balance: 'assistant.q.balance',
   spending: 'assistant.q.spending',
   budget: 'assistant.q.budget',
   bills: 'assistant.q.bills',
 };
+
+export const ASSISTANT_REPORT_KEY = 'assistant.q.report';
 
 export interface AssistantSnapshot {
   wallets: Wallet[];

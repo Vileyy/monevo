@@ -11,6 +11,7 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
+import { DISPLAY_CURRENCIES } from '../../common/money';
 import { QueryTransactionDto } from './query-transaction.dto';
 
 /**
@@ -25,7 +26,7 @@ export class ExportTransactionsDto extends QueryTransactionDto {
   })
   @IsString()
   @Length(3, 3, { message: 'currency must be a 3-letter code' })
-  @IsIn(['VND', 'USD', 'EUR', 'GBP', 'JPY', 'KRW', 'AUD', 'SGD'], {
+  @IsIn(DISPLAY_CURRENCIES, {
     message: 'currency must be a supported currency code',
   })
   @IsOptional()

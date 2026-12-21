@@ -28,12 +28,12 @@
 | **Budgets**      | Monthly limits per category, overspending warnings                                                                                              |
 | **Reminders**    | Bill due dates with scheduled local notifications, plus optional consented bank-notification sync                                               |
 | **Insights**     | Period totals, category breakdown and charts                                                                                                    |
-| **Assistant**    | Floating mascot with preset questions answered from your wallet, spending, budget and bill data                                                 |
+| **Assistant**    | Floating mascot with preset questions plus a server-computed monthly report, optional AI phrasing and a category chart                          |
 | **Accounts**     | Google sign-in via Clerk, optional guest sign-in, secure session storage and biometric unlock (legacy email/password is disabled in production) |
 | **Offline**      | Last wallets/transactions cached for cold start; transactions created offline are queued and replayed                                           |
 | **Extras**       | In-app update prompt driven by the Play track; optional AdMob banners (off by default)                                                          |
 
-Not built yet: Excel export / reports, AI-backed mascot answers, iOS release.
+Not built yet: Excel export / reports, recurring transactions, iOS release.
 
 ## Stack
 

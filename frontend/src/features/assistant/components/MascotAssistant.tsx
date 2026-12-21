@@ -15,14 +15,20 @@ import { useTransactionStore } from '@/store/transaction.store';
 import { useBudgetStore } from '@/store/budget.store';
 import { useReminderStore } from '@/store/reminder.store';
 import { useSettingsStore } from '@/store/settings.store';
+import { useCurrencyStore } from '@/store/currency.store';
+import type { AssistantReport } from '@/types/api';
 import { MascotFace } from './MascotFace';
+import { AssistantReportView } from './AssistantReportView';
 import {
   ASSISTANT_QUESTIONS,
   ASSISTANT_QUESTION_KEYS,
+  ASSISTANT_REPORT_ID,
+  ASSISTANT_REPORT_KEY,
   buildAssistantAnswer,
-  type AssistantQuestionId,
+  type AssistantChipId,
   type AssistantSnapshot,
 } from '../answers';
+import { loadAssistantReport } from '../report';
 
 const THINKING_DELAY_MS = 550;
 const LAYOUT_TRANSITION = LinearTransition.duration(220);
@@ -50,11 +56,11 @@ export function MascotAssistant() {
   const { t } = useTranslation();
   const tabBarSpace = useTabBarSpace();
   const [visible, setVisible] = useState(false);
-  const [questionId, setQuestionId] = useState<AssistantQuestionId | null>(
-    null,
-  );
+  const [questionId, setQuestionId] = useState<AssistantChipId | null>(null);
   const [answer, setAnswer] = useState('');
+  const [report, setReport] = useState<AssistantReport | null>(null);
   const [status, setStatus] = useState<AssistantStatus>('idle');
+  const hideBalance = useSettingsStore((state) => state.hideBalance);
 
   const thinkTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const runId = useRef(0);
@@ -74,14 +80,51 @@ export function MascotAssistant() {
 
   const busy = status === 'waiting';
 
-  const ask = async (id: AssistantQuestionId) => {
+  const finishAfterThinking = (currentRun: number, apply: () => void) => {
+    thinkTimer.current = setTimeout(() => {
+      thinkTimer.current = null;
+      if (runId.current !== currentRun) return;
+      apply();
+    }, THINKING_DELAY_MS);
+  };
+
+  const ask = async (id: AssistantChipId) => {
     if (busy) return;
     const currentRun = ++runId.current;
     clearTimers();
     hapticFeedback.selection();
     setQuestionId(id);
     setAnswer('');
+    setReport(null);
     setStatus('waiting');
+
+    if (id === ASSISTANT_REPORT_ID) {
+      try {
+        if (useSettingsStore.getState().hideBalance) {
+          finishAfterThinking(currentRun, () => {
+            setAnswer(t('assistant.answer.hidden'));
+            setStatus('idle');
+          });
+          return;
+        }
+        const data = await loadAssistantReport({
+          now: new Date(),
+          currency: useSettingsStore.getState().currency,
+          rates: useCurrencyStore.getState().rates,
+        });
+        if (runId.current !== currentRun) return;
+        finishAfterThinking(currentRun, () => {
+          setReport(data);
+          setAnswer(data.answer || data.summary);
+          setStatus('idle');
+        });
+      } catch {
+        if (runId.current !== currentRun) return;
+        setAnswer(t('assistant.answer.error'));
+        setStatus('error');
+      }
+      return;
+    }
 
     try {
       if (id === 'budget') {
@@ -98,12 +141,10 @@ export function MascotAssistant() {
 
       const full = buildAssistantAnswer(id, readSnapshot(), t);
 
-      thinkTimer.current = setTimeout(() => {
-        thinkTimer.current = null;
-        if (runId.current !== currentRun) return;
+      finishAfterThinking(currentRun, () => {
         setAnswer(full);
         setStatus('idle');
-      }, THINKING_DELAY_MS);
+      });
     } catch {
       if (runId.current !== currentRun) return;
       setAnswer(t('assistant.answer.error'));
@@ -122,13 +163,25 @@ export function MascotAssistant() {
     setStatus('idle');
     setQuestionId(null);
     setAnswer('');
+    setReport(null);
     setVisible(false);
   };
 
+  const reportHidden =
+    hideBalance && questionId === ASSISTANT_REPORT_ID && Boolean(answer);
   const assistantText =
     status === 'waiting'
       ? t('assistant.thinking')
-      : answer || t('assistant.greeting');
+      : reportHidden
+        ? t('assistant.answer.hidden')
+        : answer || t('assistant.greeting');
+  const chips: { id: AssistantChipId; label: string }[] = [
+    ...ASSISTANT_QUESTIONS.map((id) => ({
+      id,
+      label: t(ASSISTANT_QUESTION_KEYS[id]),
+    })),
+    { id: ASSISTANT_REPORT_ID, label: t(ASSISTANT_REPORT_KEY) },
+  ];
 
   return (
     <>
@@ -171,6 +224,15 @@ export function MascotAssistant() {
             </Animated.View>
           </Animated.View>
 
+          {questionId === ASSISTANT_REPORT_ID && report && !busy && (
+            <Animated.View
+              entering={FadeIn.duration(220).delay(80)}
+              layout={LAYOUT_TRANSITION}
+            >
+              <AssistantReportView report={report} hideBalance={hideBalance} />
+            </Animated.View>
+          )}
+
           {!busy && (
             <Animated.View
               entering={FadeIn.duration(220).delay(80)}
@@ -178,8 +240,7 @@ export function MascotAssistant() {
               layout={LAYOUT_TRANSITION}
               style={styles.chips}
             >
-              {ASSISTANT_QUESTIONS.map((id) => {
-                const label = t(ASSISTANT_QUESTION_KEYS[id]);
+              {chips.map(({ id, label }) => {
                 const selected = questionId === id;
                 return (
                   <Pressable
