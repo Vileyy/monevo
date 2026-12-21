@@ -1,12 +1,12 @@
 +++
 id = "TODO-020"
 title = "Add AI-backed mascot report answers with charts"
-status = "wip"
+status = "done"
 prio = "P6"
 bucket = "Architecture"
 area = "Assistant"
 agent = "Vileyy"
-commit = "WIP"
+commit = "97d3202"
 created = "2026-12-20"
 updated = "2026-12-21"
 +++
@@ -28,10 +28,10 @@ assistant modal, with the AI phrasing the answer on top of server-computed numbe
 
 ## Acceptance criteria
 
-- [ ] **AC-1 —** A JWT-guarded report endpoint computes the signed-in user's monthly income/expense totals, per-category breakdown and previous-month comparison from `Transaction` rows, scoped to the authenticated user (never trusting a `userId` from the client); an empty month returns a zeroed/empty report instead of an error.
-- [ ] **AC-2 —** The mascot accepts a report question (new report chip on the assistant) and renders the answer with a chart in its modal: the chart reuses existing design tokens/charting patterns (e.g. `CategoryPieChart`) with a text summary/label as accessible fallback (no color-only meaning), handles loading/empty/error and `hideBalance` (no amounts revealed when hidden), and all new strings are added to both `vi` and `en` locales.
-- [ ] **AC-3 —** AI phrasing is called server-side with provider/model/key read from env (documented in `.env.example`); figures come from the computed report rather than model output; a missing key, provider timeout or provider error falls back to a deterministic localized summary (or clear localized error) without a 500, and logs never contain the key, tokens or PII.
-- [ ] **AC-4 —** Unit tests cover report aggregation (month totals, category breakdown, previous-month delta, empty month, user isolation), hideBalance/empty states, and AI success plus missing-key/error fallback; `bun run lint`, `bun run typecheck`, `bun run format:check`, `bun run test`, `bun run todo check` are clean.
+- [x] **AC-1 —** A JWT-guarded report endpoint computes the signed-in user's monthly income/expense totals, per-category breakdown and previous-month comparison from `Transaction` rows, scoped to the authenticated user (never trusting a `userId` from the client); an empty month returns a zeroed/empty report instead of an error.
+- [x] **AC-2 —** The mascot accepts a report question (new report chip on the assistant) and renders the answer with a chart in its modal: the chart reuses existing design tokens/charting patterns (e.g. `CategoryPieChart`) with a text summary/label as accessible fallback (no color-only meaning), handles loading/empty/error and `hideBalance` (no amounts revealed when hidden), and all new strings are added to both `vi` and `en` locales.
+- [x] **AC-3 —** AI phrasing is called server-side with provider/model/key read from env (documented in `.env.example`); figures come from the computed report rather than model output; a missing key, provider timeout or provider error falls back to a deterministic localized summary (or clear localized error) without a 500, and logs never contain the key, tokens or PII.
+- [x] **AC-4 —** Unit tests cover report aggregation (month totals, category breakdown, previous-month delta, empty month, user isolation), hideBalance/empty states, and AI success plus missing-key/error fallback; `bun run lint`, `bun run typecheck`, `bun run format:check`, `bun run test`, `bun run todo check` are clean.
 
 ## Notes
 
