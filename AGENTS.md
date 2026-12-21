@@ -296,8 +296,10 @@ bun run --filter frontend android:aab --version-code 2 --version-name 1.0.1   # 
   `android.hardware.camera` is required and Play drops camera-less devices from the catalog.
   Keep `frontend/plugins/withOptionalCameraFeature` declaring camera + autofocus as
   `required="false"` (covered by a unit test).
-- The personal-account closed testing gate (≥12 testers for 14 continuous days) is already
-  satisfied for this app; keep it in mind only if a new package or developer account is set up.
+- Monevo is **already live on Production** — the personal-account closed testing gate is done and
+  closed testing is no longer required. New builds must be uploaded/promoted to the **Production**
+  track (putting them only in alpha/closed leaves production users on the old release); only keep
+  12-tester testing in mind for a brand-new package or developer account.
 - Play Console forms: Privacy Policy `https://api.monevoapp.me/legal/privacy`, Terms
   `/legal/terms`, account deletion `/legal/account-deletion`, Data safety (email, name, financial
   info, photos or videos — optional receipt photos attached by the user; encrypted in transit;
