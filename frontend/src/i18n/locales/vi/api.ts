@@ -8,6 +8,7 @@ export const api: Record<string, string> = {
     'Ảnh hóa đơn không hợp lệ. Hãy dùng ảnh JPEG, PNG hoặc WebP dưới 5 MB.',
   'api.errors.receiptNotFound': 'Giao dịch này không có ảnh hóa đơn.',
   'api.errors.reminderNotFound': 'Nhắc nhở này không còn tồn tại.',
+  'api.errors.recurringRuleNotFound': 'Quy tắc định kỳ này không còn tồn tại.',
   'api.errors.budgetNotFound': 'Ngân sách này không còn tồn tại.',
   'api.errors.userNotFound': 'Không tìm thấy tài khoản này.',
   'api.errors.categoryTypeMismatch':

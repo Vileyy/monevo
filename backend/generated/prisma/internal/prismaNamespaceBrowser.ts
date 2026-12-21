@@ -56,7 +56,9 @@ export const ModelName = {
   Category: 'Category',
   Transaction: 'Transaction',
   Budget: 'Budget',
-  Reminder: 'Reminder'
+  Reminder: 'Reminder',
+  RecurringRule: 'RecurringRule',
+  RecurringOccurrence: 'RecurringOccurrence'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -163,6 +165,38 @@ export const ReminderScalarFieldEnum = {
 } as const
 
 export type ReminderScalarFieldEnum = (typeof ReminderScalarFieldEnum)[keyof typeof ReminderScalarFieldEnum]
+
+
+export const RecurringRuleScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  walletId: 'walletId',
+  categoryId: 'categoryId',
+  type: 'type',
+  amount: 'amount',
+  note: 'note',
+  frequency: 'frequency',
+  interval: 'interval',
+  startDate: 'startDate',
+  nextOccurrence: 'nextOccurrence',
+  isActive: 'isActive',
+  reminderLeadDays: 'reminderLeadDays',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type RecurringRuleScalarFieldEnum = (typeof RecurringRuleScalarFieldEnum)[keyof typeof RecurringRuleScalarFieldEnum]
+
+
+export const RecurringOccurrenceScalarFieldEnum = {
+  id: 'id',
+  ruleId: 'ruleId',
+  occurrenceDate: 'occurrenceDate',
+  transactionId: 'transactionId',
+  createdAt: 'createdAt'
+} as const
+
+export type RecurringOccurrenceScalarFieldEnum = (typeof RecurringOccurrenceScalarFieldEnum)[keyof typeof RecurringOccurrenceScalarFieldEnum]
 
 
 export const SortOrder = {

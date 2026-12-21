@@ -17,6 +17,7 @@ import { LegalModule } from './legal/legal.module';
 import { CurrencyModule } from './currency/currency.module';
 import { AppVersionModule } from './app-version/app-version.module';
 import { AssistantModule } from './assistant/assistant.module';
+import { RecurringModule } from './recurring/recurring.module';
 
 @Module({
   imports: [
@@ -47,6 +48,7 @@ import { AssistantModule } from './assistant/assistant.module';
     CurrencyModule,
     AppVersionModule,
     AssistantModule,
+    RecurringModule,
   ],
   controllers: [AppController],
   providers: [

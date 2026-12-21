@@ -3,6 +3,7 @@ import { useBankSyncGateStore } from '@/store/bank-sync-gate.store';
 import { useBudgetStore } from '@/store/budget.store';
 import { useCategoryStore } from '@/store/category.store';
 import { useReminderStore } from '@/store/reminder.store';
+import { useRecurringStore } from '@/store/recurring.store';
 import { useTransactionStore } from '@/store/transaction.store';
 import { useWalletStore } from '@/store/wallet.store';
 import { resetOfflineQueue } from '@/lib/offline/sync';
@@ -21,6 +22,7 @@ export function resetSessionStores(): void {
   useCategoryStore.getState().reset();
   useBudgetStore.getState().reset();
   useReminderStore.getState().reset();
+  useRecurringStore.getState().reset();
   useBankSyncStore.getState().reset();
   useBankSyncGateStore.getState().reset();
   // Only the in-memory queue: the per-user file stays so the same account can

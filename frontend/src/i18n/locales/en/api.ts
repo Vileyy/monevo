@@ -10,6 +10,7 @@ export const api: Record<string, string> = {
     'That receipt photo is not valid. Use a JPEG, PNG or WebP image under 5 MB.',
   'api.errors.receiptNotFound': 'This transaction has no receipt photo.',
   'api.errors.reminderNotFound': 'That reminder no longer exists.',
+  'api.errors.recurringRuleNotFound': 'That recurring rule no longer exists.',
   'api.errors.budgetNotFound': 'That budget no longer exists.',
   'api.errors.userNotFound': 'That account could not be found.',
   'api.errors.categoryTypeMismatch':

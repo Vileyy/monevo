@@ -95,12 +95,18 @@ export class CategoriesService {
       );
     }
 
-    const [transactionCount, budgetCount] = await Promise.all([
-      this.prisma.transaction.count({ where: { userId, categoryId } }),
-      this.prisma.budget.count({ where: { userId, categoryId } }),
-    ]);
+    const [transactionCount, budgetCount, recurringRuleCount] =
+      await Promise.all([
+        this.prisma.transaction.count({ where: { userId, categoryId } }),
+        this.prisma.budget.count({ where: { userId, categoryId } }),
+        this.prisma.recurringRule.count({ where: { userId, categoryId } }),
+      ]);
 
-    if (transactionCount === 0 && budgetCount === 0) {
+    if (
+      transactionCount === 0 &&
+      budgetCount === 0 &&
+      recurringRuleCount === 0
+    ) {
       await this.prisma.category.delete({ where: { id: categoryId } });
       return {
         deleted: true,
@@ -113,9 +119,10 @@ export class CategoriesService {
     if (!reassignTo) {
       throw new ConflictException({
         code: API_ERROR_CODES.CATEGORY_IN_USE,
-        message: `Category has ${transactionCount} transaction(s) and ${budgetCount} budget(s); choose a category to move them to.`,
+        message: `Category has ${transactionCount} transaction(s), ${budgetCount} budget(s) and ${recurringRuleCount} recurring rule(s); choose a category to move them to.`,
         transactionCount,
         budgetCount,
+        recurringRuleCount,
       });
     }
 
@@ -144,6 +151,11 @@ export class CategoriesService {
 
     return this.prisma.$transaction(async (tx) => {
       const moved = await tx.transaction.updateMany({
+        where: { userId, categoryId },
+        data: { categoryId: reassignTo },
+      });
+
+      await tx.recurringRule.updateMany({
         where: { userId, categoryId },
         data: { categoryId: reassignTo },
       });

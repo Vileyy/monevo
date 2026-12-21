@@ -235,6 +235,7 @@ export type WalletWhereInput = {
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   transactions?: Prisma.TransactionListRelationFilter
   reminders?: Prisma.ReminderListRelationFilter
+  recurringRules?: Prisma.RecurringRuleListRelationFilter
 }
 
 export type WalletOrderByWithRelationInput = {
@@ -248,6 +249,7 @@ export type WalletOrderByWithRelationInput = {
   user?: Prisma.UserOrderByWithRelationInput
   transactions?: Prisma.TransactionOrderByRelationAggregateInput
   reminders?: Prisma.ReminderOrderByRelationAggregateInput
+  recurringRules?: Prisma.RecurringRuleOrderByRelationAggregateInput
 }
 
 export type WalletWhereUniqueInput = Prisma.AtLeast<{
@@ -264,6 +266,7 @@ export type WalletWhereUniqueInput = Prisma.AtLeast<{
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   transactions?: Prisma.TransactionListRelationFilter
   reminders?: Prisma.ReminderListRelationFilter
+  recurringRules?: Prisma.RecurringRuleListRelationFilter
 }, "id">
 
 export type WalletOrderByWithAggregationInput = {
@@ -304,6 +307,7 @@ export type WalletCreateInput = {
   user: Prisma.UserCreateNestedOneWithoutWalletsInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutWalletInput
   reminders?: Prisma.ReminderCreateNestedManyWithoutWalletInput
+  recurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutWalletInput
 }
 
 export type WalletUncheckedCreateInput = {
@@ -316,6 +320,7 @@ export type WalletUncheckedCreateInput = {
   updatedAt?: Date | string
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutWalletInput
   reminders?: Prisma.ReminderUncheckedCreateNestedManyWithoutWalletInput
+  recurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutWalletInput
 }
 
 export type WalletUpdateInput = {
@@ -328,6 +333,7 @@ export type WalletUpdateInput = {
   user?: Prisma.UserUpdateOneRequiredWithoutWalletsNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutWalletNestedInput
   reminders?: Prisma.ReminderUpdateManyWithoutWalletNestedInput
+  recurringRules?: Prisma.RecurringRuleUpdateManyWithoutWalletNestedInput
 }
 
 export type WalletUncheckedUpdateInput = {
@@ -340,6 +346,7 @@ export type WalletUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutWalletNestedInput
   reminders?: Prisma.ReminderUncheckedUpdateManyWithoutWalletNestedInput
+  recurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutWalletNestedInput
 }
 
 export type WalletCreateManyInput = {
@@ -509,6 +516,20 @@ export type WalletUpdateOneWithoutRemindersNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.WalletUpdateToOneWithWhereWithoutRemindersInput, Prisma.WalletUpdateWithoutRemindersInput>, Prisma.WalletUncheckedUpdateWithoutRemindersInput>
 }
 
+export type WalletCreateNestedOneWithoutRecurringRulesInput = {
+  create?: Prisma.XOR<Prisma.WalletCreateWithoutRecurringRulesInput, Prisma.WalletUncheckedCreateWithoutRecurringRulesInput>
+  connectOrCreate?: Prisma.WalletCreateOrConnectWithoutRecurringRulesInput
+  connect?: Prisma.WalletWhereUniqueInput
+}
+
+export type WalletUpdateOneRequiredWithoutRecurringRulesNestedInput = {
+  create?: Prisma.XOR<Prisma.WalletCreateWithoutRecurringRulesInput, Prisma.WalletUncheckedCreateWithoutRecurringRulesInput>
+  connectOrCreate?: Prisma.WalletCreateOrConnectWithoutRecurringRulesInput
+  upsert?: Prisma.WalletUpsertWithoutRecurringRulesInput
+  connect?: Prisma.WalletWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.WalletUpdateToOneWithWhereWithoutRecurringRulesInput, Prisma.WalletUpdateWithoutRecurringRulesInput>, Prisma.WalletUncheckedUpdateWithoutRecurringRulesInput>
+}
+
 export type WalletCreateWithoutUserInput = {
   id?: string
   name: string
@@ -518,6 +539,7 @@ export type WalletCreateWithoutUserInput = {
   updatedAt?: Date | string
   transactions?: Prisma.TransactionCreateNestedManyWithoutWalletInput
   reminders?: Prisma.ReminderCreateNestedManyWithoutWalletInput
+  recurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutWalletInput
 }
 
 export type WalletUncheckedCreateWithoutUserInput = {
@@ -529,6 +551,7 @@ export type WalletUncheckedCreateWithoutUserInput = {
   updatedAt?: Date | string
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutWalletInput
   reminders?: Prisma.ReminderUncheckedCreateNestedManyWithoutWalletInput
+  recurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutWalletInput
 }
 
 export type WalletCreateOrConnectWithoutUserInput = {
@@ -579,6 +602,7 @@ export type WalletCreateWithoutTransactionsInput = {
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutWalletsInput
   reminders?: Prisma.ReminderCreateNestedManyWithoutWalletInput
+  recurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutWalletInput
 }
 
 export type WalletUncheckedCreateWithoutTransactionsInput = {
@@ -590,6 +614,7 @@ export type WalletUncheckedCreateWithoutTransactionsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   reminders?: Prisma.ReminderUncheckedCreateNestedManyWithoutWalletInput
+  recurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutWalletInput
 }
 
 export type WalletCreateOrConnectWithoutTransactionsInput = {
@@ -617,6 +642,7 @@ export type WalletUpdateWithoutTransactionsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutWalletsNestedInput
   reminders?: Prisma.ReminderUpdateManyWithoutWalletNestedInput
+  recurringRules?: Prisma.RecurringRuleUpdateManyWithoutWalletNestedInput
 }
 
 export type WalletUncheckedUpdateWithoutTransactionsInput = {
@@ -628,6 +654,7 @@ export type WalletUncheckedUpdateWithoutTransactionsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reminders?: Prisma.ReminderUncheckedUpdateManyWithoutWalletNestedInput
+  recurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutWalletNestedInput
 }
 
 export type WalletCreateWithoutRemindersInput = {
@@ -639,6 +666,7 @@ export type WalletCreateWithoutRemindersInput = {
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutWalletsInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutWalletInput
+  recurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutWalletInput
 }
 
 export type WalletUncheckedCreateWithoutRemindersInput = {
@@ -650,6 +678,7 @@ export type WalletUncheckedCreateWithoutRemindersInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutWalletInput
+  recurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutWalletInput
 }
 
 export type WalletCreateOrConnectWithoutRemindersInput = {
@@ -677,6 +706,7 @@ export type WalletUpdateWithoutRemindersInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutWalletsNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutWalletNestedInput
+  recurringRules?: Prisma.RecurringRuleUpdateManyWithoutWalletNestedInput
 }
 
 export type WalletUncheckedUpdateWithoutRemindersInput = {
@@ -688,6 +718,71 @@ export type WalletUncheckedUpdateWithoutRemindersInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutWalletNestedInput
+  recurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutWalletNestedInput
+}
+
+export type WalletCreateWithoutRecurringRulesInput = {
+  id?: string
+  name: string
+  balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  type: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutWalletsInput
+  transactions?: Prisma.TransactionCreateNestedManyWithoutWalletInput
+  reminders?: Prisma.ReminderCreateNestedManyWithoutWalletInput
+}
+
+export type WalletUncheckedCreateWithoutRecurringRulesInput = {
+  id?: string
+  name: string
+  balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  type: string
+  userId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutWalletInput
+  reminders?: Prisma.ReminderUncheckedCreateNestedManyWithoutWalletInput
+}
+
+export type WalletCreateOrConnectWithoutRecurringRulesInput = {
+  where: Prisma.WalletWhereUniqueInput
+  create: Prisma.XOR<Prisma.WalletCreateWithoutRecurringRulesInput, Prisma.WalletUncheckedCreateWithoutRecurringRulesInput>
+}
+
+export type WalletUpsertWithoutRecurringRulesInput = {
+  update: Prisma.XOR<Prisma.WalletUpdateWithoutRecurringRulesInput, Prisma.WalletUncheckedUpdateWithoutRecurringRulesInput>
+  create: Prisma.XOR<Prisma.WalletCreateWithoutRecurringRulesInput, Prisma.WalletUncheckedCreateWithoutRecurringRulesInput>
+  where?: Prisma.WalletWhereInput
+}
+
+export type WalletUpdateToOneWithWhereWithoutRecurringRulesInput = {
+  where?: Prisma.WalletWhereInput
+  data: Prisma.XOR<Prisma.WalletUpdateWithoutRecurringRulesInput, Prisma.WalletUncheckedUpdateWithoutRecurringRulesInput>
+}
+
+export type WalletUpdateWithoutRecurringRulesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutWalletsNestedInput
+  transactions?: Prisma.TransactionUpdateManyWithoutWalletNestedInput
+  reminders?: Prisma.ReminderUpdateManyWithoutWalletNestedInput
+}
+
+export type WalletUncheckedUpdateWithoutRecurringRulesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  transactions?: Prisma.TransactionUncheckedUpdateManyWithoutWalletNestedInput
+  reminders?: Prisma.ReminderUncheckedUpdateManyWithoutWalletNestedInput
 }
 
 export type WalletCreateManyUserInput = {
@@ -708,6 +803,7 @@ export type WalletUpdateWithoutUserInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   transactions?: Prisma.TransactionUpdateManyWithoutWalletNestedInput
   reminders?: Prisma.ReminderUpdateManyWithoutWalletNestedInput
+  recurringRules?: Prisma.RecurringRuleUpdateManyWithoutWalletNestedInput
 }
 
 export type WalletUncheckedUpdateWithoutUserInput = {
@@ -719,6 +815,7 @@ export type WalletUncheckedUpdateWithoutUserInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutWalletNestedInput
   reminders?: Prisma.ReminderUncheckedUpdateManyWithoutWalletNestedInput
+  recurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutWalletNestedInput
 }
 
 export type WalletUncheckedUpdateManyWithoutUserInput = {
@@ -738,11 +835,13 @@ export type WalletUncheckedUpdateManyWithoutUserInput = {
 export type WalletCountOutputType = {
   transactions: number
   reminders: number
+  recurringRules: number
 }
 
 export type WalletCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   transactions?: boolean | WalletCountOutputTypeCountTransactionsArgs
   reminders?: boolean | WalletCountOutputTypeCountRemindersArgs
+  recurringRules?: boolean | WalletCountOutputTypeCountRecurringRulesArgs
 }
 
 /**
@@ -769,6 +868,13 @@ export type WalletCountOutputTypeCountRemindersArgs<ExtArgs extends runtime.Type
   where?: Prisma.ReminderWhereInput
 }
 
+/**
+ * WalletCountOutputType without action
+ */
+export type WalletCountOutputTypeCountRecurringRulesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RecurringRuleWhereInput
+}
+
 
 export type WalletSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -781,6 +887,7 @@ export type WalletSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   transactions?: boolean | Prisma.Wallet$transactionsArgs<ExtArgs>
   reminders?: boolean | Prisma.Wallet$remindersArgs<ExtArgs>
+  recurringRules?: boolean | Prisma.Wallet$recurringRulesArgs<ExtArgs>
   _count?: boolean | Prisma.WalletCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["wallet"]>
 
@@ -821,6 +928,7 @@ export type WalletInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   transactions?: boolean | Prisma.Wallet$transactionsArgs<ExtArgs>
   reminders?: boolean | Prisma.Wallet$remindersArgs<ExtArgs>
+  recurringRules?: boolean | Prisma.Wallet$recurringRulesArgs<ExtArgs>
   _count?: boolean | Prisma.WalletCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type WalletIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -836,6 +944,7 @@ export type $WalletPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     user: Prisma.$UserPayload<ExtArgs>
     transactions: Prisma.$TransactionPayload<ExtArgs>[]
     reminders: Prisma.$ReminderPayload<ExtArgs>[]
+    recurringRules: Prisma.$RecurringRulePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1242,6 +1351,7 @@ export interface Prisma__WalletClient<T, Null = never, ExtArgs extends runtime.T
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   transactions<T extends Prisma.Wallet$transactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Wallet$transactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reminders<T extends Prisma.Wallet$remindersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Wallet$remindersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReminderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  recurringRules<T extends Prisma.Wallet$recurringRulesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Wallet$recurringRulesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RecurringRulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1724,6 +1834,30 @@ export type Wallet$remindersArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   distinct?: Prisma.ReminderScalarFieldEnum | Prisma.ReminderScalarFieldEnum[]
+}
+
+/**
+ * Wallet.recurringRules
+ */
+export type Wallet$recurringRulesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RecurringRule
+   */
+  select?: Prisma.RecurringRuleSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RecurringRule
+   */
+  omit?: Prisma.RecurringRuleOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RecurringRuleInclude<ExtArgs> | null
+  where?: Prisma.RecurringRuleWhereInput
+  orderBy?: Prisma.RecurringRuleOrderByWithRelationInput | Prisma.RecurringRuleOrderByWithRelationInput[]
+  cursor?: Prisma.RecurringRuleWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RecurringRuleScalarFieldEnum | Prisma.RecurringRuleScalarFieldEnum[]
 }
 
 /**

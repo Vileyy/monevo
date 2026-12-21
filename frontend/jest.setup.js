@@ -122,6 +122,7 @@ jest.mock('react-native', () => ({
   KeyboardAvoidingView: 'KeyboardAvoidingView',
   Pressable: 'Pressable',
   ScrollView: 'ScrollView',
+  RefreshControl: 'RefreshControl',
   ActivityIndicator: 'ActivityIndicator',
   Linking: {
     openSettings: jest.fn().mockResolvedValue(undefined),

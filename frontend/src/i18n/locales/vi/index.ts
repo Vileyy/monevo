@@ -11,6 +11,7 @@ import { common } from './common';
 import { tabs } from './tabs';
 import { profile } from './profile';
 import { assistant } from './assistant';
+import { recurring } from './recurring';
 import { api } from './api';
 
 /** Vietnamese dictionary, merged from one file per feature. */
@@ -22,6 +23,7 @@ export const vi: Record<string, string> = {
   ...wallets,
   ...budgets,
   ...reminders,
+  ...recurring,
   ...transactions,
   ...insights,
   ...auth,

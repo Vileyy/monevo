@@ -6,7 +6,7 @@ Operational source of truth for humans and agents. The root README is a high-lev
 
 Personal finance app: Expo (Android-first) + NestJS API + PostgreSQL.
 
-Shipped: Google/Clerk sign-in (legacy email/password endpoints are disabled in production; optional guest sign-in), wallets, transactions (search/filter/sort/pagination), budgets, bill reminders, insights, CSV export, receipt photo attachments, offline caching and queued sync, consented bank-notification sync, voice note dictation, optional AdMob banners, in-app update prompt driven by the Play track, mascot assistant (preset answers plus server-computed monthly report with optional AI phrasing and category chart), HTTPS API, and the Play Store release (`com.monevo.app`).
+Shipped: Google/Clerk sign-in (legacy email/password endpoints are disabled in production; optional guest sign-in), wallets, transactions (search/filter/sort/pagination), budgets, bill reminders, recurring transactions (auto-generated on schedule with pre-due reminders), insights, CSV export, receipt photo attachments, offline caching and queued sync, consented bank-notification sync, voice note dictation, optional AdMob banners, in-app update prompt driven by the Play track, mascot assistant (preset answers plus server-computed monthly report with optional AI phrasing and category chart), HTTPS API, and the Play Store release (`com.monevo.app`).
 
 Not yet: Excel export/reports, iOS release.
 
@@ -182,7 +182,7 @@ docker compose -f deploy/docker-compose.yml exec postgres \
   psql -U monevo -d monevo -c '\dt'
 ```
 
-Prisma table names: `"User"`, `"Wallet"`, `"Category"`, `"Transaction"`, `"Budget"`, `"Reminder"` (quoted, PascalCase).
+Prisma table names: `"User"`, `"Wallet"`, `"Category"`, `"Transaction"`, `"Budget"`, `"Reminder"`, `"RecurringRule"`, `"RecurringOccurrence"` (quoted, PascalCase).
 
 ## 10. DBeaver
 
@@ -230,8 +230,7 @@ Already shipped: see §1 (including offline caching/sync, CSV export, Play Store
 
 Remaining candidates:
 1. Excel export / reports (CSV export is done).
-2. Recurring transactions with auto-generation and pre-due reminders (TODO-021).
-3. Optional platform follow-ups: iOS release or web parity if desired.
+2. Optional platform follow-ups: iOS release or web parity if desired.
 
 ## 14. Known mistakes — do not repeat
 
