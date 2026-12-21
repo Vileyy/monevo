@@ -46,6 +46,9 @@ export const common: Record<string, string> = {
   'notifications.billReminderTitle': '🔔 Nhắc hóa đơn: {title}',
   'notifications.billReminderBody':
     '{title} ({amount}) đến hạn vào ngày {day}. Hãy nhớ thanh toán đúng hạn!',
+  'notifications.recurringReminderTitle': '🔔 Giao dịch định kỳ: {title}',
+  'notifications.recurringReminderBody':
+    '{title} ({amount}) sẽ được ghi tự động vào {date}.',
   'notifications.channelName': 'Nhắc hóa đơn & định kỳ',
   'notifications.channelDescription': 'Thông báo cho ngày đến hạn hóa đơn',
 

@@ -2,10 +2,18 @@ import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 import { ReminderItem } from '@/store/reminder.store';
 import { formatCurrency } from '@/lib/format';
-import { t } from '@/i18n/core';
+import { getLocaleTag, t } from '@/i18n/core';
+import {
+  buildRecurringNotificationPlans,
+  RECURRING_NOTIFICATION_PREFIX,
+  type RecurringNotificationRule,
+} from '@/features/recurring/utils/recurring-notifications';
+import { recurringRuleTitle } from '@/features/recurring/utils/schedule';
 
 // Prefix to identify Monevo reminder notifications
 export const REMINDER_NOTIFICATION_PREFIX = 'monevo_reminder_';
+
+let permissionRequest: Promise<boolean> | null = null;
 
 /**
  * Configure notification handler and Android channels
@@ -49,22 +57,28 @@ export async function initNotifications(): Promise<void> {
  */
 export async function requestNotificationPermission(): Promise<boolean> {
   if (Platform.OS === 'web') return false;
+  if (permissionRequest) return permissionRequest;
 
-  try {
-    const { status: existingStatus } =
-      await Notifications.getPermissionsAsync();
-    let finalStatus = existingStatus;
+  permissionRequest = (async () => {
+    try {
+      const { status: existingStatus } =
+        await Notifications.getPermissionsAsync();
+      let finalStatus = existingStatus;
 
-    if (existingStatus !== 'granted') {
-      const { status } = await Notifications.requestPermissionsAsync();
-      finalStatus = status;
+      if (existingStatus !== 'granted') {
+        const { status } = await Notifications.requestPermissionsAsync();
+        finalStatus = status;
+      }
+
+      return finalStatus === 'granted';
+    } catch (error) {
+      console.warn('Failed to request notification permission:', error);
+      return false;
+    } finally {
+      permissionRequest = null;
     }
-
-    return finalStatus === 'granted';
-  } catch (error) {
-    console.warn('Failed to request notification permission:', error);
-    return false;
-  }
+  })();
+  return permissionRequest;
 }
 
 /**
@@ -228,5 +242,67 @@ export async function syncReminderNotifications(
     }
   } catch (error) {
     console.warn('Failed to sync reminder notifications:', error);
+  }
+}
+
+function formatNotificationDate(occurrenceKey: string): string {
+  const [year, month, day] = occurrenceKey.split('-').map(Number);
+  const date = new Date(year, month - 1, day);
+  if (Number.isNaN(date.getTime())) return occurrenceKey;
+  return date.toLocaleDateString(getLocaleTag(), {
+    day: 'numeric',
+    month: 'numeric',
+    year: 'numeric',
+  });
+}
+
+/**
+ * Schedules one local pre-due notification per active recurring rule. Denied
+ * permission simply skips scheduling; the server still generates transactions.
+ */
+export async function syncRecurringNotifications(
+  rules: RecurringNotificationRule[],
+  now: Date = new Date(),
+): Promise<void> {
+  if (Platform.OS === 'web') return;
+
+  try {
+    const hasPermission = await requestNotificationPermission();
+    if (!hasPermission) return;
+
+    const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+    for (const notif of scheduled) {
+      if (notif.identifier.startsWith(RECURRING_NOTIFICATION_PREFIX)) {
+        await Notifications.cancelScheduledNotificationAsync(notif.identifier);
+      }
+    }
+
+    for (const plan of buildRecurringNotificationPlans(rules, now)) {
+      const title = recurringRuleTitle(plan.rule, t);
+      await Notifications.scheduleNotificationAsync({
+        identifier: plan.identifier,
+        content: {
+          title: t('notifications.recurringReminderTitle', { title }),
+          body: t('notifications.recurringReminderBody', {
+            title,
+            amount: formatCurrency(plan.rule.amount),
+            date: formatNotificationDate(plan.occurrenceKey),
+          }),
+          data: {
+            ruleId: plan.rule.id,
+            occurrenceDate: plan.occurrenceKey,
+            type: 'RECURRING_REMINDER',
+          },
+          sound: true,
+          ...(Platform.OS === 'android' ? { channelId: 'bill-reminders' } : {}),
+        },
+        trigger: {
+          type: Notifications.SchedulableTriggerInputTypes.DATE,
+          date: plan.triggerDate,
+        },
+      });
+    }
+  } catch (error) {
+    console.warn('Failed to sync recurring notifications:', error);
   }
 }

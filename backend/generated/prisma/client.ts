@@ -69,3 +69,13 @@ export type Budget = Prisma.BudgetModel
  * 
  */
 export type Reminder = Prisma.ReminderModel
+/**
+ * Model RecurringRule
+ * 
+ */
+export type RecurringRule = Prisma.RecurringRuleModel
+/**
+ * Model RecurringOccurrence
+ * 
+ */
+export type RecurringOccurrence = Prisma.RecurringOccurrenceModel

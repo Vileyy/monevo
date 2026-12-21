@@ -402,7 +402,9 @@ export const ModelName = {
   Category: 'Category',
   Transaction: 'Transaction',
   Budget: 'Budget',
-  Reminder: 'Reminder'
+  Reminder: 'Reminder',
+  RecurringRule: 'RecurringRule',
+  RecurringOccurrence: 'RecurringOccurrence'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -418,7 +420,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "wallet" | "category" | "transaction" | "budget" | "reminder"
+    modelProps: "user" | "wallet" | "category" | "transaction" | "budget" | "reminder" | "recurringRule" | "recurringOccurrence"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -866,6 +868,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    RecurringRule: {
+      payload: Prisma.$RecurringRulePayload<ExtArgs>
+      fields: Prisma.RecurringRuleFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.RecurringRuleFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecurringRulePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.RecurringRuleFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecurringRulePayload>
+        }
+        findFirst: {
+          args: Prisma.RecurringRuleFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecurringRulePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.RecurringRuleFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecurringRulePayload>
+        }
+        findMany: {
+          args: Prisma.RecurringRuleFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecurringRulePayload>[]
+        }
+        create: {
+          args: Prisma.RecurringRuleCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecurringRulePayload>
+        }
+        createMany: {
+          args: Prisma.RecurringRuleCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.RecurringRuleCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecurringRulePayload>[]
+        }
+        delete: {
+          args: Prisma.RecurringRuleDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecurringRulePayload>
+        }
+        update: {
+          args: Prisma.RecurringRuleUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecurringRulePayload>
+        }
+        deleteMany: {
+          args: Prisma.RecurringRuleDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.RecurringRuleUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.RecurringRuleUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecurringRulePayload>[]
+        }
+        upsert: {
+          args: Prisma.RecurringRuleUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecurringRulePayload>
+        }
+        aggregate: {
+          args: Prisma.RecurringRuleAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateRecurringRule>
+        }
+        groupBy: {
+          args: Prisma.RecurringRuleGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RecurringRuleGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.RecurringRuleCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RecurringRuleCountAggregateOutputType> | number
+        }
+      }
+    }
+    RecurringOccurrence: {
+      payload: Prisma.$RecurringOccurrencePayload<ExtArgs>
+      fields: Prisma.RecurringOccurrenceFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.RecurringOccurrenceFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecurringOccurrencePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.RecurringOccurrenceFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecurringOccurrencePayload>
+        }
+        findFirst: {
+          args: Prisma.RecurringOccurrenceFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecurringOccurrencePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.RecurringOccurrenceFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecurringOccurrencePayload>
+        }
+        findMany: {
+          args: Prisma.RecurringOccurrenceFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecurringOccurrencePayload>[]
+        }
+        create: {
+          args: Prisma.RecurringOccurrenceCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecurringOccurrencePayload>
+        }
+        createMany: {
+          args: Prisma.RecurringOccurrenceCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.RecurringOccurrenceCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecurringOccurrencePayload>[]
+        }
+        delete: {
+          args: Prisma.RecurringOccurrenceDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecurringOccurrencePayload>
+        }
+        update: {
+          args: Prisma.RecurringOccurrenceUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecurringOccurrencePayload>
+        }
+        deleteMany: {
+          args: Prisma.RecurringOccurrenceDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.RecurringOccurrenceUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.RecurringOccurrenceUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecurringOccurrencePayload>[]
+        }
+        upsert: {
+          args: Prisma.RecurringOccurrenceUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecurringOccurrencePayload>
+        }
+        aggregate: {
+          args: Prisma.RecurringOccurrenceAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateRecurringOccurrence>
+        }
+        groupBy: {
+          args: Prisma.RecurringOccurrenceGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RecurringOccurrenceGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.RecurringOccurrenceCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RecurringOccurrenceCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -993,6 +1143,38 @@ export const ReminderScalarFieldEnum = {
 } as const
 
 export type ReminderScalarFieldEnum = (typeof ReminderScalarFieldEnum)[keyof typeof ReminderScalarFieldEnum]
+
+
+export const RecurringRuleScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  walletId: 'walletId',
+  categoryId: 'categoryId',
+  type: 'type',
+  amount: 'amount',
+  note: 'note',
+  frequency: 'frequency',
+  interval: 'interval',
+  startDate: 'startDate',
+  nextOccurrence: 'nextOccurrence',
+  isActive: 'isActive',
+  reminderLeadDays: 'reminderLeadDays',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type RecurringRuleScalarFieldEnum = (typeof RecurringRuleScalarFieldEnum)[keyof typeof RecurringRuleScalarFieldEnum]
+
+
+export const RecurringOccurrenceScalarFieldEnum = {
+  id: 'id',
+  ruleId: 'ruleId',
+  occurrenceDate: 'occurrenceDate',
+  transactionId: 'transactionId',
+  createdAt: 'createdAt'
+} as const
+
+export type RecurringOccurrenceScalarFieldEnum = (typeof RecurringOccurrenceScalarFieldEnum)[keyof typeof RecurringOccurrenceScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1258,6 +1440,8 @@ export type GlobalOmitConfig = {
   transaction?: Prisma.TransactionOmit
   budget?: Prisma.BudgetOmit
   reminder?: Prisma.ReminderOmit
+  recurringRule?: Prisma.RecurringRuleOmit
+  recurringOccurrence?: Prisma.RecurringOccurrenceOmit
 }
 
 /* Types for Logging */

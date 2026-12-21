@@ -42,6 +42,7 @@ describe('CategoriesService', () => {
       updateMany: jest.Mock;
       deleteMany: jest.Mock;
     };
+    recurringRule: { count: jest.Mock; updateMany: jest.Mock };
     $transaction: jest.Mock;
   };
 
@@ -63,6 +64,10 @@ describe('CategoriesService', () => {
         findMany: jest.fn().mockResolvedValue([]),
         updateMany: jest.fn(),
         deleteMany: jest.fn(),
+      },
+      recurringRule: {
+        count: jest.fn().mockResolvedValue(0),
+        updateMany: jest.fn(),
       },
       $transaction: jest.fn((callback: (tx: unknown) => unknown) =>
         Promise.resolve(callback(prisma)),
@@ -256,6 +261,34 @@ describe('CategoriesService', () => {
         reassignedTransactions: 3,
         reassignedBudgets: 1,
         droppedBudgets: 1,
+      });
+    });
+
+    it('treats a category referenced only by recurring rules as in use', async () => {
+      prisma.category.findUnique.mockResolvedValue(category());
+      prisma.recurringRule.count.mockResolvedValue(2);
+
+      await expect(service.remove('u1', 'c1')).rejects.toThrow(
+        ConflictException,
+      );
+      expect(prisma.category.delete).not.toHaveBeenCalled();
+    });
+
+    it('moves recurring rules to the replacement category on delete', async () => {
+      prisma.category.findUnique
+        .mockResolvedValueOnce(category())
+        .mockResolvedValueOnce(category({ id: 'c2', name: 'Groceries' }));
+      prisma.recurringRule.count.mockResolvedValue(1);
+      prisma.transaction.updateMany.mockResolvedValue({ count: 0 });
+
+      await service.remove('u1', 'c1', 'c2');
+
+      expect(prisma.recurringRule.updateMany).toHaveBeenCalledWith({
+        where: { userId: 'u1', categoryId: 'c1' },
+        data: { categoryId: 'c2' },
+      });
+      expect(prisma.category.delete).toHaveBeenCalledWith({
+        where: { id: 'c1' },
       });
     });
 

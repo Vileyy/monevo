@@ -27,13 +27,14 @@
 | **Transactions** | Income and expenses, notes with voice dictation, custom categories, search/filters/sort/pagination, receipt photos, CSV export                  |
 | **Budgets**      | Monthly limits per category, overspending warnings                                                                                              |
 | **Reminders**    | Bill due dates with scheduled local notifications, plus optional consented bank-notification sync                                               |
+| **Recurring**    | Scheduled income/expenses auto-generated once per occurrence with pre-due local reminders                                                       |
 | **Insights**     | Period totals, category breakdown and charts                                                                                                    |
 | **Assistant**    | Floating mascot with preset questions plus a server-computed monthly report, optional AI phrasing and a category chart                          |
 | **Accounts**     | Google sign-in via Clerk, optional guest sign-in, secure session storage and biometric unlock (legacy email/password is disabled in production) |
 | **Offline**      | Last wallets/transactions cached for cold start; transactions created offline are queued and replayed                                           |
 | **Extras**       | In-app update prompt driven by the Play track; optional AdMob banners (off by default)                                                          |
 
-Not built yet: Excel export / reports, recurring transactions, iOS release.
+Not built yet: Excel export / reports, iOS release.
 
 ## Stack
 

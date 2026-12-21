@@ -46,6 +46,9 @@ export const common: Record<string, string> = {
   'notifications.billReminderTitle': '🔔 Bill Reminder: {title}',
   'notifications.billReminderBody':
     '{title} ({amount}) is due on day {day}. Remember to pay on time!',
+  'notifications.recurringReminderTitle': '🔔 Recurring transaction: {title}',
+  'notifications.recurringReminderBody':
+    '{title} ({amount}) will be recorded automatically on {date}.',
   'notifications.channelName': 'Bill Reminders & Recurring',
   'notifications.channelDescription': 'Notifications for bill due dates',
 

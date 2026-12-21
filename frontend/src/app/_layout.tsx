@@ -21,6 +21,7 @@ import { useCurrencyStore } from '@/store/currency.store';
 import { useWalletStore } from '@/store/wallet.store';
 import { useTransactionStore } from '@/store/transaction.store';
 import { useReminderStore } from '@/store/reminder.store';
+import { useRecurringStore } from '@/store/recurring.store';
 import { useBankSyncStore } from '@/store/bank-sync.store';
 import {
   isBankSyncAvailable,
@@ -192,6 +193,7 @@ export default function RootLayout() {
     (state) => state.fetchTransactions,
   );
   const fetchReminders = useReminderStore((state) => state.fetchReminders);
+  const fetchRecurringRules = useRecurringStore((state) => state.fetchRules);
 
   // Warm the first screens while the splash is still fading out, so Home draws
   // real data instead of holding its skeleton for another round trip.
@@ -201,8 +203,15 @@ export default function RootLayout() {
       fetchWallets(),
       fetchTransactions(),
       fetchReminders(),
+      fetchRecurringRules(),
     ]);
-  }, [isAuthenticated, fetchWallets, fetchTransactions, fetchReminders]);
+  }, [
+    isAuthenticated,
+    fetchWallets,
+    fetchTransactions,
+    fetchReminders,
+    fetchRecurringRules,
+  ]);
 
   // Offline-queued transactions replay as soon as the API answers, and again
   // whenever the app returns to the foreground.

@@ -317,6 +317,19 @@ export default function TransactionsScreen() {
             </Text>
           </View>
         </View>
+
+        <EmptyState
+          variant="compact"
+          icon="repeat-outline"
+          title={t('recurring.sectionTitle')}
+          description={t('recurring.sectionDescription')}
+          onAction={() => {
+            hapticFeedback.light();
+            router.push('/recurring');
+          }}
+          accessibilityLabel={t('recurring.sectionA11y')}
+          style={styles.recurringEntry}
+        />
       </View>
     ),
     [
@@ -328,6 +341,7 @@ export default function TransactionsScreen() {
       summary,
       compact,
       t,
+      router,
     ],
   );
 
@@ -494,6 +508,9 @@ const styles = StyleSheet.create({
     width: 1,
     backgroundColor: colors.border,
     marginVertical: 2,
+  },
+  recurringEntry: {
+    marginBottom: spacing.sm,
   },
   groupHeader: {
     ...typography.subhead,

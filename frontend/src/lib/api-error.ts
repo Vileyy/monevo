@@ -14,6 +14,7 @@ const CODE_TRANSLATION_KEYS: Record<string, string> = {
   RECEIPT_INVALID: 'api.errors.receiptInvalid',
   RECEIPT_NOT_FOUND: 'api.errors.receiptNotFound',
   REMINDER_NOT_FOUND: 'api.errors.reminderNotFound',
+  RECURRING_RULE_NOT_FOUND: 'api.errors.recurringRuleNotFound',
   BUDGET_NOT_FOUND: 'api.errors.budgetNotFound',
   USER_NOT_FOUND: 'api.errors.userNotFound',
   CATEGORY_TYPE_MISMATCH: 'api.errors.categoryTypeMismatch',

@@ -80,6 +80,44 @@ export type Paginated<T> = {
   meta: TransactionPageMeta;
 };
 
+export type RecurringFrequency = 'DAILY' | 'WEEKLY' | 'MONTHLY' | 'YEARLY';
+
+export type CreateRecurringRuleBody = {
+  walletId: string;
+  categoryId: string;
+  type: TransactionType;
+  amount: number;
+  note?: string;
+  frequency?: RecurringFrequency;
+  interval?: number;
+  startDate: string;
+  nextOccurrence?: string;
+  isActive?: boolean;
+  reminderLeadDays?: number;
+};
+
+export type UpdateRecurringRuleBody = Partial<CreateRecurringRuleBody>;
+
+export type RecurringRule = {
+  id: string;
+  userId?: string;
+  walletId: string;
+  categoryId: string;
+  type: TransactionType;
+  amount: number;
+  note?: string | null;
+  frequency: RecurringFrequency;
+  interval: number;
+  startDate: string;
+  nextOccurrence: string;
+  isActive: boolean;
+  reminderLeadDays: number;
+  createdAt?: string;
+  updatedAt?: string;
+  wallet?: { id: string; name: string; type: string } | null;
+  category?: { id: string; name: string; icon: string | null } | null;
+};
+
 export type AssistantReportCategory = {
   categoryId: string;
   name: string;
