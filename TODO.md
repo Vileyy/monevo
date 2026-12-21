@@ -2,13 +2,13 @@
 
 # Monevo roadmap
 
-_Generated 2026-12-21 · 21 tasks: 1 open · 18 done · 2 obsolete_
+_Generated 2026-12-21 · 21 tasks: 1 in progress · 0 open · 18 done · 2 obsolete_
 
-## Open (1)
+## In progress (1)
 
-| ID       | Prio | Bucket       | Area      | Title                                                                 |
-| -------- | ---- | ------------ | --------- | --------------------------------------------------------------------- |
-| TODO-021 | P6   | Architecture | Recurring | Add recurring transactions with auto-generation and pre-due reminders |
+| ID       | Prio | Bucket       | Title                                                                 | Agent  | Since      |
+| -------- | ---- | ------------ | --------------------------------------------------------------------- | ------ | ---------- |
+| TODO-021 | P6   | Architecture | Add recurring transactions with auto-generation and pre-due reminders | Vileyy | 2026-12-21 |
 
 ## Done (18)
 

@@ -1,14 +1,14 @@
 +++
 id = "TODO-021"
 title = "Add recurring transactions with auto-generation and pre-due reminders"
-status = "open"
+status = "wip"
 prio = "P6"
 bucket = "Architecture"
 area = "Recurring"
-agent = ""
-commit = ""
+agent = "Vileyy"
+commit = "WIP"
 created = "2026-12-20"
-updated = "2026-12-20"
+updated = "2026-12-21"
 +++
 # TODO-021 · Add recurring transactions with auto-generation and pre-due reminders
 
