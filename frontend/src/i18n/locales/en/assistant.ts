@@ -8,6 +8,9 @@ export const assistant: Record<string, string> = {
   'assistant.q.spending': 'Spending this month?',
   'assistant.q.budget': 'Budget this month?',
   'assistant.q.bills': 'Upcoming bills?',
+  'assistant.q.report': "This month's report?",
+  'assistant.report.empty': 'No transactions this month yet.',
+  'assistant.report.noSpending': 'No spending this month yet.',
   'assistant.thinking': 'Thinking…',
   'assistant.answer.balance':
     'Your current total balance is {amount} ({count} wallets).',

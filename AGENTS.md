@@ -6,9 +6,9 @@ Operational source of truth for humans and agents. The root README is a high-lev
 
 Personal finance app: Expo (Android-first) + NestJS API + PostgreSQL.
 
-Shipped: Google/Clerk sign-in (legacy email/password endpoints are disabled in production; optional guest sign-in), wallets, transactions (search/filter/sort/pagination), budgets, bill reminders, insights, CSV export, receipt photo attachments, offline caching and queued sync, consented bank-notification sync, voice note dictation, optional AdMob banners, in-app update prompt driven by the Play track, preset-data mascot assistant, HTTPS API, and the Play Store release (`com.monevo.app`).
+Shipped: Google/Clerk sign-in (legacy email/password endpoints are disabled in production; optional guest sign-in), wallets, transactions (search/filter/sort/pagination), budgets, bill reminders, insights, CSV export, receipt photo attachments, offline caching and queued sync, consented bank-notification sync, voice note dictation, optional AdMob banners, in-app update prompt driven by the Play track, mascot assistant (preset answers plus server-computed monthly report with optional AI phrasing and category chart), HTTPS API, and the Play Store release (`com.monevo.app`).
 
-Not yet: Excel export/reports, AI-backed mascot answers, iOS release.
+Not yet: Excel export/reports, iOS release.
 
 ## 2. Actual stack
 
@@ -102,7 +102,7 @@ Login returns `{ user, accessToken }`. The token is persisted in SecureStore
 | File            | Where | Role                                                                                                                                                                                                                          |
 | --------------- | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `frontend/.env` | Mac   | `EXPO_PUBLIC_API_URL=https://<API_DOMAIN>` — restart Expo after edits                                                                                                                                                         |
-| `deploy/.env`   | EC2   | `POSTGRES_*`, `JWT_SECRET`, `API_DOMAIN`, `ACME_EMAIL`, `SWAGGER_ENABLED`, `PASSWORD_AUTH_ENABLED`, `GUEST_ACCESS_ENABLED`, `LATEST_BUILD`, `LATEST_VERSION`, `MIN_BUILD`, `BANK_SYNC_ENABLED`, `DEMO_*` — Compose reads this |
+| `deploy/.env`   | EC2   | `POSTGRES_*`, `JWT_SECRET`, `API_DOMAIN`, `ACME_EMAIL`, `SWAGGER_ENABLED`, `PASSWORD_AUTH_ENABLED`, `GUEST_ACCESS_ENABLED`, `LATEST_BUILD`, `LATEST_VERSION`, `MIN_BUILD`, `BANK_SYNC_ENABLED`, `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL`, `AI_TIMEOUT_MS`, `DEMO_*` — Compose reads this |
 | Root `.env`     | Mac   | Local Prisma (`prisma+postgres://...`) — **not** for EC2                                                                                                                                                                      |
 | `backend/.env`  | Mac   | Local DB if used                                                                                                                                                                                                              |
 
@@ -230,7 +230,7 @@ Already shipped: see §1 (including offline caching/sync, CSV export, Play Store
 
 Remaining candidates:
 1. Excel export / reports (CSV export is done).
-2. AI-backed mascot assistant answers (the assistant currently answers four preset local-data questions only; no LLM/provider endpoint yet).
+2. Recurring transactions with auto-generation and pre-due reminders (TODO-021).
 3. Optional platform follow-ups: iOS release or web parity if desired.
 
 ## 14. Known mistakes — do not repeat

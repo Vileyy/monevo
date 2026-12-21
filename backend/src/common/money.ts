@@ -11,6 +11,18 @@ export const MAX_MONEY_AMOUNT_MESSAGE = `Amount is too large. The maximum is ${M
   'en-US',
 )}.`;
 
+/** Currencies the mobile app can display and request in reports/exports. */
+export const DISPLAY_CURRENCIES = [
+  'VND',
+  'USD',
+  'EUR',
+  'GBP',
+  'JPY',
+  'KRW',
+  'AUD',
+  'SGD',
+] as const;
+
 export const CREDIT_CARD_WALLET_TYPE = 'CREDIT_CARD';
 
 export const INSUFFICIENT_BALANCE_MESSAGE =

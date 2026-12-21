@@ -8,6 +8,9 @@ export const assistant: Record<string, string> = {
   'assistant.q.spending': 'Chi tiêu tháng này?',
   'assistant.q.budget': 'Ngân sách tháng này?',
   'assistant.q.bills': 'Hóa đơn sắp tới?',
+  'assistant.q.report': 'Báo cáo tháng này?',
+  'assistant.report.empty': 'Tháng này chưa có giao dịch nào.',
+  'assistant.report.noSpending': 'Tháng này chưa có khoản chi nào.',
   'assistant.thinking': 'Đang suy nghĩ…',
   'assistant.answer.balance':
     'Tổng số dư hiện tại của bạn là {amount} ({count} ví).',

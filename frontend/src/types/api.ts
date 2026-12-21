@@ -79,3 +79,30 @@ export type Paginated<T> = {
   data: T[];
   meta: TransactionPageMeta;
 };
+
+export type AssistantReportCategory = {
+  categoryId: string;
+  name: string;
+  icon: string | null;
+  amount: number;
+  count: number;
+};
+
+export type AssistantReport = {
+  month: string;
+  totalIncome: number;
+  totalExpense: number;
+  transactionCount: number;
+  categories: AssistantReportCategory[];
+  previousMonth: string;
+  previousTotalIncome: number;
+  previousTotalExpense: number;
+  incomeChange: number;
+  expenseChange: number;
+  incomeChangePercent: number | null;
+  expenseChangePercent: number | null;
+  isEmpty: boolean;
+  summary: string;
+  answer: string;
+  aiGenerated: boolean;
+};
