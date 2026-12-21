@@ -2,15 +2,9 @@
 
 # Monevo roadmap
 
-_Generated 2026-12-21 · 21 tasks: 1 in progress · 0 open · 18 done · 2 obsolete_
+_Generated 2026-12-21 · 21 tasks: 0 open · 19 done · 2 obsolete_
 
-## In progress (1)
-
-| ID       | Prio | Bucket       | Title                                                                 | Agent  | Since      |
-| -------- | ---- | ------------ | --------------------------------------------------------------------- | ------ | ---------- |
-| TODO-021 | P6   | Architecture | Add recurring transactions with auto-generation and pre-due reminders | Vileyy | 2026-12-21 |
-
-## Done (18)
+## Done (19)
 
 | ID       | Prio | Bucket       | Title                                                                       | Commit  |
 | -------- | ---- | ------------ | --------------------------------------------------------------------------- | ------- |
@@ -23,6 +17,7 @@ _Generated 2026-12-21 · 21 tasks: 1 in progress · 0 open · 18 done · 2 obsol
 | TODO-014 | P6   | Architecture | Add voice dictation to the transaction note field                           | f982c96 |
 | TODO-016 | P6   | Cleanup      | Fix budget hero header overflow on narrow screens and long locale labels    | e849950 |
 | TODO-020 | P6   | Architecture | Add AI-backed mascot report answers with charts                             | 97d3202 |
+| TODO-021 | P6   | Architecture | Add recurring transactions with auto-generation and pre-due reminders       | 9b8b055 |
 | TODO-002 | P5   | Architecture | Receipt photo attachments for transactions                                  | d290593 |
 | TODO-004 | P5   | Cleanup      | Polish Transaction Details sheet UI                                         | cb833af |
 | TODO-005 | P5   | Cleanup      | Replace native Alert dialogs with a themed confirm dialog                   | 74e3207 |
