@@ -158,6 +158,10 @@ agent-workflow block below; this section only records Monevo specifics.
   (`pg` adapter).
 - Nest emits `dist/src/main.js` (`prisma.config.ts` widens `rootDir`). Entrypoint must run
   that file, not `dist/main`.
+- `opencode.json` enforces the agent permission policy: ask before reading/editing `.env*`
+  (except `.env.example`), keys/credentials and paths outside the project; deny `sudo`,
+  destructive `rm`, `git reset --hard`, `git clean -f`, force-push, `--no-verify` and
+  destructive DB reset/drop. Never bypass these rules or ask the user to relax them.
 
 ## 9. Database — two jobs
 
